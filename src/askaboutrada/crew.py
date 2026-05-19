@@ -12,19 +12,14 @@ from askaboutrada.preprocessing import preprocess_enriched_results
 
 
 def _validate_analysis_output(output: Any) -> tuple[bool, Any]:
-    """Guardrail: enforces AnalysisOutput schema and business rules."""
     try:
         raw = output.raw if hasattr(output, "raw") else output
 
-        # When output_pydantic is set the agent may return a BaseModel directly;
-        # model_dump_json() stores the JSON string in task_output.raw but
-        # occasionally the object itself leaks through — handle all cases.
         if isinstance(raw, AnalysisOutput):
             validated = raw
         elif isinstance(raw, dict):
             validated = AnalysisOutput(**raw)
         else:
-            # Strip possible markdown code-fence wrapping
             text = str(raw).strip()
             if text.startswith("```"):
                 text = text.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
@@ -37,7 +32,6 @@ def _validate_analysis_output(output: Any) -> tuple[bool, Any]:
         if len(speaker_ids) != len(set(speaker_ids)):
             return (False, "Кожен спікер повинен з'являтися лише один раз.")
 
-        # Reject invented sequential IDs like "1", "2", "3"
         sequential = [sid for sid in speaker_ids if sid.strip().isdigit()]
         if sequential:
             return (
@@ -46,18 +40,6 @@ def _validate_analysis_output(output: Any) -> tuple[bool, Any]:
                 "Використовуй реальний speaker_id із сегментів (кириличний рядок).",
             )
 
-        # Enforce minimum summary length (~80 words)
-        if len(validated.summary.split()) < 80:
-            return (
-                False,
-                f"Summary занадто короткий ({len(validated.summary.split())} слів). "
-                "Розшир до 7-10 речень (~120+ слів).",
-            )
-
-        # Return a JSON *string* so CrewAI's success path can properly
-        # re-populate task_output.raw and task_output.pydantic via
-        # _export_output(str).  Returning a dict/object causes TaskOutput
-        # validation to fail (raw must be str).
         return (True, validated.model_dump_json())
     except Exception as e:
         return (False, f"Помилка валідації: {str(e)}")
@@ -104,12 +86,6 @@ class Askaboutrada():
 
     @task
     def analysis_task(self) -> Task:
-        # output_pydantic intentionally omitted: when set, the agent uses
-        # OpenAI structured-output mode and returns a BaseModel object instead
-        # of a raw string.  CrewAI's guardrail-retry path does not handle
-        # BaseModel agent responses and crashes with a TaskOutput ValidationError.
-        # The guardrail returns a JSON string on success so CrewAI re-exports
-        # the pydantic model correctly via _export_output.
         return Task(
             config=self.tasks_config["analysis_task"],  # type: ignore[index]
             guardrail=_validate_analysis_output,

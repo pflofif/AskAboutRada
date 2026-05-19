@@ -1,22 +1,25 @@
 """
-EnrichedSearchTool — single tool that replaces three separate tools and the
-metadata_integrator agent.
+EnrichedSearchTool — single tool replacing three tools + metadata_integrator agent.
 
-Pipeline (all pure Python, no LLM):
-  1. Embed query via Ollama
-  2. Diversity-aware semantic search (search_diverse)
-     → keyword fallback if similarity < threshold
-  3. Batch chronological context  (prev/next segments per hit)
-  4. Batch speaker metadata       (deduplication + fuzzy lookup)
-  5. Merge and return fully enriched segment list
+Pipeline (all pure Python, minimal LLM):
+  0. HyDE query expansion  — rewrite user query as a hypothetical parliamentary
+     passage so the embedding better matches actual speech segments.
+     Embeddings of original + HyDE are averaged and L2-normalised.
+  1. Diversity-aware semantic search (search_diverse)
+     → keyword fallback if max similarity < threshold
+  2. Batch chronological context  (prev/next segments per hit)
+  3. Batch speaker metadata       (deduplication + fuzzy lookup)
+  4. Merge and return fully enriched segment list
 """
 import asyncio
 import datetime
 import hashlib
 import json
+import math
 from typing import Type
 
 from crewai.tools import BaseTool
+from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
 from application.services.embedding_service import EmbeddingService
@@ -25,6 +28,45 @@ from infrastructure.database import get_db_pool, get_redis
 from infrastructure.etl.repository import SegmentRepository, SpeakerRepository
 
 _SIMILARITY_THRESHOLD = 0.50
+
+_HYDE_PROMPT = (
+    "Напиши 2-3 речення, які міг би виголосити депутат Верховної Ради "
+    "під час дебатів на тему: «{query}». "
+    "Відповідай ТІЛЬКИ текстом промови українською, без будь-яких пояснень."
+)
+
+
+def _l2_norm(v: list[float]) -> list[float]:
+    """L2-normalise a vector in place, return it."""
+    mag = math.sqrt(sum(x * x for x in v))
+    if mag == 0:
+        return v
+    return [x / mag for x in v]
+
+
+def _avg_vectors(a: list[float], b: list[float]) -> list[float]:
+    """Element-wise average of two same-length vectors, then L2-normalise."""
+    avg = [(x + y) / 2.0 for x, y in zip(a, b)]
+    return _l2_norm(avg)
+
+
+async def _hyde_expand(query: str) -> str:
+    """
+    Generate a hypothetical parliamentary speech passage via a cheap LLM call.
+    Falls back to the original query on any error.
+    """
+    try:
+        client = AsyncOpenAI(base_url=settings.api_base)
+        resp = await client.chat.completions.create(
+            model=settings.model,
+            messages=[{"role": "user", "content": _HYDE_PROMPT.format(query=query)}],
+            temperature=0.1,
+            max_tokens=150,
+        )
+        text = resp.choices[0].message.content.strip()
+        return text if text else query
+    except Exception:
+        return query
 
 
 def _serialize(row: dict) -> dict:
@@ -81,8 +123,17 @@ class EnrichedSearchTool(BaseTool):
         seg_repo = SegmentRepository(pool)
         spk_repo = SpeakerRepository(pool)
 
-        # ── Step 1: semantic search ──────────────────────────────────
-        query_embedding = await embedding_service.embed_query(query)
+        # ── Step 1: semantic search (HyDE + averaged embedding) ─────
+        # Run HyDE expansion and both embeddings concurrently.
+        hyde_passage, raw_embedding = await asyncio.gather(
+            _hyde_expand(query),
+            embedding_service.embed_query(query),
+        )
+        if hyde_passage != query:
+            hyde_embedding = await embedding_service.embed_query(hyde_passage)
+            query_embedding = _avg_vectors(raw_embedding, hyde_embedding)
+        else:
+            query_embedding = _l2_norm(raw_embedding)
         segments = await seg_repo.search_diverse(str(query_embedding))
         segments = [_serialize(s) for s in segments]
 

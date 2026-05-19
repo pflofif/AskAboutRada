@@ -12,7 +12,15 @@ import json
 import re
 from collections import Counter
 
-_BILL_RE = re.compile(r"№\s*(\d{3,5})")
+_BILL_RE = re.compile(
+    r"(?:"
+    r"законопроект[иу]?|законопроєкт[иу]?|проект\s+закону"
+    r"|реєстраційни[йх]\s+номер[аіиів]*"
+    r"|реєстровий\s+номер"
+    r"|№"
+    r")\s*(?:№\s*)?(\d{4,5})",
+    re.IGNORECASE,
+)
 
 
 def preprocess_enriched_results(raw: dict) -> dict:
@@ -86,12 +94,14 @@ def preprocess_enriched_results(raw: dict) -> dict:
     }
 
     # ── 3. Compute system_control ──────────────────────────────────────────
-    sims = [
-        float(s["similarity"])
-        for s in results
-        if s.get("similarity") is not None
-    ]
-    confidence = round(min(sum(sims) / len(sims), 1.0), 2) if sims else 0.0
+    # Top-5 mean gives a more meaningful confidence — reflects the quality
+    # of the best-matching segments, not diluted by lower-ranked ones.
+    sims = sorted(
+        (float(s["similarity"]) for s in results if s.get("similarity") is not None),
+        reverse=True,
+    )
+    top = sims[:5] if sims else []
+    confidence = round(sum(top) / len(top), 2) if top else 0.0
 
     system_control = {
         "confidence_score": confidence,
