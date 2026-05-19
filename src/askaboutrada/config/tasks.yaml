@@ -1,0 +1,40 @@
+﻿analysis_task:
+  description: >
+    Запит: {query}
+
+    Попередньо підготовлені сегменти парламентських дебатів:
+    {segments_json}
+
+    ВХІДНІ МЕТАДАНІ (скопіюй у вихідний JSON без змін):
+    document_context = {document_context_json}
+    system_control = {system_control_json}
+
+    ЗАВДАННЯ — ВІДПОВІДЬ ВИКЛЮЧНО УКРАЇНСЬКОЮ МОВОЮ.
+
+    Виведи JSON рівно з ЧОТИРМА ключами верхнього рівня:
+    "document_context", "summary", "analysis", "system_control".
+
+    1. "document_context" — скопіюй значення document_context вище дослівно.
+
+    2. "summary" (7-10 речень):
+       - Тема (номер законопроєкту, суть).
+       - Загальний тон і конфлікти між таборами.
+       - Аргументи «за» та «проти».
+       - Підсумок: консенсус чи тупик.
+
+    3. "analysis" — масив 6-8 унікальних спікерів.
+       Кожен елемент ОБОВ'ЯЗКОВО містить всі 4 поля:
+       a) "speaker": скопіюй поля id, name, faction, role, image_url
+          з об'єкта "speaker" у сегменті дослівно.
+       b) "stance": "pro", "con" або "neutral".
+       c) "argument": конкретний механізм або наслідок (≤200 символів,
+          без загальних фраз).
+       d) "evidence": об'єкт рівно з двома полями:
+          - "segment_id": точне значення поля segment_id того сегмента,
+          - "quote": субстантивна цитата з поля text того самого сегмента.
+
+    4. "system_control" — скопіюй значення system_control вище дослівно.
+  expected_output: >
+    JSON з ключами document_context, summary, analysis, system_control.
+    Аналіз ТІЛЬКИ УКРАЇНСЬКОЮ. Усі поля обов'язкові.
+  agent: legal_analyst

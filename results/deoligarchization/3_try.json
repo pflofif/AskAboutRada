@@ -1,0 +1,59 @@
+{
+    "document_context": {
+        "bill_id": "5599",
+        "session_date": "2021-07-01",
+        "source_file": "ParlaMint-UA_2021-07-01-m1.xml"
+    },
+    "summary": "The parliamentary discussion centered around the presidential bill 5599 aimed at addressing the influence of oligarchs in Ukraine. The tone was a mix of urgency and determination, with speakers emphasizing the need for de-oligarchization and the establishment of a registry to hold oligarchs accountable. Key positions emerged, particularly from members of the ruling party, who framed the legislation as a necessary step towards greater societal control over oligarchs. However, there was also an undercurrent of skepticism regarding the bill's implementation and the potential for misuse of power by the authorities in defining who qualifies as an oligarch. The debate highlighted a conflict between the government's reformist rhetoric and the entrenched interests of powerful economic figures in Ukraine.",
+    "analysis": [
+        {
+            "speaker": {
+                "id": "ДенисЛеонтійовичМалюська.1981",
+                "name": "Малюська Денис Леонтійович",
+                "faction": "Політична партія \"Слуга народу\"",
+                "role": "member",
+                "image_url": "http://static.rada.gov.ua/dep_img9/sn21.jpg"
+            },
+            "stance": "pro",
+            "argument": "Malyuska's statements reflect a strong pro stance towards the bill, portraying it as a pivotal measure for societal control over oligarchs. His emphasis on the bill's necessity indicates an alignment,",
+            "evidence": {
+                "segment_id": "ParlaMint-UA_2021-07-01-m1.u102.p1",
+                "quote": "Доброго дня, колеги! Вашій увазі з розрахуванням на вашу підтримку пропонується президентський законопроект 5599 щодо олігархів."
+            }
+        },
+        {
+            "speaker": {
+                "id": "РусланОлексійовичСтефанчук.1975",
+                "name": "Стефанчук Руслан Олексійович",
+                "faction": "Верховна Рада України",
+                "role": "member",
+                "image_url": "http://static.rada.gov.ua/dep_img9/sn2.jpg"
+            },
+            "stance": "pro",
+            "argument": "Stefanchuk's remarks about the de-oligarchization process suggest a commitment to reform, framing it as a necessary step towards aligning Ukraine with European standards. His rhetoric indicates a push",
+            "evidence": {
+                "segment_id": "ParlaMint-UA_2022-07-28-m0.u2.p21",
+                "quote": "Ми розпочали процес деолігархізації. Формується реєстр, який готовий поставити олігархів під владу суспільства."
+            }
+        },
+        {
+            "speaker": {
+                "id": "ДенисЛеонтійовичМалюська.1981",
+                "name": "Малюська Денис Леонтійович",
+                "faction": "Політична партія \"Слуга народу\"",
+                "role": "member",
+                "image_url": "http://static.rada.gov.ua/dep_img9/sn21.jpg"
+            },
+            "stance": "neutral",
+            "argument": "Malyuska's procedural comments indicate a focus on legislative process rather than direct advocacy for the bill's content. This suggests a role in facilitating discussion rather than driving it, which",
+            "evidence": {
+                "segment_id": "ParlaMint-UA_2021-09-23-m0.u19.p6",
+                "quote": "Шановні колеги, заходимо в розгляд питання 5599, переходимо до розгляду законопроекту про запобігання загрозам національній безпеці."
+            }
+        }
+    ],
+    "system_control": {
+        "confidence_score": 0.95,
+        "is_fallback_active": false
+    }
+}

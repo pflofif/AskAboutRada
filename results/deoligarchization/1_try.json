@@ -1,0 +1,59 @@
+{
+    "document_context": {
+        "bill_id": "5599",
+        "session_date": "2021-07-01",
+        "source_file": "ParlaMint-UA_2021-07-01-m1.xml"
+    },
+    "summary": "The discussion focused on the presidential bill 5599 aimed at combating oligarchic influence in Ukraine, with various members expressing support and criticism regarding its effectiveness and implementation.",
+    "analysis": [
+        {
+            "speaker": {
+                "id": "sn21",
+                "name": "Малюська Денис Леонтійович",
+                "faction": "Політична партія \"Слуга народу\"",
+                "role": "member",
+                "image_url": "http://static.rada.gov.ua/dep_img9/sn21.jpg"
+            },
+            "stance": "pro",
+            "argument": "Supports the bill as a necessary step for de-oligarchization.",
+            "evidence": {
+                "segment_id": "ParlaMint-UA_2021-07-01-m1.u102.p1",
+                "quote": "Вашій увазі з розрахуванням на вашу підтримку пропонується президентський законопроект 5599 щодо олігархів."
+            }
+        },
+        {
+            "speaker": {
+                "id": "sn2",
+                "name": "Стефанчук Руслан Олексійович",
+                "faction": "Верховна Рада України",
+                "role": "member",
+                "image_url": "http://static.rada.gov.ua/dep_img9/sn2.jpg"
+            },
+            "stance": "pro",
+            "argument": "Highlights the importance of the de-oligarchization process for societal governance.",
+            "evidence": {
+                "segment_id": "ParlaMint-UA_2022-07-28-m0.u2.p21",
+                "quote": "Ми розпочали процес деолігархізації. Формується реєстр, який готовий поставити олігархів під владу суспільства."
+            }
+        },
+        {
+            "speaker": {
+                "id": "sn88",
+                "name": "Веніславський Федір Володимирович",
+                "faction": "Фракція політичної партії \"Слуга народу\"",
+                "role": "member",
+                "image_url": "http://static.rada.gov.ua/dep_img9/sn88.jpg"
+            },
+            "stance": "pro",
+            "argument": "Advocates for the bill as a crucial measure against oligarchic influence.",
+            "evidence": {
+                "segment_id": "ParlaMint-UA_2021-09-23-m0.u76.p8",
+                "quote": "Ставлю питання про прийняття у другому читанні та в цілому у запропонованій комітетом редакції з техніко-юридичним доопрацюванням..."
+            }
+        }
+    ],
+    "system_control": {
+        "confidence_score": 0.9,
+        "is_fallback_active": false
+    }
+}
