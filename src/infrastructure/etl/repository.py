@@ -38,14 +38,6 @@ class SpeakerRepository:
         """
         return await self._fetch_one(query, speaker_id, session_date)
 
-    async def get_speaker_by_id(self, speaker_id: str) -> Dict | None:
-        query = """
-            SELECT * FROM speakers 
-            WHERE speaker_id = $1
-            LIMIT 1
-        """
-        return await self._fetch_one(query, speaker_id)
-
     async def search_speaker_by_name_fragment(self, compound_id: str, session_date: datetime.date):
         """
         Fuzzy speaker lookup with two-tier fallback.

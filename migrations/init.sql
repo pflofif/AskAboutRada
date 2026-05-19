@@ -35,6 +35,7 @@ CREATE TABLE segments (
     embedding           VECTOR(1024), 
     prev_segment_ids    TEXT[],
     next_segment_ids    TEXT[],
+    is_failed           BOOLEAN NOT NULL DEFAULT FALSE,
     metadata            JSONB DEFAULT '{}',
     created_at          TIMESTAMP DEFAULT NOW()
 );

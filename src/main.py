@@ -22,7 +22,7 @@ async def main() -> None:
     try:
         await asyncio.gather(
             server.serve(),
-            # run_bot(),
+            run_bot(),
         )
     finally:
         await close_connections()
