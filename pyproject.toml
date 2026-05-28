@@ -12,11 +12,14 @@ dependencies = [
     "crewai[tools]==1.12.2",
     "fastapi[standard]>=0.135.3",
     "langchain-community>=0.4.1",
+    "langsmith>=0.7.24",
     "llama-index>=0.14.20",
     "llama-index-core>=0.14.20",
     "llama-index-embeddings-ollama>=0.9.0",
     "llama-index-llms-ollama>=0.10.1",
     "lxml>=6.0.2",
+    "openinference-instrumentation-crewai>=1.1.7",
+    "openinference-instrumentation-openai>=0.1.49",
     "pydantic>=2.11.10",
     "pydantic-settings>=2.10.1",
     "python-dotenv>=1.1.1",
@@ -38,3 +41,7 @@ build-backend = "hatchling.build"
 
 [tool.crewai]
 type = "crew"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

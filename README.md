@@ -102,6 +102,150 @@
 * **Галюцинація доказів (Hallucinations):** LLM може вигадати цитату. *Рішення:* Strict Grounding. Якщо у вузлі `evidence` вказано неіснуючий `segment_id`, `JSONSchemaValidator` відхиляє результат.
 * **Іронія та втрата контексту:** Сарказм часто сприймається моделями як пряма підтримка (`pro`). *Рішення:* Використання `ChronologicalContextTool` для аналізу реакцій залу (напр., тег `<desc>(Оплески)</desc>`) та попередніх реплік.
 
+## ⚙️ Налаштування та запуск
+
+### 1. Передумови
+
+| Компонент | Версія |
+|-----------|--------|
+| Python | ≥ 3.10, < 3.14 |
+| [uv](https://docs.astral.sh/uv/) | будь-яка свіжа |
+| Docker + Docker Compose | для PostgreSQL / Redis |
+| Ollama | для локальних ембеддінгів (`bge-m3:latest`) |
+
+```bash
+# Встановити uv (якщо ще не встановлено)
+pip install uv
+
+# Клонувати та встановити залежності
+git clone <repo>
+cd askaboutrada
+uv sync
+```
+
+---
+
+### 2. Змінні середовища (`.env`)
+
+Скопіюйте `.env.example` → `.env` і заповніть усі поля:
+
+```dotenv
+# ── LLM ───────────────────────────────────────────────────────────────
+MODEL=gpt-4o
+API_BASE=https://api.openai.com/v1
+
+# ── Застосунок ────────────────────────────────────────────────────────
+APP_ENV=development
+
+# ── PostgreSQL + pgvector ─────────────────────────────────────────────
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/rada_db
+
+# ── Redis (кеш результатів пошуку) ───────────────────────────────────
+REDIS_URL=redis://localhost:6379/0
+REDIS_TTL=86400
+
+# ── Telegram Bot ──────────────────────────────────────────────────────
+BOT_TOKEN=<your_telegram_bot_token>
+
+# ── Ollama (локальні ембеддінги) ──────────────────────────────────────
+OLLAMA_BASE_URL=http://localhost:11434
+EMBED_MODEL_NAME=bge-m3:latest
+EMBED_BATCH_SIZE=100
+EMBED_REQUEST_TIMEOUT=300.0
+
+# ── LangSmith трейсинг (опціонально) ─────────────────────────────────
+# Увімкніть для отримання trace-скріншотів та дебагінгу агентів.
+# Зареєструйтесь на https://smith.langchain.com/
+LANGCHAIN_TRACING_V2=true
+LANGCHAIN_API_KEY=<your_langsmith_api_key>
+LANGCHAIN_PROJECT=askaboutrada
+```
+
+> **Нові змінні** (додані в поточній версії): `LANGCHAIN_TRACING_V2`, `LANGCHAIN_API_KEY`, `LANGCHAIN_PROJECT`.  
+> Без них трейсинг просто вимкнений — система працює без них у штатному режимі.
+
+---
+
+### 3. Запуск інфраструктури (Docker)
+
+```bash
+# Піднімає PostgreSQL + pgvector, Redis, pgAdmin
+docker compose up -d
+```
+
+Переконайтеся, що Ollama запущена і модель завантажена:
+
+```bash
+ollama pull bge-m3:latest
+```
+
+---
+
+### 4. Ініціалізація бази даних та ETL
+
+```bash
+# Застосувати SQL-схему (таблиці speakers, affiliations, segments + HNSW-індекс)
+docker exec -i rada_postgres psql -U postgres -d rada_db < migrations/init.sql
+
+# Запустити ETL: парсинг XML → PostgreSQL
+uv run python -m etl.run_etl
+
+# Векторизація сегментів (Ollama bge-m3)
+uv run python -m etl.run_embeddings
+```
+
+---
+
+### 5. Запуск застосунку
+
+```bash
+# FastAPI (порт 8000) + Telegram Bot — в одному процесі
+uv run python src/main.py
+```
+
+Перевірка API:
+
+```bash
+curl "http://localhost:8000/api/query?query=законопроект+5599+деолігархізація"
+```
+
+Або напряму через CrewAI CLI (без HTTP):
+
+```bash
+uv run python -m askaboutrada.main
+```
+
+---
+
+### 6. Тести
+
+```bash
+# Запустити весь regression pack (34 тести, ~5 с, без мережі/БД)
+uv run pytest tests/ -v
+
+# Окремі групи
+uv run pytest tests/test_evidence_verification_tool.py -v   # EvidenceVerificationTool
+uv run pytest tests/test_guardrail.py -v                    # guardrail logic
+uv run pytest tests/test_preprocessing.py -v                # preprocessing layer
+uv run pytest tests/test_schema.py -v                       # regression: всі 9 результатів
+```
+
+> Усі тести — **юніт-тести без зовнішніх залежностей** (БД, Redis, LLM не потрібні).
+
+---
+
+### 7. Допоміжні скрипти
+
+```bash
+# Скинути Redis-кеш (корисно після переіндексації)
+uv run python scripts/flush_cache.py
+
+# Скинути пам'ять CrewAI
+uv run crewai reset-memories -a
+```
+
+---
+
 ## 🚀 План розробки (Roadmap)
 
 1. **ETL (Extract, Transform, Load):** Парсинг XML з ParlaMint-UA, налаштування таблиць PostgreSQL (`speakers`, `organizations`, `segments`), запис векторних ембеддінгів.

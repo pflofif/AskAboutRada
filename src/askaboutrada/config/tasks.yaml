@@ -38,3 +38,19 @@
     JSON з ключами document_context, summary, analysis, system_control.
     Аналіз ТІЛЬКИ УКРАЇНСЬКОЮ. Усі поля обов'язкові.
   agent: legal_analyst
+
+verification_task:
+  description: >
+    Ти отримав чорновий аналіз від legal_analyst у контексті цієї задачі.
+
+    ЗАВДАННЯ: виклич інструмент "evidence_verifier" РІВНО ОДИН РАЗ:
+      - analysis_json: передай ПОВНИЙ JSON рядок з виводу попередньої задачі
+        (весь текст, що починається з "{" і закінчується "}")
+
+    Поверни ТІЛЬКИ результат інструменту без жодних змін.
+    Без пояснень, коментарів або форматування. Лише сирий JSON.
+  expected_output: >
+    Валідний JSON з ключами document_context, summary, analysis, system_control.
+    system_control містить поле verification_report з полями
+    total_checked, verified, rejected.
+  agent: fact_checker

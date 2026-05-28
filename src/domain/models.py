@@ -31,9 +31,16 @@ class AnalysisEntry(BaseModel):
     evidence: Evidence
 
 
+class VerificationReport(BaseModel):
+    total_checked: int
+    verified: int
+    rejected: int
+
+
 class SystemControl(BaseModel):
     confidence_score: float = Field(..., ge=0.0, le=1.0)
     is_fallback_active: bool
+    verification_report: VerificationReport | None = None
 
 
 class AnalysisOutput(BaseModel):

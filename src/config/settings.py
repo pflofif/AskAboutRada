@@ -22,4 +22,17 @@ class Settings(BaseSettings):
     embed_batch_size: int = Field(100, env='EMBED_BATCH_SIZE')
     embed_request_timeout: float = Field(300.0, env='EMBED_REQUEST_TIMEOUT')
 
+    langchain_tracing_v2: bool = Field(False, env='LANGSMITH_TRACING')
+    langchain_api_key: str | None = Field(None, env='LANGSMITH_API_KEY')
+    langchain_project: str = Field('askaboutrada', env='LANGSMITH_PROJECT')
+
 settings = Settings()
+
+import os as _os
+if settings.langchain_tracing_v2 and settings.langchain_api_key:
+    _os.environ.setdefault("LANGCHAIN_TRACING_V2", "true")
+    _os.environ.setdefault("LANGSMITH_TRACING", "true")
+    _os.environ.setdefault("LANGCHAIN_API_KEY", settings.langchain_api_key)
+    _os.environ.setdefault("LANGSMITH_API_KEY", settings.langchain_api_key)
+    _os.environ.setdefault("LANGCHAIN_PROJECT", settings.langchain_project)
+    _os.environ.setdefault("LANGSMITH_PROJECT", settings.langchain_project)
