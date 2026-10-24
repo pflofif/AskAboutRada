@@ -106,35 +106,32 @@ public sealed class PagesStore(NpgsqlDataSource dataSource)
             (pageId, radaIds) = (reader.GetInt32(0), reader.GetFieldValue<int[]>(1));
         }
 
-        // The ids as a parameter, not joined from deputy_pages: the planner then estimates the row
-        // count right, and the covering index (0008) makes it an index-only scan.
-        var votes = new List<(int VoteEventId, int? Polarity, int Choice, int? FactionCode, FactionVoteCounts? Faction, FactionVerdict Verdict)>();
-        await using (var command = Sql.Command(connection, """
-            SELECT r.vote_event_id, v.polarity, r.choice, m.faction_code,
-                   t.votes_for, t.votes_against, t.abstain, t.not_voting, t.absent
-            FROM vote_records r
-            JOIN vote_events v USING (vote_event_id)
-            LEFT JOIN faction_memberships m ON m.rada_id = r.rada_id AND v.at >= m.from_at AND (m.to_at IS NULL OR v.at < m.to_at)
-            LEFT JOIN vote_faction_tallies t ON t.vote_event_id = r.vote_event_id AND t.faction_code = m.faction_code
-            WHERE r.rada_id = ANY($1) AND v.kind IS DISTINCT FROM 'registration' AND ($2 = false OR v.polarity <> 0)
-            ORDER BY v.at DESC, r.vote_event_id DESC
-            """, radaIds, filter.KeyOnly))
-        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+        // Vote ids grow with time (no exception in the data), so "newest first" is the id order and
+        // the database can stop after one page. Only deviations need every vote: whether a vote
+        // deviates is FactionMajority's rule, applied here and not repeated in SQL.
+        int total;
+        List<DeputyVoteRow> shown;
+        if (filter.DeviationsOnly)
         {
-            while (await reader.ReadAsync(cancellationToken))
+            var deviations = (await ReadDeputyVotesAsync(connection, radaIds, filter.KeyOnly, limit: null, offset: 0, cancellationToken))
+                .Where(v => v.Verdict == FactionVerdict.AgainstMajority)
+                .ToList();
+            total = deviations.Count;
+            shown = [.. deviations.Skip((page - 1) * pageSize).Take(pageSize)];
+        }
+        else
+        {
+            await using (var count = Sql.Command(connection, """
+                SELECT count(*)::int FROM vote_records r JOIN vote_events v USING (vote_event_id)
+                WHERE r.rada_id = ANY($1) AND v.kind IS DISTINCT FROM 'registration' AND ($2 = false OR v.polarity <> 0)
+                """, radaIds, filter.KeyOnly))
             {
-                int? code = reader.IsDBNull(3) ? null : reader.GetInt16(3);
-                var faction = reader.IsDBNull(4) ? null : new FactionVoteCounts(reader.GetInt32(4), reader.GetInt32(5), reader.GetInt32(6), reader.GetInt32(7), reader.GetInt32(8));
-                var choice = reader.GetInt16(2);
-                var verdict = code is { } c && faction is not null ? FactionMajority.Compare(choice, c, faction) : FactionVerdict.NotCounted;
-                if (!filter.DeviationsOnly || verdict == FactionVerdict.AgainstMajority)
-                {
-                    votes.Add((reader.GetInt32(0), reader.IsDBNull(1) ? null : reader.GetInt16(1), choice, code, faction, verdict));
-                }
+                total = (int)(await count.ExecuteScalarAsync(cancellationToken))!;
             }
+
+            shown = await ReadDeputyVotesAsync(connection, radaIds, filter.KeyOnly, pageSize, (page - 1) * pageSize, cancellationToken);
         }
 
-        var shown = votes.Skip((page - 1) * pageSize).Take(pageSize).ToList();
         var details = new Dictionary<int, (DateTime At, string Title, string? Kind, string? FamilyKey, string? Number, bool HasPage)>();
         await using (var command = Sql.Command(connection, """
             SELECT v.vote_event_id, v.at, v.title, v.kind, q.family_key, q.number, EXISTS (SELECT 1 FROM bill_pages b WHERE b.family_key = q.family_key)
@@ -154,7 +151,7 @@ public sealed class PagesStore(NpgsqlDataSource dataSource)
             pageId,
             filter.KeyOnly,
             filter.DeviationsOnly,
-            votes.Count,
+            total,
             page,
             pageSize,
             [.. shown.Select(v =>
@@ -254,6 +251,41 @@ public sealed class PagesStore(NpgsqlDataSource dataSource)
         await row.ReadAsync(cancellationToken);
         return new SiteMeta(Text(row, 0), row.IsDBNull(1) ? null : row.GetFieldValue<DateTimeOffset>(1), snapshots, row.GetInt32(2), row.GetInt32(3),
             Date(row, 4), Date(row, 5), Date(row, 6), Date(row, 7), "docs/reports/data-quality.md");
+    }
+
+    private sealed record DeputyVoteRow(int VoteEventId, int? Polarity, int Choice, int? FactionCode, FactionVoteCounts? Faction, FactionVerdict Verdict);
+
+    /// <summary>
+    /// A deputy's votes, newest first, with the faction at the time and how it voted. The ids come as
+    /// a parameter, not joined from deputy_pages: the planner then estimates the row count right, and
+    /// the covering index (0008) keeps it an index-only scan.
+    /// </summary>
+    private static async Task<List<DeputyVoteRow>> ReadDeputyVotesAsync(
+        NpgsqlConnection connection, int[] radaIds, bool keyOnly, int? limit, int offset, CancellationToken cancellationToken)
+    {
+        var votes = new List<DeputyVoteRow>();
+        await using var command = Sql.Command(connection, """
+            SELECT r.vote_event_id, v.polarity, r.choice, m.faction_code,
+                   t.votes_for, t.votes_against, t.abstain, t.not_voting, t.absent
+            FROM vote_records r
+            JOIN vote_events v USING (vote_event_id)
+            LEFT JOIN faction_memberships m ON m.rada_id = r.rada_id AND v.at >= m.from_at AND (m.to_at IS NULL OR v.at < m.to_at)
+            LEFT JOIN vote_faction_tallies t ON t.vote_event_id = r.vote_event_id AND t.faction_code = m.faction_code
+            WHERE r.rada_id = ANY($1) AND v.kind IS DISTINCT FROM 'registration' AND ($2 = false OR v.polarity <> 0)
+            ORDER BY r.vote_event_id DESC
+            LIMIT $3::int OFFSET $4
+            """, radaIds, keyOnly, (object?)limit ?? DBNull.Value, offset);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            int? code = reader.IsDBNull(3) ? null : reader.GetInt16(3);
+            var faction = reader.IsDBNull(4) ? null : new FactionVoteCounts(reader.GetInt32(4), reader.GetInt32(5), reader.GetInt32(6), reader.GetInt32(7), reader.GetInt32(8));
+            var choice = reader.GetInt16(2);
+            var verdict = code is { } c && faction is not null ? FactionMajority.Compare(choice, c, faction) : FactionVerdict.NotCounted;
+            votes.Add(new DeputyVoteRow(reader.GetInt32(0), reader.IsDBNull(1) ? null : reader.GetInt16(1), choice, code, faction, verdict));
+        }
+
+        return votes;
     }
 
     private static async Task<SpeakerRef> SpeakerAsync(NpgsqlConnection connection, string personId, string name, DateOnly date, DateTime? at, CancellationToken cancellationToken)

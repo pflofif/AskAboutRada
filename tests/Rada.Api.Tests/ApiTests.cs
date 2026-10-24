@@ -101,6 +101,18 @@ public sealed class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task Deviations_list_only_the_votes_against_the_faction_majority()
+    {
+        var all = await GetAsync("/api/deputies/362/votes", PagesJson.Compact.DeputyVoteList);
+        var deviations = await GetAsync("/api/deputies/362/votes?deviations=true", PagesJson.Compact.DeputyVoteList);
+
+        Assert.Equal(4, all.Total);
+        var deviation = Assert.Single(deviations.Items);
+        Assert.Equal((1, "against"), (deviations.Total, deviation.Verdict));
+        Assert.Contains(all.Items, v => v.VoteEventId == deviation.VoteEventId && v.Verdict == "against");
+    }
+
+    [Fact]
     public async Task Unknown_vote_filter_is_a_bad_request()
     {
         using var response = await _client.GetAsync("/api/deputies/238/votes?votes=some");
