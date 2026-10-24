@@ -168,6 +168,7 @@ public static partial class SittingReader
         {
             var segmentId = (string?)seg.Attribute(Tei.XmlId)
                 ?? throw new InvalidDataException($"A paragraph of {utteranceId} has no xml:id.");
+            var startedAt = _lastTime;
             var text = new StringBuilder();
             foreach (var node in seg.Nodes())
             {
@@ -191,7 +192,7 @@ public static partial class SittingReader
             }
 
             var lang = (string?)seg.Attribute(Tei.XmlLang) ?? "uk";
-            return new Segment(segmentId, ord, lang, Tei.CollapseWhitespace(text.ToString()));
+            return new Segment(segmentId, ord, lang, Tei.CollapseWhitespace(text.ToString()), startedAt);
         }
 
         private static DateTime? TryReadTime(XElement element) =>

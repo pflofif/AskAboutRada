@@ -102,9 +102,9 @@ public sealed class ParlaMintStore(NpgsqlDataSource dataSource)
             cancellationToken);
 
         await Sql.CopyAsync(connection, "segments",
-            ["segment_id", "utterance_id", "ord", "lang", "text"],
+            ["segment_id", "utterance_id", "ord", "lang", "text", "started_at"],
             transcript.Utterances.SelectMany(u => u.Segments.Select(s => (u.UtteranceId, Segment: s))),
-            x => [x.Segment.SegmentId, x.UtteranceId, x.Segment.Ord, x.Segment.Lang, x.Segment.Text],
+            x => [x.Segment.SegmentId, x.UtteranceId, x.Segment.Ord, x.Segment.Lang, x.Segment.Text, x.Segment.StartedAt],
             cancellationToken);
 
         await Sql.CopyAsync(connection, "stage_notes",

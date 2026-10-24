@@ -54,7 +54,8 @@ public sealed record OrgRelation(
 public sealed record Sitting(string SittingId, DateOnly Date, int MeetingNo, int? Term, int? Session, string? SourceUrl);
 
 /// <param name="Text">What was said: the paragraph without inline stage directions, whitespace collapsed.</param>
-public sealed record Segment(string SegmentId, int Ord, string Lang, string Text);
+/// <param name="StartedAt">The last transcript time mark before the paragraph, also inside the utterance.</param>
+public sealed record Segment(string SegmentId, int Ord, string Lang, string Text, DateTime? StartedAt);
 
 /// <param name="Ord">Position among the body elements of the sitting, shared with <see cref="StageNote.Ord"/>.</param>
 /// <param name="StartedAt">The last transcript time mark before the utterance, Kyiv local time.</param>

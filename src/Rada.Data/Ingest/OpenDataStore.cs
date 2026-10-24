@@ -10,6 +10,9 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
 {
     private const short Convocation = 9;
 
+    /// <summary>Title of a placeholder for a chronology question missing from the agenda dictionary.</summary>
+    public const string MissingQuestionTitle = "(питання відсутнє в довіднику порядку денного)";
+
     /// <summary>
     /// One row per roll-call id (see <see cref="DeputyRoster"/>). The profile (birthday, photo) is
     /// shared by both ids of a deputy who changed surname.
@@ -144,6 +147,13 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
             UPDATE vote_events SET kind = 'registration', polarity = 0 WHERE vote_event_id = ANY($1)
             """, cancellationToken,
             votes.Where(x => x.Event.Kind == ChronEventKind.Registration).Select(x => x.Event.Result!.VoteEventId).ToArray());
+
+        // 16 chronology questions are missing from the agenda dictionary; placeholders keep utterances' foreign key.
+        await Sql.ExecuteAsync(connection, """
+            INSERT INTO agenda_questions (question_id, agenda_date, title)
+            SELECT DISTINCT unnest($2::bigint[]), $1, $3
+            ON CONFLICT (question_id) DO NOTHING
+            """, cancellationToken, day.Date, day.Questions.Select(q => q.QuestionId).Distinct().ToArray(), MissingQuestionTitle);
 
         await Sql.CopyAsync(connection, "chron_events",
             ["event_date", "ord", "question_id", "at", "kind", "name", "short_key", "vote_event_id"],
