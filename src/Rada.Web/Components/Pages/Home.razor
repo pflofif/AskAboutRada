@@ -17,7 +17,7 @@
                 @Labels.Count(_meta.BillPages, "законопроєкт", "законопроєкти", "законопроєктів") і @Labels.Count(_meta.DeputyPages, "депутат", "депутати", "депутатів").</text>
             }
         </p>
-        <p class="examples">Наприклад: <a href="@Links.Bill("5599")">№ 5599, «закон про олігархів»</a> · <a href="@Links.Search("мобілізац")">«мобілізац»</a></p>
+        <p class="examples">Наприклад: <a href="@Links.Bill("5599")">№ 5599, «закон про олігархів»</a> · <a href="@Links.Search("мобілізація")">«мобілізація»</a></p>
     </section>
     <h2>Нещодавно розглядали</h2>
 }
@@ -48,7 +48,8 @@ else
         {
             <li>
                 <a href="@Links.Bill(b.FamilyKey)">№ @b.FamilyKey</a> · @b.Title
-                <span class="note">востаннє @Labels.Date(b.LastDate) · @Labels.Count(b.Speeches, "виступ", "виступи", "виступів")</span>
+                @* Without speeches the page has votes only: after the transcripts end, or a bill voted without debate. *@
+                <span class="note">востаннє @Labels.Date(b.LastDate) · @(b.Speeches > 0 ? Labels.Count(b.Speeches, "виступ", "виступи", "виступів") : "лише голосування")</span>
             </li>
         }
     </ul>

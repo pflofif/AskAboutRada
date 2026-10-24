@@ -1,13 +1,15 @@
 @* One debate of a bill family: its votes with the faction breakdown, then the speeches. *@
 <section class="stage" id="@Links.DebateAnchor(Stage)">
-    <h2>@Labels.Date(Stage.Date) · @Labels.Stage(Stage.Stage)@(Stage.Number is { } n && n != FamilyKey ? $" · № {n}" : "")</h2>
+    <h2>@Labels.Date(Stage.Date) · @Labels.Stage(Stage.Stage)@if (Stage.Number is { } n && n != FamilyKey) { @(" · ")<span class="nowrap">№ @n</span> }</h2>
     <p class="question">@Stage.Title</p>
-    @if (Stage.Sittings.Count > 0)
+    @{ var transcripts = Stage.Sittings.Where(s => s.SourceUrl is not null).ToList(); }
+    @if (transcripts.Count > 0)
     {
+        @* A debate can run over two sittings of a day (morning and evening), each with its own transcript. *@
         <p class="links">
-            @foreach (var sitting in Stage.Sittings.Where(s => s.SourceUrl is not null))
+            @for (var i = 0; i < transcripts.Count; i++)
             {
-                <a href="@sitting.SourceUrl" rel="external">Стенограма засідання ↗</a>
+                <a href="@transcripts[i].SourceUrl" rel="external">Стенограма засідання@(transcripts.Count > 1 ? $" {i + 1}" : "") ↗</a>
             }
         </p>
     }

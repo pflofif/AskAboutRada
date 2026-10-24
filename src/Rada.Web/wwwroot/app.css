@@ -87,6 +87,10 @@ table.factions { font-size: .88rem; margin: .3rem 0 .6rem; }
 
 .key-vote { display: inline-block; margin-right: .9rem; white-space: nowrap; }
 
+/* Count tables read better with their columns close to the labels than spread over the page. */
+table.years, table.factions { width: auto; min-width: min(100%, 32rem); }
+table.vote-list td:nth-child(4), table.deviations td:nth-child(4) { min-width: 12rem; }
+
 section.stage { border-top: 2px solid var(--line); margin-top: 2.2rem; }
 section.stage > h2 { margin-top: 1rem; }
 
@@ -95,6 +99,7 @@ ol.speeches > li { padding: .7rem 0; border-bottom: 1px solid var(--line); }
 .who { margin: 0 0 .3rem; }
 .who .type { font-weight: 600; margin-right: .4rem; }
 .faction { color: var(--muted); margin-left: .3rem; }
+p.faction { margin-left: 0; }
 .words { color: var(--muted); font-size: .85rem; margin-left: .4rem; }
 blockquote { margin: .2rem 0; padding: .2rem 0 .2rem .8rem; border-left: 3px solid var(--line); }
 .meta { margin: .3rem 0 0; font-size: .9rem; }
@@ -124,7 +129,27 @@ a.segment { color: var(--absent); text-decoration: none; margin-left: .3rem; fon
 code { font-size: .85em; }
 
 @media (max-width: 40rem) {
-    table.votes th:nth-child(5), table.votes td:nth-child(5),
-    table.votes th:nth-child(6), table.votes td:nth-child(6) { display: none; }
-    table.votes tr.detail > td { display: table-cell; }
+    header.site nav { margin-left: auto; }
+    .search { order: 3; flex-basis: 100%; }
+
+    h1 { font-size: 1.4rem; }
+
+    /* The vote list drops the two least-read counts; the faction breakdown inside it keeps all five. */
+    table.votes > thead > tr > th:nth-child(5), table.votes > tbody > tr > td:nth-child(5),
+    table.votes > thead > tr > th:nth-child(6), table.votes > tbody > tr > td:nth-child(6) { display: none; }
+    table.votes > thead > tr > th, table.votes > tbody > tr > td { padding-left: .25rem; padding-right: .25rem; }
+    table.votes tr.detail > td { padding-left: 0; padding-right: 0; }
+    table.factions { font-size: .82rem; }
+    table.factions th, table.factions td { padding: .3rem .25rem; }
+    table.factions td:first-child { overflow-wrap: anywhere; }
+
+    /* Wider tables become one block per row: two cells side by side, the long ones across. */
+    table.stack > thead { display: none; }
+    table.stack > tbody > tr { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; padding: .55rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    table.stack > tbody > tr > td { padding: 0; border: 0; min-width: 0; text-align: left; }
+    table.stack > tbody > tr > td.across { grid-column: 1 / -1; }
+    table.stack > tbody > tr > td.aside { grid-row: 1; grid-column: 2; justify-self: end; }
+    table.stack > tbody > tr.deviation { background: var(--mark); padding-left: .4rem; padding-right: .4rem; }
+    table.stack td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+    table.stack .key-vote { white-space: normal; }
 }

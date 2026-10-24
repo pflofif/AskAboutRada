@@ -45,7 +45,7 @@
             </tbody>
         </table>
         <p class="links">
-            <a href="@Links.DeputyVotes(_page.RadaId, keyOnly: false, deviationsOnly: false)">Усі голосування</a> ·
+            <a href="@Links.DeputyVotes(_page.RadaId, keyOnly: false, deviationsOnly: false)">Усі голосування</a>
             <a href="@Links.DeputyVotes(_page.RadaId, keyOnly: true, deviationsOnly: false)">Лише вирішальні для законопроєктів</a>
         </p>
 
@@ -70,16 +70,16 @@
         @if (votes.KeyDeviations.Count > 0)
         {
             <h3>Останні вирішальні голосування не як більшість фракції</h3>
-            <table class="deviations">
+            <table class="deviations stack">
                 <thead><tr><th>Дата</th><th>Голосування</th><th>Голос</th><th>Фракція</th></tr></thead>
                 <tbody>
                     @foreach (var d in votes.KeyDeviations)
                     {
                         <tr>
                             <td class="nowrap">@Labels.Date(d.At)</td>
-                            <td>@if (d.FamilyKey is not null) { <a href="@Links.Bill(d.FamilyKey)">№ @(d.Number ?? d.FamilyKey)</a> } @Labels.VoteKind(d.Kind)<div class="vote-title">@d.Title</div></td>
-                            <td><span class="choice @d.Choice">@Labels.Choice(d.Choice)</span></td>
-                            <td>@FactionName(d.FactionCode): за @d.FactionFor з @d.FactionPresent присутніх</td>
+                            <td class="across">@if (d.FamilyKey is not null) { <a href="@Links.Bill(d.FamilyKey)">№ @(d.Number ?? d.FamilyKey)</a>@(" · ") }@Labels.VoteKind(d.Kind)<div class="vote-title">@d.Title</div></td>
+                            <td class="aside"><span class="choice @d.Choice">@Labels.Choice(d.Choice)</span></td>
+                            <td class="across" data-label="Фракція">@FactionName(d.FactionCode): за @d.FactionFor з @d.FactionPresent присутніх</td>
                         </tr>
                     }
                 </tbody>
@@ -101,12 +101,16 @@
                         @foreach (var s in bill.Speeches)
                         {
                             <li>
-                                <span class="nowrap">@Labels.Date(s.Date)</span> · @Labels.Stage(s.Stage)@(s.Number is { } n && n != bill.FamilyKey ? $" (№ {n})" : "")
+                                <span class="nowrap">@Labels.Date(s.Date)</span> · @Labels.Stage(s.Stage)@if (s.Number is { } n && n != bill.FamilyKey) { @(" ")<span class="nowrap">(№ @n)</span> }
                                 · <a href="@Links.Speech(s.SpeechId)">@Labels.SpeechType(s.SpeechType)@(s.AmendmentNo is { } a ? $" № {a}" : "")</a>
                                 · @Labels.Count(s.Words, "слово", "слова", "слів")
-                                @foreach (var own in s.OwnVotes)
+                                @if (s.OwnVotes.Count > 0)
                                 {
-                                    <span class="choice @own.Choice">@Labels.Choice(own.Choice)</span>
+                                    @(s.OwnVotes.Count == 1 ? " · голос: " : " · голоси: ")
+                                    @for (var i = 0; i < s.OwnVotes.Count; i++)
+                                    {
+                                        @(i > 0 ? ", " : "")<span class="choice @s.OwnVotes[i].Choice">@Labels.Choice(s.OwnVotes[i].Choice)</span>
+                                    }
                                 }
                             </li>
                         }

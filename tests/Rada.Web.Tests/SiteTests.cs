@@ -1,5 +1,8 @@
+using System.IO.Compression;
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using Rada.Core.Pages;
 
 namespace Rada.Web.Tests;
@@ -46,19 +49,54 @@ public sealed class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
     }
 
     [Theory]
-    [InlineData("/bills/99999", "Сторінки законопроєкту № 99999 немає")]
+    [InlineData("/bills/99999", "Сторінки законопроєкту №\u00A099999 немає")]
     [InlineData("/deputies/99999", "Депутата з ID 99999 немає")]
     [InlineData("/speeches/nothing", "Такого виступу немає")]
     [InlineData("/bills/5599/debates/2021-07-01/1", "Такого обговорення немає")]
     [InlineData("/no/such/page", "Сторінки не знайдено")]
-    public async Task Missing_things_answer_not_found_with_a_message(string path, string message)
+    public async Task Missing_things_answer_not_found_with_a_message_inside_the_site(string path, string message)
     {
         using var response = await _web.GetAsync(path);
 
         var html = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        Assert.True(html.Contains(message, StringComparison.Ordinal), html);
+        Assert.True(WebUtility.HtmlDecode(html).Contains(message, StringComparison.Ordinal), html);
+        Assert.Contains("role=\"search\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Home_says_which_bills_have_votes_only()
+    {
+        var html = await PageAsync("/");
+
+        Assert.Contains("«мобілізація»", html, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"(?<!\d)0 виступів", html);
+    }
+
+    [Fact]
+    public async Task Bill_timeline_keeps_member_numbers_whole_and_labels_counts_for_phones()
+    {
+        var html = await PageAsync("/bills/5599");
+
+        Assert.Contains("<span class=\"nowrap\">№ 5599-1</span>", html, StringComparison.Ordinal);
+        Assert.Contains("data-label=\"Виступів\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Words_do_not_run_into_links_or_choices()
+    {
+        using var api = site.Api.CreateClient();
+        var bill = JsonSerializer.Deserialize(await api.GetStringAsync("/api/bills/5599"), PagesJson.Compact.BillPage)!;
+        var speaker = bill.Stages.SelectMany(s => s.Speeches).First(s => s.OwnVotes.Count > 0 && s.Speaker.DeputyPage is not null).Speaker.DeputyPage;
+
+        foreach (var path in new[] { "/", "/bills/5599", $"/deputies/{speaker}", "/deputies/238/votes?votes=key&deviations=false" })
+        {
+            var html = await PageAsync(path);
+
+            Assert.DoesNotMatch(@"</a>\p{L}", html);
+            Assert.DoesNotMatch(@"\p{L}<span class=""choice", html);
+        }
     }
 
     [Fact]
@@ -121,6 +159,28 @@ public sealed class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
 
         Assert.Contains("CC BY 4.0", html, StringComparison.Ordinal);
         Assert.Contains("data.rada.gov.ua", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Stylesheet_reaches_a_browser_when_the_site_runs_from_its_build_output()
+    {
+        // Production from bin/ (not published) is how the site runs for benchmarks; browsers ask for gzip.
+        using var production = site.Web.WithWebHostBuilder(host => host.UseEnvironment("Production"));
+        using var client = production.CreateClient();
+        var home = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+        var href = Regex.Match(home, "<link rel=\"stylesheet\" href=\"([^\"]+)\"").Groups[1].Value;
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/" + href);
+        request.Headers.AcceptEncoding.ParseAdd("gzip, deflate, br, zstd");
+
+        using var response = await client.SendAsync(request);
+        await using var body = await response.Content.ReadAsStreamAsync();
+        await using var decoded = response.Content.Headers.ContentEncoding.Contains("gzip") ? new GZipStream(body, CompressionMode.Decompress)
+            : response.Content.Headers.ContentEncoding.Contains("br") ? new BrotliStream(body, CompressionMode.Decompress) : body;
+        using var reader = new StreamReader(decoded);
+        var css = await reader.ReadToEndAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("--ink:", css, StringComparison.Ordinal);
     }
 
     private async Task<string> PageAsync(string path)

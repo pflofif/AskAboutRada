@@ -1,8 +1,10 @@
 @page "/not-found"
+@layout MainLayout
 @using Microsoft.AspNetCore.Diagnostics
 
 @* Every 404: pages that find nothing call NavigationManager.NotFound(), unknown paths come here
-   through status-code re-execution. The message says what is missing, from the path asked for. *@
+   through status-code re-execution. The message says what is missing, from the path asked for.
+   The router renders a not-found page without its default layout, hence the explicit one. *@
 <PageTitle>Не знайдено · AskAboutRada</PageTitle>
 
 <h1>@_title</h1>
@@ -37,7 +39,7 @@ else
                 break;
             case ["bills", .. var number] when number.Length > 0:
                 _search = string.Join('/', number);
-                _title = $"Сторінки законопроєкту № {_search} немає";
+                _title = $"Сторінки законопроєкту №\u00A0{_search} немає";
                 break;
             case ["deputies", var id, ..]:
                 _title = $"Депутата з ID {id} немає";

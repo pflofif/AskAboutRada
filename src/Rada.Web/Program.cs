@@ -7,6 +7,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
+// Outside Development, MapStaticAssets serves wwwroot only from a published output. Run from bin/ (as
+// for benchmarks) it answers a browser's gzip request for app.css with an empty 200. The build's
+// manifest fixes that; a published output has no such manifest, so there this does nothing.
+builder.WebHost.UseStaticWebAssets();
+
 // Static server-side rendering only: no circuits, no WebAssembly, no script. Every page is HTML
 // rendered from the API's JSON.
 builder.Services.AddRazorComponents();

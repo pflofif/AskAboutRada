@@ -18,20 +18,19 @@
         </p>
         <p>@Labels.Count(_list.Total, "голосування", "голосування", "голосувань"), сторінка @_list.Page з @pages.</p>
 
-        <table class="vote-list">
+        <table class="vote-list stack">
             <thead><tr><th>Дата</th><th>Голосування</th><th>Голос</th><th>Фракція на той момент</th></tr></thead>
             <tbody>
                 @foreach (var v in _list.Items)
                 {
                     <tr class="@(v.Verdict == "against" ? "deviation" : null)">
                         <td class="nowrap">@Labels.Date(v.At) @Labels.Time(v.At)</td>
-                        <td>
-                            @if (v.HasPage && v.FamilyKey is not null) { <a href="@Links.Bill(v.FamilyKey)">№ @(v.Number ?? v.FamilyKey)</a> }
-                            @Labels.VoteKind(v.Kind)
+                        <td class="across">
+                            @if (v.HasPage && v.FamilyKey is not null) { <a href="@Links.Bill(v.FamilyKey)">№ @(v.Number ?? v.FamilyKey)</a>@(" · ") }@Labels.VoteKind(v.Kind)
                             <div class="vote-title">@v.Title</div>
                         </td>
-                        <td><span class="choice @v.Choice">@Labels.Choice(v.Choice)</span></td>
-                        <td>
+                        <td class="aside"><span class="choice @v.Choice">@Labels.Choice(v.Choice)</span></td>
+                        <td class="across" data-label="Фракція">
                             @(v.FactionCode is { } code ? FactionName(code) : "")
                             @if (v.FactionFor is { } f && v.FactionPresent is { } p) { <span class="faction-count">за @f з @p присутніх</span> }
                             <span class="verdict">@Labels.Verdict(v.Verdict)</span>

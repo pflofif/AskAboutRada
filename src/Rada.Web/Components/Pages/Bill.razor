@@ -37,7 +37,7 @@
         {
             <details class="members">
                 <summary>Сім'я законопроєкту: @Labels.Count(family.Members.Count, "номер", "номери", "номерів")</summary>
-                <table>
+                <table class="stack">
                     <thead><tr><th>№</th><th>Роль</th><th>Назва</th><th>Стан</th></tr></thead>
                     <tbody>
                         @foreach (var m in family.Members)
@@ -45,8 +45,8 @@
                             <tr>
                                 <td class="nowrap">@(m.CardUrl is null ? m.Number : null)@if (m.CardUrl is not null) { <a href="@m.CardUrl" rel="external">@m.Number</a> }</td>
                                 <td>@Labels.Role(m.Role)</td>
-                                <td>@m.Type @m.Title</td>
-                                <td>@m.Status?.Title@(m.Status?.Date is { } d ? ", " + Labels.Date(d) : "")</td>
+                                <td class="across">@m.Type @m.Title</td>
+                                <td class="across">@m.Status?.Title@(m.Status?.Date is { } d ? ", " + Labels.Date(d) : "")</td>
                             </tr>
                         }
                     </tbody>
@@ -55,22 +55,22 @@
         }
 
         <h2>Розгляд у залі</h2>
-        <table class="timeline">
+        <table class="timeline stack">
             <thead><tr><th>Дата</th><th>Етап</th><th>Вирішальні голосування</th><th class="num">Голосувань</th><th class="num">Виступів</th></tr></thead>
             <tbody>
                 @foreach (var stage in _page.Stages)
                 {
                     <tr>
                         <td class="nowrap"><a href="@(_split ? Links.DebatePage(family.Key, stage) : Links.Debate(_number, stage))">@Labels.Date(stage.Date)</a></td>
-                        <td>@Labels.Stage(stage.Stage)@(stage.Number is { } n && n != family.Key ? $" · № {n}" : "")</td>
-                        <td>
+                        <td>@Labels.Stage(stage.Stage)@if (stage.Number is { } n && n != family.Key) { @(" · ")<span class="nowrap">№ @n</span> }</td>
+                        <td class="across">
                             @foreach (var vote in stage.Votes.Where(v => v.Polarity is 1 or -1))
                             {
                                 <span class="key-vote">@Labels.VoteKind(vote.Kind): @vote.For / @vote.Against @Labels.Decision(vote.Adopted)</span>
                             }
                         </td>
-                        <td class="num">@stage.Votes.Count</td>
-                        <td class="num">@stage.Speeches.Count</td>
+                        <td class="num" data-label="Голосувань">@stage.Votes.Count</td>
+                        <td class="num" data-label="Виступів">@stage.Speeches.Count</td>
                     </tr>
                 }
             </tbody>
