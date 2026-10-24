@@ -1,0 +1,24 @@
+@inherits LayoutComponentBase
+
+<header class="site">
+    <div class="wrap">
+        <a class="brand" href="/">AskAboutRada</a>
+        <form class="search" action="/" method="get" role="search">
+            <input type="search" name="q" placeholder="Номер, назва законопроєкту або депутат" aria-label="Пошук" />
+            <button type="submit">Знайти</button>
+        </form>
+        <nav><a href="/about">Про дані</a></nav>
+    </div>
+</header>
+
+<main class="wrap">
+    @Body
+</main>
+
+<footer class="site">
+    <div class="wrap">
+        Стенограми: корпус <a href="http://hdl.handle.net/11356/1900">ParlaMint-UA 4.0.1</a> (CLARIN.SI, CC BY 4.0).
+        Голосування, депутати, законопроєкти: <a href="https://data.rada.gov.ua/open/data">відкриті дані Верховної Ради України</a>.
+        Лише факти з даних, без висновків моделей. <a href="/about">Як це зроблено</a>.
+    </div>
+</footer>

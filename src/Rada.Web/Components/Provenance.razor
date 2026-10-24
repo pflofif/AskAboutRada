@@ -1,0 +1,14 @@
+@* What a page was built from: shown at the end of every page. *@
+<aside class="provenance">
+    <p>
+        Сторінку побудовано @Value.BuiltAt.ToString("dd.MM.yyyy HH:mm 'UTC'", CultureInfo.InvariantCulture)
+        з відкритих даних Ради (знімок <code>@Value.Snapshots.GetValueOrDefault("rada")</code>) і стенограм ParlaMint-UA
+        (знімок <code>@Value.Snapshots.GetValueOrDefault("parlamint")</code>), конвеєр <code>@Value.PipelineVersion</code>.
+        Фракція на момент голосування чи виступу — із заяв депутатів про перехід (<code>@Value.FactionSource</code>).
+        <a href="about">Як це зроблено і що може бути не так</a>.
+    </p>
+</aside>
+
+@code {
+    [Parameter, EditorRequired] public PageProvenance Value { get; set; } = null!;
+}

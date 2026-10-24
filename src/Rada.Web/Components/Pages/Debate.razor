@@ -1,0 +1,51 @@
+@page "/bills/{FamilyKey}/debates/{Date}/{QuestionId:long}"
+@inject RadaApiClient Api
+@inject NavigationManager Navigation
+
+@if (_page is not null && _stage is not null)
+{
+    var index = _page.Stages.ToList().IndexOf(_stage);
+    <PageTitle>№ @_page.Family.Key, @Labels.Date(_stage.Date) · AskAboutRada</PageTitle>
+
+    <article class="bill">
+        <p class="kicker"><a href="@Links.Bill(_page.Family.Key)">№ @_page.Family.Key</a> · обговорення @(index + 1) з @_page.Stages.Count</p>
+        <h1>@_page.Family.Title</h1>
+        <nav class="pager">
+            @if (index > 0) { <a href="@Links.DebatePage(_page.Family.Key, _page.Stages[index - 1])">← @Labels.Date(_page.Stages[index - 1].Date)</a> }
+            @if (index < _page.Stages.Count - 1) { <a href="@Links.DebatePage(_page.Family.Key, _page.Stages[index + 1])">@Labels.Date(_page.Stages[index + 1].Date) →</a> }
+        </nav>
+
+        <DebateSection Stage="_stage" FamilyKey="@_page.Family.Key" Factions="_factions" />
+
+        <Provenance Value="_page.Provenance" />
+    </article>
+}
+
+@code {
+    [Parameter] public string FamilyKey { get; set; } = "";
+
+    [Parameter] public string Date { get; set; } = "";
+
+    [Parameter] public long QuestionId { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private BillPage? _page;
+    private StagePage? _stage;
+    private Dictionary<int, string> _factions = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _page = await Api.GetBillAsync(FamilyKey, HttpContext?.RequestAborted ?? default);
+        _stage = _page is not null && DateOnly.TryParseExact(Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+            ? _page.Stages.FirstOrDefault(s => s.Date == date && s.QuestionId == QuestionId)
+            : null;
+        if (_page is null || _stage is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        _factions = _page.Factions.ToDictionary(f => f.Code, f => f.ShortName);
+    }
+}

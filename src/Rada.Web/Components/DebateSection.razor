@@ -1,0 +1,107 @@
+@* One debate of a bill family: its votes with the faction breakdown, then the speeches. *@
+<section class="stage" id="@Links.DebateAnchor(Stage)">
+    <h2>@Labels.Date(Stage.Date) · @Labels.Stage(Stage.Stage)@(Stage.Number is { } n && n != FamilyKey ? $" · № {n}" : "")</h2>
+    <p class="question">@Stage.Title</p>
+    @if (Stage.Sittings.Count > 0)
+    {
+        <p class="links">
+            @foreach (var sitting in Stage.Sittings.Where(s => s.SourceUrl is not null))
+            {
+                <a href="@sitting.SourceUrl" rel="external">Стенограма засідання ↗</a>
+            }
+        </p>
+    }
+
+    @if (Stage.Votes.Count > 0)
+    {
+        <h3>Голосування: @Stage.Votes.Count</h3>
+        <table class="votes">
+            <thead><tr><th>Час</th><th>Що</th><th class="num">За</th><th class="num">Проти</th><th class="num">Утрим.</th><th class="num">Не гол.</th><th class="num">Відс.</th><th>Рішення</th></tr></thead>
+            @foreach (var vote in Stage.Votes)
+            {
+                var key = vote.Polarity is 1 or -1;
+                <tbody class="@(key ? "key" : null)">
+                    <tr>
+                        <td>@Labels.Time(vote.At)</td>
+                        <td>@Labels.VoteKind(vote.Kind, vote.AmendmentNo)</td>
+                        <td class="num">@vote.For</td>
+                        <td class="num">@vote.Against</td>
+                        <td class="num">@vote.Abstain</td>
+                        <td class="num">@vote.NotVoting</td>
+                        <td class="num">@vote.Absent</td>
+                        <td>@Labels.Decision(vote.Adopted)</td>
+                    </tr>
+                    <tr class="detail">
+                        <td colspan="8">
+                            <details open="@key">
+                                <summary>За фракціями на момент голосування</summary>
+                                <p class="vote-title">@vote.Title</p>
+                                <table class="factions">
+                                    <thead><tr><th>Фракція чи група</th><th class="num">За</th><th class="num">Проти</th><th class="num">Утрим.</th><th class="num">Не гол.</th><th class="num">Відс.</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var t in vote.ByFaction)
+                                        {
+                                            <tr><td>@FactionName(t.FactionCode)</td><td class="num">@t.For</td><td class="num">@t.Against</td><td class="num">@t.Abstain</td><td class="num">@t.NotVoting</td><td class="num">@t.Absent</td></tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </details>
+                        </td>
+                    </tr>
+                </tbody>
+            }
+        </table>
+    }
+
+    @if (Stage.Speeches.Count > 0)
+    {
+        var votes = Stage.Votes.ToDictionary(v => v.VoteEventId);
+        <h3>Виступи: @Stage.Speeches.Count</h3>
+        <ol class="speeches">
+            @foreach (var speech in Stage.Speeches)
+            {
+                <li>
+                    <p class="who">
+                        <span class="type">@Labels.SpeechType(speech.SpeechType)@(speech.AmendmentNo is { } a ? $" № {a}" : "")</span>
+                        @if (speech.Speaker.DeputyPage is { } deputy)
+                        {
+                            <a href="@Links.Deputy(deputy)">@speech.Speaker.Name</a>
+                        }
+                        else
+                        {
+                            @speech.Speaker.Name
+                        }
+                        <span class="faction">@SpeakerFaction(speech.Speaker)</span>
+                        <span class="words">@Labels.Count(speech.Words, "слово", "слова", "слів")</span>
+                    </p>
+                    <blockquote>@speech.Excerpt</blockquote>
+                    <p class="meta">
+                        <a href="@Links.Speech(speech.SpeechId)">Повний текст</a>
+                        @foreach (var own in speech.OwnVotes)
+                        {
+                            <span class="own">@(votes.TryGetValue(own.VoteEventId, out var v) ? Labels.VoteKind(v.Kind, v.AmendmentNo) : "голосування"): <span class="choice @own.Choice">@Labels.Choice(own.Choice)</span></span>
+                        }
+                        @if (speech.Alignment == "fill")
+                        {
+                            <span class="note" title="Частину реплік віднесено до питання за сусідніми репліками, а не за подією хронології">віднесено автоматично</span>
+                        }
+                    </p>
+                </li>
+            }
+        </ol>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public StagePage Stage { get; set; } = null!;
+
+    [Parameter, EditorRequired] public string FamilyKey { get; set; } = "";
+
+    /// <summary>Short faction names by code, from the page.</summary>
+    [Parameter, EditorRequired] public IReadOnlyDictionary<int, string> Factions { get; set; } = null!;
+
+    private string FactionName(int? code) => code is { } c && Factions.TryGetValue(c, out var name) ? name : "фракція невідома";
+
+    private string SpeakerFaction(SpeakerRef speaker) =>
+        speaker.RadaIds.Count == 0 ? "гість" : speaker.FactionCode is { } code ? FactionName(code) : "не депутат на дату виступу";
+}

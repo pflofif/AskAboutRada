@@ -6,11 +6,13 @@
     <Project Path="src/Rada.Data/Rada.Data.csproj" />
     <Project Path="src/Rada.Pipeline/Rada.Pipeline.csproj" />
     <Project Path="src/Rada.ServiceDefaults/Rada.ServiceDefaults.csproj" />
+    <Project Path="src/Rada.Web/Rada.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Rada.Api.Tests/Rada.Api.Tests.csproj" />
     <Project Path="tests/Rada.Core.Tests/Rada.Core.Tests.csproj" />
     <Project Path="tests/Rada.Pipeline.Tests/Rada.Pipeline.Tests.csproj" />
     <Project Path="tests/Rada.Testing/Rada.Testing.csproj" />
+    <Project Path="tests/Rada.Web.Tests/Rada.Web.Tests.csproj" />
   </Folder>
 </Solution>

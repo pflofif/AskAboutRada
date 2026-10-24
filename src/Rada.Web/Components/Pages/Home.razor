@@ -1,0 +1,79 @@
+@page "/"
+@inject RadaApiClient Api
+
+<PageTitle>AskAboutRada · що казали з трибуни і як голосували</PageTitle>
+
+@if (string.IsNullOrWhiteSpace(Q))
+{
+    <section class="intro">
+        <h1>Що депутати казали з трибуни і як голосували</h1>
+        <p>
+            Законопроєкти IX скликання: хто виступав на кожному етапі, дослівно, і як голосували депутати та фракції.
+            Лише факти з офіційних даних і стенограм, кожен з позначкою джерела.
+            @if (_meta is not null)
+            {
+                <text>Стенограми — з @Labels.Date(_meta.TranscriptsFrom ?? default) по @Labels.Date(_meta.TranscriptsTo ?? default),
+                голосування — з @Labels.Date(_meta.VotesFrom ?? default) по @Labels.Date(_meta.VotesTo ?? default):
+                @Labels.Count(_meta.BillPages, "законопроєкт", "законопроєкти", "законопроєктів") і @Labels.Count(_meta.DeputyPages, "депутат", "депутати", "депутатів").</text>
+            }
+        </p>
+        <p class="examples">Наприклад: <a href="@Links.Bill("5599")">№ 5599, «закон про олігархів»</a> · <a href="@Links.Search("мобілізац")">«мобілізац»</a></p>
+    </section>
+    <h2>Нещодавно розглядали</h2>
+}
+else
+{
+    <h1>Пошук: «@Q»</h1>
+    @if (_deputies is { Count: > 0 })
+    {
+        <h2>Депутати</h2>
+        <ul class="hits">
+            @foreach (var d in _deputies)
+            {
+                <li><a href="@Links.Deputy(d.RadaId)">@d.FullName</a> <span class="faction">@d.FactionShortName</span> @if (d.Names != d.FullName) { <span class="note">(@d.Names)</span> }</li>
+            }
+        </ul>
+    }
+    <h2>Законопроєкти</h2>
+    @if (_bills is { Count: 0 })
+    {
+        <p>Нічого не знайдено. Сторінки є лише для законопроєктів, які розглядали в залі.</p>
+    }
+}
+
+@if (_bills is { Count: > 0 })
+{
+    <ul class="hits">
+        @foreach (var b in _bills)
+        {
+            <li>
+                <a href="@Links.Bill(b.FamilyKey)">№ @b.FamilyKey</a> · @b.Title
+                <span class="note">востаннє @Labels.Date(b.LastDate) · @Labels.Count(b.Speeches, "виступ", "виступи", "виступів")</span>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] private string? Q { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private IReadOnlyList<BillSearchHit>? _bills;
+    private IReadOnlyList<DeputySearchHit>? _deputies;
+    private SiteMeta? _meta;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cancellation = HttpContext?.RequestAborted ?? default;
+        if (string.IsNullOrWhiteSpace(Q))
+        {
+            _meta = await Api.GetMetaAsync(cancellation);
+            _bills = await Api.SearchBillsAsync(null, 20, cancellation);
+            return;
+        }
+
+        _bills = await Api.SearchBillsAsync(Q, 50, cancellation);
+        _deputies = await Api.SearchDeputiesAsync(Q, 10, cancellation);
+    }
+}

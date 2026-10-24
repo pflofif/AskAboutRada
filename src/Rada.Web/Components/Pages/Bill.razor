@@ -1,0 +1,145 @@
+@page "/bills/{*Number}"
+@inject RadaApiClient Api
+@inject NavigationManager Navigation
+
+@if (_page is not null)
+{
+    var family = _page.Family;
+    var main = family.Members.FirstOrDefault(m => m.Number == family.MainNumber);
+    var requested = family.Members.FirstOrDefault(m => m.Number == _number && m.Number != family.Key);
+    <PageTitle>№ @family.Key · AskAboutRada</PageTitle>
+
+    <article class="bill">
+        <p class="kicker">№ @family.Key@(main is null ? "" : " · " + main.Type)</p>
+        <h1>@family.Title</h1>
+
+        @if (requested is not null)
+        {
+            <p class="note">№ @requested.Number (@Labels.Role(requested.Role)) входить до сім'ї законопроєкту № @family.Key.</p>
+        }
+
+        @if (main is not null)
+        {
+            <dl class="card">
+                @if (main.Initiator is not null) { <dt>Ініціатор</dt><dd>@main.Initiator</dd> }
+                @if (main.RegisteredAt is { } registered) { <dt>Зареєстровано</dt><dd>@Labels.Date(registered)</dd> }
+                @if (main.Rubric is not null) { <dt>Рубрика</dt><dd>@main.Rubric</dd> }
+                @if (main.Status is { } status) { <dt>Стан</dt><dd>@status.Title@(status.Date is { } d ? ", " + Labels.Date(d) : "")</dd> }
+            </dl>
+            @if (main.CardUrl is not null) { <p class="links"><a href="@main.CardUrl" rel="external">Картка законопроєкту на сайті Ради ↗</a></p> }
+        }
+        else
+        {
+            <p class="note">Реєстр законопроєктів на порталі відкритих даних не оновлювався з 03.01.2025, тож картки цього законопроєкту в даних немає. Назва — з порядку денного.</p>
+        }
+
+        @if (family.Members.Count > 1)
+        {
+            <details class="members">
+                <summary>Сім'я законопроєкту: @Labels.Count(family.Members.Count, "номер", "номери", "номерів")</summary>
+                <table>
+                    <thead><tr><th>№</th><th>Роль</th><th>Назва</th><th>Стан</th></tr></thead>
+                    <tbody>
+                        @foreach (var m in family.Members)
+                        {
+                            <tr>
+                                <td class="nowrap">@(m.CardUrl is null ? m.Number : null)@if (m.CardUrl is not null) { <a href="@m.CardUrl" rel="external">@m.Number</a> }</td>
+                                <td>@Labels.Role(m.Role)</td>
+                                <td>@m.Type @m.Title</td>
+                                <td>@m.Status?.Title@(m.Status?.Date is { } d ? ", " + Labels.Date(d) : "")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </details>
+        }
+
+        <h2>Розгляд у залі</h2>
+        <table class="timeline">
+            <thead><tr><th>Дата</th><th>Етап</th><th>Вирішальні голосування</th><th class="num">Голосувань</th><th class="num">Виступів</th></tr></thead>
+            <tbody>
+                @foreach (var stage in _page.Stages)
+                {
+                    <tr>
+                        <td class="nowrap"><a href="@(_split ? Links.DebatePage(family.Key, stage) : Links.Debate(_number, stage))">@Labels.Date(stage.Date)</a></td>
+                        <td>@Labels.Stage(stage.Stage)@(stage.Number is { } n && n != family.Key ? $" · № {n}" : "")</td>
+                        <td>
+                            @foreach (var vote in stage.Votes.Where(v => v.Polarity is 1 or -1))
+                            {
+                                <span class="key-vote">@Labels.VoteKind(vote.Kind): @vote.For / @vote.Against @Labels.Decision(vote.Adopted)</span>
+                            }
+                        </td>
+                        <td class="num">@stage.Votes.Count</td>
+                        <td class="num">@stage.Speeches.Count</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (family.Passings.Count > 0)
+        {
+            <details class="passings">
+                <summary>Етапи проходження за даними Ради: @family.Passings.Count</summary>
+                <ol>
+                    @foreach (var p in family.Passings)
+                    {
+                        <li><span class="nowrap">@Labels.Date(p.Date)</span> · № @p.Number · @p.Title</li>
+                    }
+                </ol>
+            </details>
+        }
+
+        @if (_split)
+        {
+            <p class="note">
+                Законопроєкт розглядали довго: @Labels.Count(_votes, "голосування", "голосування", "голосувань") і @Labels.Count(_speeches, "виступ", "виступи", "виступів").
+                Кожне обговорення — на окремій сторінці, за посиланнями в таблиці вище.
+            </p>
+        }
+        else
+        {
+            @foreach (var stage in _page.Stages)
+            {
+                <DebateSection Stage="stage" FamilyKey="@family.Key" Factions="_factions" />
+            }
+        }
+
+        <Provenance Value="_page.Provenance" />
+    </article>
+}
+
+@code {
+    [Parameter] public string? Number { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    /// <summary>
+    /// A family with more votes or speeches than this shows each debate on its own page: one page for
+    /// 2178 would be 9 MB of HTML. 16 of 3308 families are over it.
+    /// </summary>
+    public const int InlineLimit = 150;
+
+    private BillPage? _page;
+    private string _number = "";
+    private Dictionary<int, string> _factions = [];
+    private int _votes;
+    private int _speeches;
+    private bool _split;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // A slash inside the number reaches the route escaped (%2F).
+        _number = Uri.UnescapeDataString(Number ?? "").Trim();
+        _page = _number.Length == 0 ? null : await Api.GetBillAsync(_number, HttpContext?.RequestAborted ?? default);
+        if (_page is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        _factions = _page.Factions.ToDictionary(f => f.Code, f => f.ShortName);
+        _votes = _page.Stages.Sum(s => s.Votes.Count);
+        _speeches = _page.Stages.Sum(s => s.Speeches.Count);
+        _split = _votes > InlineLimit || _speeches > InlineLimit;
+    }
+}

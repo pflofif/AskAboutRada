@@ -1,0 +1,50 @@
+@page "/not-found"
+@using Microsoft.AspNetCore.Diagnostics
+
+@* Every 404: pages that find nothing call NavigationManager.NotFound(), unknown paths come here
+   through status-code re-execution. The message says what is missing, from the path asked for. *@
+<PageTitle>Не знайдено · AskAboutRada</PageTitle>
+
+<h1>@_title</h1>
+@if (_search is not null)
+{
+    <p>Його не розглядали в залі за період даних, або номер записано інакше. <a href="@Links.Search(_search)">Шукати «@_search»</a></p>
+}
+else if (_bill is not null)
+{
+    <p><a href="@Links.Bill(_bill)">Сторінка законопроєкту № @_bill</a></p>
+}
+else
+{
+    <p><a href="/">Пошук законопроєктів і депутатів</a></p>
+}
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private string _title = "Сторінки не знайдено";
+    private string? _search;
+    private string? _bill;
+
+    protected override void OnInitialized()
+    {
+        var path = HttpContext?.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath ?? HttpContext?.Request.Path.Value ?? "";
+        var segments = path.Trim('/').Split('/').Select(Uri.UnescapeDataString).ToArray();
+        switch (segments)
+        {
+            case ["bills", var family, "debates", ..]:
+                (_title, _bill) = ("Такого обговорення немає", family);
+                break;
+            case ["bills", .. var number] when number.Length > 0:
+                _search = string.Join('/', number);
+                _title = $"Сторінки законопроєкту № {_search} немає";
+                break;
+            case ["deputies", var id, ..]:
+                _title = $"Депутата з ID {id} немає";
+                break;
+            case ["speeches", ..]:
+                _title = "Такого виступу немає";
+                break;
+        }
+    }
+}

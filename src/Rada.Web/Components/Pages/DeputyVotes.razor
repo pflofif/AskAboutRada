@@ -1,0 +1,86 @@
+@page "/deputies/{RadaId:int}/votes"
+@inject RadaApiClient Api
+@inject NavigationManager Navigation
+
+@if (_list is not null)
+{
+    var pages = Math.Max(1, (_list.Total + _list.PageSize - 1) / _list.PageSize);
+    <PageTitle>Голосування · @_name · AskAboutRada</PageTitle>
+
+    <article class="deputy-votes">
+        <p class="kicker"><a href="@Links.Deputy(_list.RadaId)">@_name</a></p>
+        <h1>Голосування</h1>
+        <p class="filters">
+            <a class="@(Active(!KeyOnly, !DeviationsOnly))" href="@Links.DeputyVotes(_list.RadaId, false, false)">Усі</a>
+            <a class="@(Active(KeyOnly, !DeviationsOnly))" href="@Links.DeputyVotes(_list.RadaId, true, false)">Вирішальні для законопроєктів</a>
+            <a class="@(Active(!KeyOnly, DeviationsOnly))" href="@Links.DeputyVotes(_list.RadaId, false, true)">Усі не як більшість фракції</a>
+            <a class="@(Active(KeyOnly, DeviationsOnly))" href="@Links.DeputyVotes(_list.RadaId, true, true)">Вирішальні не як більшість фракції</a>
+        </p>
+        <p>@Labels.Count(_list.Total, "голосування", "голосування", "голосувань"), сторінка @_list.Page з @pages.</p>
+
+        <table class="vote-list">
+            <thead><tr><th>Дата</th><th>Голосування</th><th>Голос</th><th>Фракція на той момент</th></tr></thead>
+            <tbody>
+                @foreach (var v in _list.Items)
+                {
+                    <tr class="@(v.Verdict == "against" ? "deviation" : null)">
+                        <td class="nowrap">@Labels.Date(v.At) @Labels.Time(v.At)</td>
+                        <td>
+                            @if (v.HasPage && v.FamilyKey is not null) { <a href="@Links.Bill(v.FamilyKey)">№ @(v.Number ?? v.FamilyKey)</a> }
+                            @Labels.VoteKind(v.Kind)
+                            <div class="vote-title">@v.Title</div>
+                        </td>
+                        <td><span class="choice @v.Choice">@Labels.Choice(v.Choice)</span></td>
+                        <td>
+                            @(v.FactionCode is { } code ? FactionName(code) : "")
+                            @if (v.FactionFor is { } f && v.FactionPresent is { } p) { <span class="faction-count">за @f з @p присутніх</span> }
+                            <span class="verdict">@Labels.Verdict(v.Verdict)</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <nav class="pager">
+            @if (_list.Page > 1) { <a href="@Links.DeputyVotes(_list.RadaId, KeyOnly, DeviationsOnly, _list.Page - 1)">← Новіші</a> }
+            @if (_list.Page < pages) { <a href="@Links.DeputyVotes(_list.RadaId, KeyOnly, DeviationsOnly, _list.Page + 1)">Старіші →</a> }
+        </nav>
+    </article>
+}
+
+@code {
+    [Parameter] public int RadaId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "votes")] private string? Votes { get; set; }
+
+    [SupplyParameterFromQuery(Name = "deviations")] private bool DeviationsOnly { get; set; }
+
+    [SupplyParameterFromQuery(Name = "page")] private int? Page { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private bool KeyOnly => Votes == "key";
+
+    private DeputyVoteList? _list;
+    private string _name = "";
+    private Dictionary<int, string> _factions = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var cancellation = HttpContext?.RequestAborted ?? default;
+        var deputy = await Api.GetDeputyAsync(RadaId, cancellation);
+        _list = deputy is null ? null : await Api.GetDeputyVotesAsync(RadaId, KeyOnly, DeviationsOnly, Math.Max(Page ?? 1, 1), cancellation);
+        if (deputy is null || _list is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        _name = deputy.FullName;
+        _factions = _list.Factions.ToDictionary(f => f.Code, f => f.ShortName);
+    }
+
+    private static string? Active(bool a, bool b) => a && b ? "active" : null;
+
+    private string FactionName(int code) => _factions.TryGetValue(code, out var name) ? name : "";
+}

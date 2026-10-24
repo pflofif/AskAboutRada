@@ -1,0 +1,74 @@
+@page "/speeches/{SpeechId}"
+@inject RadaApiClient Api
+@inject NavigationManager Navigation
+
+@if (_speech is not null)
+{
+    var speaker = _speech.Speaker;
+    <PageTitle>@speaker.Name, @Labels.Date(_speech.Date) · AskAboutRada</PageTitle>
+
+    <article class="speech">
+        <p class="kicker">
+            @Labels.Date(_speech.Date) · @Labels.SpeechType(_speech.SpeechType)@(_speech.AmendmentNo is { } a ? $" № {a}" : "")
+            @if (_speech.FamilyKey is not null)
+            {
+                <text> · </text><a href="@Links.Bill(_speech.Number ?? _speech.FamilyKey)">№ @(_speech.Number ?? _speech.FamilyKey)</a><text>, </text>@Labels.Stage(_speech.Stage ?? "")
+            }
+        </p>
+        <h1>
+            @if (speaker.DeputyPage is { } deputy) { <a href="@Links.Deputy(deputy)">@speaker.Name</a> } else { @speaker.Name }
+        </h1>
+        <p class="faction">@SpeakerFaction(speaker) · @Labels.Count(_speech.Words, "слово", "слова", "слів")</p>
+        <p class="question">@_speech.QuestionTitle</p>
+        <p class="links">
+            @foreach (var sitting in _speech.Sittings.Where(s => s.SourceUrl is not null))
+            {
+                <a href="@sitting.SourceUrl" rel="external">Офіційна стенограма засідання ↗</a>
+            }
+        </p>
+
+        <div class="paragraphs">
+            @foreach (var p in _speech.Paragraphs)
+            {
+                <p id="@p.SegmentId" lang="@(p.Lang == "ru" ? "ru" : "uk")">
+                    @p.Text
+                    @foreach (var note in p.Notes)
+                    {
+                        <span class="stage-note">@note</span>
+                    }
+                    <a class="segment" href="@($"{Links.Speech(_speech.SpeechId)}#{p.SegmentId}")" title="@p.SegmentId">¶</a>
+                </p>
+            }
+        </div>
+        <p class="note">
+            Текст — дослівно зі стенограми (корпус ParlaMint-UA 4.0.1); ремарки зали винесено окремо, як їх розмічено в корпусі.
+            Абзаци мають ідентифікатори ParlaMint (¶), на які посилатимуться цитати.
+        </p>
+    </article>
+}
+
+@code {
+    [Parameter] public string SpeechId { get; set; } = "";
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private SpeechText? _speech;
+    private Dictionary<int, string> _factions = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _speech = await Api.GetSpeechAsync(SpeechId, HttpContext?.RequestAborted ?? default);
+        if (_speech is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        _factions = _speech.Factions.ToDictionary(f => f.Code, f => f.ShortName);
+    }
+
+    private string SpeakerFaction(SpeakerRef speaker) =>
+        speaker.RadaIds.Count == 0 ? "гість"
+        : speaker.FactionCode is { } code && _factions.TryGetValue(code, out var name) ? name
+        : "не депутат на дату виступу";
+}

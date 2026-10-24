@@ -1,0 +1,143 @@
+@page "/deputies/{RadaId:int}"
+@inject RadaApiClient Api
+@inject NavigationManager Navigation
+
+@if (_page is not null)
+{
+    var votes = _page.Votes;
+    var majority = votes.FactionMajority;
+    <PageTitle>@_page.FullName · AskAboutRada</PageTitle>
+
+    <article class="deputy">
+        <p class="kicker">Народний депутат IX скликання</p>
+        <h1>@_page.FullName</h1>
+        @if (_page.OtherNames.Count > 0)
+        {
+            <p class="note">Раніше: @string.Join(", ", _page.OtherNames)</p>
+        }
+        <dl class="card">
+            <dt>Мандат</dt>
+            <dd>@(_page.MandateBegin is { } begin ? "з " + Labels.Date(begin) : "")@(_page.MandateEnd is { } end ? " до " + Labels.Date(end) : "")</dd>
+            <dt>Виступи</dt>
+            <dd>@Labels.Count(_page.Bills.Sum(b => b.Speeches.Count), "виступ", "виступи", "виступів") щодо @Labels.Count(_page.Bills.Count, "законопроєкту", "законопроєктів", "законопроєктів")</dd>
+        </dl>
+        @if (_page.ProfileUrl is not null) { <p class="links"><a href="@_page.ProfileUrl" rel="external">Сторінка депутата на сайті Ради ↗</a></p> }
+
+        <h2>Фракція в часі</h2>
+        <ol class="factions-history">
+            @foreach (var span in _page.FactionHistory)
+            {
+                <li>
+                    <span class="nowrap">@Labels.Date(span.From)@(span.To is { } to ? " – " + Labels.Date(to) : " – дотепер")</span>
+                    · @(span.FactionCode is { } code ? FactionName(code) : "мандат припинено")
+                </li>
+            }
+        </ol>
+
+        <h2>Голосування</h2>
+        <table class="years">
+            <thead><tr><th>Рік</th><th class="num">За</th><th class="num">Проти</th><th class="num">Утрим.</th><th class="num">Не гол.</th><th class="num">Відс.</th></tr></thead>
+            <tbody>
+                @foreach (var year in votes.ByYear)
+                {
+                    <tr><td>@year.Year</td><td class="num">@Labels.Number(year.For)</td><td class="num">@Labels.Number(year.Against)</td><td class="num">@Labels.Number(year.Abstain)</td><td class="num">@Labels.Number(year.NotVoting)</td><td class="num">@Labels.Number(year.Absent)</td></tr>
+                }
+            </tbody>
+        </table>
+        <p class="links">
+            <a href="@Links.DeputyVotes(_page.RadaId, keyOnly: false, deviationsOnly: false)">Усі голосування</a> ·
+            <a href="@Links.DeputyVotes(_page.RadaId, keyOnly: true, deviationsOnly: false)">Лише вирішальні для законопроєктів</a>
+        </p>
+
+        <h3>Не так, як більшість фракції</h3>
+        <dl class="card">
+            <dt>Усі голосування</dt>
+            <dd>@Labels.Percent(majority.AllVotes.Deviations, majority.AllVotes.Counted) (@Labels.Number(majority.AllVotes.Deviations) з @Labels.Number(majority.AllVotes.Counted))</dd>
+            <dt>Вирішальні для законопроєктів</dt>
+            <dd>@Labels.Percent(majority.KeyVotes.Deviations, majority.KeyVotes.Counted) (@Labels.Number(majority.KeyVotes.Deviations) з @Labels.Number(majority.KeyVotes.Counted))</dd>
+        </dl>
+        <details class="rule">
+            <summary>Як це рахується</summary>
+            <p>
+                Для рішення потрібні голоси «за»; «проти», «утримався» і «не голосував» мають однаковий наслідок. Тож порівнюється «за» чи «не за»
+                з тим, як проголосувала більшість (понад половину) присутніх членів фракції, у якій депутат був на момент голосування; сам депутат теж рахується.
+                Не враховуються голосування, коли депутат був відсутній чи позафракційний, коли присутніх членів фракції було менше п'яти,
+                і коли фракція розділилася порівну. Вирішальні голосування — ті, що ухвалюють або відхиляють законопроєкт: за основу, в цілому,
+                постанови про скасування рішення тощо. Правило <code>@majority.Rule</code>.
+            </p>
+        </details>
+
+        @if (votes.KeyDeviations.Count > 0)
+        {
+            <h3>Останні вирішальні голосування не як більшість фракції</h3>
+            <table class="deviations">
+                <thead><tr><th>Дата</th><th>Голосування</th><th>Голос</th><th>Фракція</th></tr></thead>
+                <tbody>
+                    @foreach (var d in votes.KeyDeviations)
+                    {
+                        <tr>
+                            <td class="nowrap">@Labels.Date(d.At)</td>
+                            <td>@if (d.FamilyKey is not null) { <a href="@Links.Bill(d.FamilyKey)">№ @(d.Number ?? d.FamilyKey)</a> } @Labels.VoteKind(d.Kind)<div class="vote-title">@d.Title</div></td>
+                            <td><span class="choice @d.Choice">@Labels.Choice(d.Choice)</span></td>
+                            <td>@FactionName(d.FactionCode): за @d.FactionFor з @d.FactionPresent присутніх</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (majority.KeyVotes.Deviations > votes.KeyDeviations.Count)
+            {
+                <p class="links"><a href="@Links.DeputyVotes(_page.RadaId, keyOnly: true, deviationsOnly: true)">Усі @Labels.Number(majority.KeyVotes.Deviations)</a></p>
+            }
+        }
+
+        @if (_page.Bills.Count > 0)
+        {
+            <h2>Виступи щодо законопроєктів</h2>
+            @foreach (var bill in _page.Bills)
+            {
+                <section class="deputy-bill">
+                    <h3><a href="@Links.Bill(bill.FamilyKey)">№ @bill.FamilyKey</a> · @bill.Title</h3>
+                    <ul>
+                        @foreach (var s in bill.Speeches)
+                        {
+                            <li>
+                                <span class="nowrap">@Labels.Date(s.Date)</span> · @Labels.Stage(s.Stage)@(s.Number is { } n && n != bill.FamilyKey ? $" (№ {n})" : "")
+                                · <a href="@Links.Speech(s.SpeechId)">@Labels.SpeechType(s.SpeechType)@(s.AmendmentNo is { } a ? $" № {a}" : "")</a>
+                                · @Labels.Count(s.Words, "слово", "слова", "слів")
+                                @foreach (var own in s.OwnVotes)
+                                {
+                                    <span class="choice @own.Choice">@Labels.Choice(own.Choice)</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+        }
+
+        <Provenance Value="_page.Provenance" />
+    </article>
+}
+
+@code {
+    [Parameter] public int RadaId { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private DeputyPage? _page;
+    private Dictionary<int, string> _factions = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _page = await Api.GetDeputyAsync(RadaId, HttpContext?.RequestAborted ?? default);
+        if (_page is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        _factions = _page.Factions.ToDictionary(f => f.Code, f => f.ShortName);
+    }
+
+    private string FactionName(int code) => _factions.TryGetValue(code, out var name) ? name : "фракція невідома";
+}
