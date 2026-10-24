@@ -1,8 +1,12 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
+using Rada.Data.Alignment;
+using Rada.Data.Debates;
 using Rada.Data.Ingest;
 using Rada.Data.Linking;
 using Rada.Data.Provenance;
+using Rada.Pipeline.Alignment;
+using Rada.Pipeline.Debates;
 using Rada.Pipeline.Ingest;
 using Rada.Pipeline.Linking;
 
@@ -92,6 +96,51 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
         // Elected in 2019, the mandate ended the day he became Minister of Justice: a roll-call id exists.
         Assert.Equal(1L, await ScalarAsync("SELECT count(*) FROM person_links WHERE person_id = 'ДенисЛеонтійовичМалюська.1981'"));
         Assert.True(File.Exists(Path.Combine(_review.FullName, "unresolved_speakers.csv")));
+    }
+
+    [Fact]
+    public async Task Aligns_utterances_to_questions_and_anchors_votes()
+    {
+        await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
+        var stats = await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
+
+        var regular = (int)stats["regular_direct"] + (int)stats.GetValueOrDefault("regular_fill", 0);
+        Assert.True((int)stats["regular_direct"] >= 0.95 * regular, $"direct {stats["regular_direct"]} of {regular}");
+        Assert.Equal(0L, await ScalarAsync("SELECT count(*) FROM utterances WHERE question_id IS NULL"));
+
+        // The rapporteur on 5599 speaks within the 5599 family of questions (main bill and alternatives).
+        Assert.Equal("5599", await ScalarAsync("""
+            SELECT q.family_key FROM utterances u JOIN agenda_questions q USING (question_id)
+            WHERE u.utterance_id = 'ParlaMint-UA_2021-07-01-m1.u102'
+            """));
+
+        // Amendment 934 (270 for) is read out in u76.p4, right before the final vote on 5599.
+        Assert.Equal("ParlaMint-UA_2021-09-23-m0.u76.p4", await ScalarAsync("SELECT anchor_segment_id FROM vote_events WHERE vote_event_id = 15539"));
+        Assert.NotNull(await ScalarAsync("SELECT anchor_segment_id FROM vote_events WHERE vote_event_id = 14273"));
+    }
+
+    [Fact]
+    public async Task Builds_debates_of_both_readings_of_5599()
+    {
+        await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
+
+        Assert.Equal("R1", await ScalarAsync("SELECT stage FROM debates WHERE question_id = 20210701183 AND debate_date = '2021-07-01'"));
+        Assert.Equal("R2", await ScalarAsync("SELECT stage FROM debates WHERE question_id = 202109232 AND debate_date = '2021-09-23'"));
+
+        Assert.Equal(("basis", (short)1), (await ScalarAsync("SELECT kind FROM vote_events WHERE vote_event_id = 14273"),
+                                           await ScalarAsync("SELECT polarity FROM vote_events WHERE vote_event_id = 14273")));
+        Assert.Equal("whole", await ScalarAsync("SELECT kind FROM vote_events WHERE vote_event_id = 15540"));
+        Assert.Equal(934, await ScalarAsync("SELECT amendment_no FROM vote_events WHERE vote_event_id = 15539"));
+
+        Assert.Equal("report", await ScalarAsync("""
+            SELECT speech_type FROM speeches WHERE person_id = 'ДенисЛеонтійовичМалюська.1981' AND debate_date = '2021-07-01' ORDER BY ord LIMIT 1
+            """));
+        Assert.Equal("co_report", await ScalarAsync("""
+            SELECT speech_type FROM speeches WHERE person_id = 'ОлександрМихайловичЗавітневич.1973' AND debate_date = '2021-07-01' LIMIT 1
+            """));
+        Assert.True((long)(await ScalarAsync("SELECT count(*) FROM speeches WHERE speech_type = 'amendment' AND debate_date = '2021-09-23'"))! > 0);
     }
 
     [Fact]

@@ -2,9 +2,12 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Rada.Data.Migrations;
 using Rada.Data.Provenance;
+using Rada.Pipeline.Alignment;
+using Rada.Pipeline.Debates;
 using Rada.Pipeline.Fetch;
 using Rada.Pipeline.Ingest;
 using Rada.Pipeline.Linking;
+using Rada.Pipeline.Reports;
 using Rada.Pipeline.Review;
 
 namespace Rada.Pipeline;
@@ -38,6 +41,34 @@ internal static class Stages
     public static Task LinkPersonsAsync(IServiceProvider services, DirectoryInfo dataDirectory, CancellationToken cancellationToken) =>
         RecordedAsync(services, "link-persons",
             () => services.GetRequiredService<LinkPersonsStage>().RunAsync(ReviewCsv.DefaultDirectory(dataDirectory), cancellationToken), cancellationToken);
+
+    public static Task AlignAsync(IServiceProvider services, DirectoryInfo dataDirectory, CancellationToken cancellationToken) =>
+        RecordedAsync(services, "align",
+            () => services.GetRequiredService<AlignStage>().RunAsync(ReviewCsv.DefaultDirectory(dataDirectory), cancellationToken), cancellationToken);
+
+    public static Task DebatesAsync(IServiceProvider services, DirectoryInfo dataDirectory, CancellationToken cancellationToken) =>
+        RecordedAsync(services, "debates",
+            () => services.GetRequiredService<DebatesStage>().RunAsync(ReviewCsv.DefaultDirectory(dataDirectory), cancellationToken), cancellationToken);
+
+    public static async Task ReportAsync(IServiceProvider services, DirectoryInfo dataDirectory, FileInfo output, CancellationToken cancellationToken)
+    {
+        using var activity = PipelineInfo.ActivitySource.StartActivity("report");
+        await services.GetRequiredService<QualityReportStage>().RunAsync(output, ReviewCsv.DefaultDirectory(dataDirectory), cancellationToken);
+    }
+
+    public static async Task BillAsync(IServiceProvider services, string number, FileInfo? output, CancellationToken cancellationToken)
+    {
+        var json = BillFactsStage.Serialize(await services.GetRequiredService<BillFactsStage>().BuildAsync(number, cancellationToken));
+        if (output is null)
+        {
+            Console.Out.WriteLine(json);
+        }
+        else
+        {
+            output.Directory?.Create();
+            await File.WriteAllTextAsync(output.FullName, json, cancellationToken);
+        }
+    }
 
     private static async Task RecordedAsync(
         IServiceProvider services,
