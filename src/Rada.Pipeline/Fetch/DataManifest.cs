@@ -23,6 +23,9 @@ public sealed record DataManifest(
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
     };
 
+    /// <summary>A manifest part as JSON in the manifest's own format, for <c>source_snapshots.manifest</c>.</summary>
+    public static string Serialize<T>(T value) => JsonSerializer.Serialize(value, JsonOptions);
+
     public static async Task<DataManifest?> ReadAsync(string path, CancellationToken cancellationToken)
     {
         if (!File.Exists(path))

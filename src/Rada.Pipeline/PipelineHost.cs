@@ -1,8 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Rada.Data.Ingest;
 using Rada.Data.Migrations;
+using Rada.Data.Provenance;
 using Rada.Pipeline.Fetch;
+using Rada.Pipeline.Ingest;
 
 namespace Rada.Pipeline;
 
@@ -44,6 +47,12 @@ internal static partial class PipelineHost
         {
             builder.AddNpgsqlDataSource(DatabaseConnectionName);
             builder.Services.AddSingleton<Migrator>();
+            builder.Services.AddSingleton<ProvenanceStore>();
+            builder.Services.AddSingleton<IngestedFiles>();
+            builder.Services.AddSingleton<ParlaMintStore>();
+            builder.Services.AddSingleton<OpenDataStore>();
+            builder.Services.AddSingleton<IngestParlaMintStage>();
+            builder.Services.AddSingleton<IngestRadaStage>();
         }
 
         using var host = builder.Build();

@@ -33,7 +33,8 @@ aspire run                                            # or: dotnet run --project
 
 - **The LLM lives only in `Rada.Analysis`** (from milestone M3). Facts — votes, factions, dates, stages, reporters — come from data, never from a model.
 - **Stages are idempotent.** Upsert by the sources' natural keys (`xml:id`, `rada_id`, `id_question`, `id_event`, `bill_id`); a rerun must not duplicate rows.
-- **Never rewrite source text.** `segments.text` is the exact ParlaMint text; normalised forms go in separate columns.
+- **Never rewrite source text.** `segments.text` is what was said: the ParlaMint paragraph with inline stage directions ("(Шум у залі)") moved to `stage_notes` and whitespace collapsed, nothing else. Normalised forms go in separate columns.
+- **Source data has errors; report, don't hide them.** Repairs and rejections go to CSVs in `data/review/` (e.g. `deputy_id_issues.csv`, `agenda_conflicts.csv`), counts go to the stage statistics in `pipeline_runs`.
 - **Migrations are append-only.** Never edit an applied `NNNN_*.sql`; the migrator rejects changed checksums. Add a new file.
 - **Times are Kyiv local time** in both sources; store them as `timestamp` (without time zone).
 - **Package versions are central** in `Directory.Packages.props`; warnings are errors (`Directory.Build.props`), including NuGet vulnerability warnings.

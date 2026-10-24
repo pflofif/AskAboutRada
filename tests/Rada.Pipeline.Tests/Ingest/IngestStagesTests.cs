@@ -1,0 +1,132 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
+using Rada.Data.Ingest;
+using Rada.Data.Provenance;
+using Rada.Pipeline.Ingest;
+
+namespace Rada.Pipeline.Tests.Ingest;
+
+/// <summary>Both ingest stages on the fixtures, against a real database.</summary>
+[Collection(SharedPostgres.Name)]
+[Trait("Category", "Integration")]
+public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
+{
+    private readonly DirectoryInfo _review = Directory.CreateTempSubdirectory("rada-review-");
+    private NpgsqlDataSource _database = null!;
+
+    public async Task InitializeAsync()
+    {
+        _database = await postgres.CreateMigratedDatabaseAsync();
+        await IngestAsync(force: false);
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _database.DisposeAsync();
+        _review.Delete(recursive: true);
+    }
+
+    [Fact]
+    public async Task Loads_both_sittings_of_both_days()
+    {
+        Assert.Equal(4L, await ScalarAsync("SELECT count(*) FROM sittings"));
+        Assert.Equal(297L + 159 + 147 + 94, await ScalarAsync("SELECT count(*) FROM utterances"));
+        Assert.Equal(997L + 520 + 532 + 325, await ScalarAsync("SELECT count(*) FROM segments"));
+        Assert.Equal(0L, await ScalarAsync("SELECT count(*) FROM segments WHERE text LIKE '%(Шум у залі)%'"));
+        Assert.Equal("ДенисЛеонтійовичМалюська.1981",
+            await ScalarAsync("SELECT person_id FROM utterances WHERE utterance_id = 'ParlaMint-UA_2021-07-01-m1.u102'"));
+    }
+
+    [Fact]
+    public async Task Loads_registry_with_dated_names()
+    {
+        Assert.Equal(124L, await ScalarAsync("SELECT count(*) FROM persons"));
+        Assert.True((long)(await ScalarAsync("SELECT count(*) FROM person_names"))! >= 124);
+        Assert.Equal("parliamentaryGroup", await ScalarAsync("SELECT kind FROM orgs WHERE org_id = 'fr.sn'"));
+    }
+
+    [Fact]
+    public async Task Loads_votes_with_roll_call_records()
+    {
+        Assert.Equal(275, await ScalarAsync("SELECT votes_for FROM vote_events WHERE vote_event_id = 14273"));
+        Assert.True((long)(await ScalarAsync("SELECT count(*) FROM vote_records WHERE vote_event_id = 14273"))! > 400);
+        Assert.Equal(0L, await ScalarAsync("SELECT count(*) FROM vote_records WHERE vote_event_id = 14272"));
+        Assert.Equal(471L, await ScalarAsync("SELECT count(*) FROM deputies"));
+        Assert.Equal("registration", await ScalarAsync("""
+            SELECT DISTINCT v.kind FROM vote_events v JOIN chron_events c USING (vote_event_id) WHERE c.kind = 'registration'
+            """));
+    }
+
+    [Fact]
+    public async Task Speech_events_carry_the_name_key()
+    {
+        Assert.Equal("малюська|дл", await ScalarAsync("""
+            SELECT short_key FROM chron_events WHERE name = 'Малюська Д. Л.' LIMIT 1
+            """));
+        Assert.Equal(2L, await ScalarAsync("SELECT count(DISTINCT event_date) FROM chron_events"));
+    }
+
+    [Fact]
+    public async Task Agenda_and_bills_are_grouped_into_families()
+    {
+        Assert.Equal("5599", await ScalarAsync("SELECT family_key FROM agenda_questions WHERE question_id = 20210701183"));
+        Assert.Equal("resolution", await ScalarAsync("SELECT role FROM bills WHERE number = '5599-П3'"));
+        Assert.Equal("alternative", await ScalarAsync("SELECT role FROM bills WHERE number = '5599-1'"));
+        Assert.True((long)(await ScalarAsync("SELECT count(*) FROM question_reporters WHERE question_id = 20210701186"))! >= 4);
+    }
+
+    [Fact]
+    public async Task Second_run_skips_unchanged_files_and_changes_nothing()
+    {
+        var before = await CountsAsync();
+
+        var (parlaMint, rada) = await IngestAsync(force: false);
+
+        Assert.Equal(0, parlaMint["sittings_read"]);
+        Assert.Equal(4, parlaMint["sittings_unchanged"]);
+        Assert.Equal(0, rada["chronology_days_read"]);
+        Assert.Equal(before, await CountsAsync());
+    }
+
+    [Fact]
+    public async Task Forced_run_rereads_everything_without_duplicates()
+    {
+        var before = await CountsAsync();
+
+        var (parlaMint, rada) = await IngestAsync(force: true);
+
+        Assert.Equal(4, parlaMint["sittings_read"]);
+        Assert.Equal(2, rada["chronology_days_read"]);
+        Assert.Equal(before, await CountsAsync());
+    }
+
+    private async Task<(IReadOnlyDictionary<string, object> ParlaMint, IReadOnlyDictionary<string, object> Rada)> IngestAsync(bool force)
+    {
+        var files = new IngestedFiles(_database);
+        var provenance = new ProvenanceStore(_database);
+        var parlaMint = await new IngestParlaMintStage(new ParlaMintStore(_database), files, provenance, NullLogger<IngestParlaMintStage>.Instance)
+            .RunAsync(Fixtures.Root, force, CancellationToken.None);
+        var rada = await new IngestRadaStage(new OpenDataStore(_database), files, provenance, NullLogger<IngestRadaStage>.Instance)
+            .RunAsync(Fixtures.Root, _review, force, CancellationToken.None);
+        return (parlaMint, rada);
+    }
+
+    private async Task<string> CountsAsync()
+    {
+        var tables = new[] { "persons", "person_names", "affiliations", "orgs", "org_relations", "sittings", "utterances", "segments", "stage_notes",
+                             "deputies", "agenda_questions", "question_reporters", "chron_events", "vote_events", "vote_records", "bills", "bill_passings" };
+        var counts = new List<string>();
+        foreach (var table in tables)
+        {
+            counts.Add($"{table}={await ScalarAsync($"SELECT count(*) FROM {table}")}");
+        }
+
+        return string.Join(' ', counts);
+    }
+
+    private async Task<object?> ScalarAsync(string sql)
+    {
+        await using var command = _database.CreateCommand(sql);
+        return await command.ExecuteScalarAsync();
+    }
+}

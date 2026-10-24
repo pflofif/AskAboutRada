@@ -1,0 +1,15 @@
+{
+  "created_at": "2026-10-24T00:00:00+00:00",
+  "pipeline_version": "fixtures",
+  "rada": {
+    "base_url": "https://data.rada.gov.ua/ogd/",
+    "version": "fixtures-rada",
+    "files": []
+  },
+  "parlamint": {
+    "edition": "4.0.1",
+    "file_count": 6,
+    "total_bytes": 0,
+    "version": "fixtures-parlamint"
+  }
+}
