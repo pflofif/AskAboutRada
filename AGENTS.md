@@ -10,13 +10,16 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 
 | Path | What |
 |---|---|
-| `src/Rada.Core` | Domain types and **pure** deterministic logic (no IO): name keys, bill numbers, deputy roster, person linking, transcript alignment, vote anchors and semantics, debates and speech types |
-| `src/Rada.Data` | SQL migrations (`Migrations/NNNN_name.sql`, embedded), the migrator, one store per stage (binary COPY, upserts) |
+| `src/Rada.Core` | Domain types and **pure** deterministic logic (no IO): name keys, bill numbers and search queries, deputy roster, faction history, person linking, transcript alignment, vote anchors and semantics, faction majority, debates and speech types; the page contract and builder (`Pages/`) |
+| `src/Rada.Data` | SQL migrations (`Migrations/NNNN_name.sql`, embedded), the migrator, one store per stage (binary COPY, upserts); `Pages/PagesStore` is the API's read side |
 | `src/Rada.Pipeline` | CLI with one command per stage; readers of ParlaMint TEI and Rada open data live in `Ingest/` |
-| `src/Rada.AppHost` | Aspire: PostgreSQL 18 + pgvector and the services |
+| `src/Rada.Api` | Read-only minimal API: stored pages as they are, search, a deputy's votes, speeches, meta |
+| `src/Rada.Web` | Blazor Web App, static SSR only (no interactivity, no script): renders the API's JSON |
+| `src/Rada.AppHost` | Aspire: PostgreSQL 18 + pgvector, `api`, `web`; `pipeline` starts on demand |
 | `src/Rada.ServiceDefaults` | OpenTelemetry, health checks, HTTP resilience |
-| `tests/` | xUnit; `Rada.Pipeline.Tests` runs the stages on `tests/fixtures/` against Testcontainers PostgreSQL (needs Docker) |
+| `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` and `Rada.Web.Tests` run on a database built from `tests/fixtures/` in Testcontainers PostgreSQL (needs Docker); `Rada.Testing` holds the shared container, fixtures and stage runner |
 | `tests/fixtures/` | Two real plenary days around bill 5599 in the same layout as `data/` (rebuild with `make_fixtures.py`) |
+| `tools/bench-pages.cs` | Times every page through the site and the API → `docs/reports/web-performance.md` |
 | `eval/gold/` | Manual gold sets; templates come from `sample-gold` |
 | `docs/reports/` | Generated reports committed to git (`data-quality.md`) |
 | `research/spikes/` | One-off Python scripts that produced the numbers in README.md — not production code |
@@ -31,10 +34,13 @@ aspire run                                       # or: dotnet run --project src/
 
 # Pipeline (database commands need ConnectionStrings__rada; the AppHost passes it)
 dotnet run --project src/Rada.Pipeline -- all    # every stage below, in order
-#   fetch → migrate → ingest-parlamint → ingest-rada → link-persons → align → debates → report
+#   fetch → migrate → ingest-parlamint → ingest-rada → link-persons → align → debates → materialize → report
 dotnet run --project src/Rada.Pipeline -- ingest-parlamint --force   # reread unchanged files too
-dotnet run --project src/Rada.Pipeline -- bill 5599 --out data/review/bill-5599.json
+dotnet run --project src/Rada.Pipeline -- bill 5599 --out data/review/bill-5599.json   # one page, built from the database as it is
 dotnet run --project src/Rada.Pipeline -- sample-gold                # eval/gold templates, never overwrites
+
+# Page speed: API and site in Release against the full database, then
+dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web http://localhost:5290
 ```
 
 ## Rules
@@ -45,11 +51,13 @@ dotnet run --project src/Rada.Pipeline -- sample-gold                # eval/gold
 - **Source data has errors; report, don't hide them.** Repairs and rejections go to CSVs in `data/review/` (e.g. `deputy_id_issues.csv`, `agenda_conflicts.csv`), counts go to the stage statistics in `pipeline_runs`.
 - **Migrations are append-only.** Never edit an applied `NNNN_*.sql`; the migrator rejects changed checksums. Add a new file.
 - **Times are Kyiv local time** in both sources; store them as `timestamp` (without time zone).
+- **A faction at a moment comes from `faction_memberships`** (the deputies' transition statements), bounded by the mandate (`FactionTimeline`). Never from `vote_records.faction_code`: the portal regenerated the chronology with later membership, and the code is wrong for 13 % of votes before 2023-11.
+- **Pages are a contract.** Their records live in `Rada.Core/Pages` and are shared by the pipeline, the API and the site; `materialize` stores them as `json`, the API serves them as they are. A change to a page record is a change to all three.
 - **Index every column that references another table.** Replacing a sitting deletes rows; without an index on the referencing column each deleted row scans the whole referencing table.
 - **`Sql.Command` parameters:** a lone `string[]` argument is spread into separate parameters; pass it as `(object)array`.
 - **Package versions are central** in `Directory.Packages.props`; warnings are errors (`Directory.Build.props`), including NuGet vulnerability warnings.
 - **Logging** uses `[LoggerMessage]` source-generated methods.
-- **Tests** accompany every change to `Rada.Core`, `Rada.Data` and `Rada.Pipeline`. Test names read as sentences (`Missing_patronymic_gives_a_single_initial`).
+- **Tests** accompany every change to `Rada.Core`, `Rada.Data`, `Rada.Pipeline`, `Rada.Api` and `Rada.Web`. Test names read as sentences (`Missing_patronymic_gives_a_single_initial`). `Rada.Pipeline` has a public `Program` too, so test projects reference the API and the site under `extern alias` (`api::Program`, `web::Program`).
 - **Prompt changes** (M3+) ship with a new evaluation report in `eval/reports/`.
 - **Neutral by design:** no faction- or person-specific rules or prompts.
 - Docs and user-facing text are in Ukrainian; code, identifiers and code comments are in English.

@@ -109,6 +109,10 @@ public sealed partial class QualityReportStage(ReportStore store, TimeProvider t
                       WHERE speech_type <> 'procedural' AND question_id IN (SELECT question_id FROM debates WHERE family_key IS NOT NULL)
             """, cancellationToken);
 
+        md.AppendLine("## Сторінки").AppendLine();
+        md.AppendLine("Що побудував останній `materialize`; швидкість сторінок — у [`web-performance.md`](web-performance.md).").AppendLine();
+        await TableAsync(md, ["Показник", "Значення"], StatsSql("materialize"), cancellationToken);
+
         md.AppendLine("## Звіти для ручного розбору").AppendLine();
         md.AppendLine("| Файл | Рядків |").AppendLine("|---|---|");
         var files = reviewDirectory.Exists ? reviewDirectory.GetFiles("*.csv") : [];

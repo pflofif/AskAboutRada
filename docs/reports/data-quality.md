@@ -1,6 +1,6 @@
 # Якість даних
 
-> Згенеровано командою `report` 2026-10-24 18:06 UTC. Конвеєр 1.0.0+3ec0d032adcb6de05880245df623e4a4f73613c4.
+> Згенеровано командою `report` 2026-10-24 19:17 UTC. Конвеєр 1.0.0+6176a23833cab8ae889f03d085df168bf555a45c.
 
 ## Джерела
 
@@ -142,6 +142,25 @@
 | промови депутатів (є ID голосування) | 26929 |
 | промови в обговореннях законопроєктів | 23008 |
 | змістовні промови для аналізу (не процедурні, у законопроєктах) | 20110 |
+
+## Сторінки
+
+Що побудував останній `materialize`; швидкість сторінок — у [`web-performance.md`](web-performance.md).
+
+| Показник | Значення |
+|---|---|
+| bill_pages | 3308 |
+| bill_pages_bytes | 69667255 |
+| deputy_pages | 465 |
+| deputy_pages_bytes | 25729119 |
+| faction_tallies | 188064 |
+| largest_bill_page | "2178" |
+| largest_bill_page_bytes | 3406642 |
+| largest_deputy_page | "331" |
+| largest_deputy_page_bytes | 377283 |
+| records_without_membership | 0 |
+| roll_call_records | 9255430 |
+| seconds | 15.5 |
 
 ## Звіти для ручного розбору
 
