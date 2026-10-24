@@ -2,10 +2,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Rada.Data.Ingest;
+using Rada.Data.Linking;
 using Rada.Data.Migrations;
 using Rada.Data.Provenance;
 using Rada.Pipeline.Fetch;
 using Rada.Pipeline.Ingest;
+using Rada.Pipeline.Linking;
 
 namespace Rada.Pipeline;
 
@@ -53,6 +55,8 @@ internal static partial class PipelineHost
             builder.Services.AddSingleton<OpenDataStore>();
             builder.Services.AddSingleton<IngestParlaMintStage>();
             builder.Services.AddSingleton<IngestRadaStage>();
+            builder.Services.AddSingleton<LinkStore>();
+            builder.Services.AddSingleton<LinkPersonsStage>();
         }
 
         using var host = builder.Build();

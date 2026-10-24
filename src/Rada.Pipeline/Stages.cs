@@ -4,6 +4,7 @@ using Rada.Data.Migrations;
 using Rada.Data.Provenance;
 using Rada.Pipeline.Fetch;
 using Rada.Pipeline.Ingest;
+using Rada.Pipeline.Linking;
 using Rada.Pipeline.Review;
 
 namespace Rada.Pipeline;
@@ -33,6 +34,10 @@ internal static class Stages
     public static Task IngestRadaAsync(IServiceProvider services, DirectoryInfo dataDirectory, bool force, CancellationToken cancellationToken) =>
         RecordedAsync(services, "ingest-rada",
             () => services.GetRequiredService<IngestRadaStage>().RunAsync(dataDirectory, ReviewCsv.DefaultDirectory(dataDirectory), force, cancellationToken), cancellationToken);
+
+    public static Task LinkPersonsAsync(IServiceProvider services, DirectoryInfo dataDirectory, CancellationToken cancellationToken) =>
+        RecordedAsync(services, "link-persons",
+            () => services.GetRequiredService<LinkPersonsStage>().RunAsync(ReviewCsv.DefaultDirectory(dataDirectory), cancellationToken), cancellationToken);
 
     private static async Task RecordedAsync(
         IServiceProvider services,

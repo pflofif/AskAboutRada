@@ -29,6 +29,10 @@ var ingestRada = new Command("ingest-rada", "Load deputies, the agenda, bills an
 ingestRada.SetAction((parse, ct) => PipelineHost.RunAsync("ingest-rada", needsDatabase: true,
     (services, token) => Stages.IngestRadaAsync(services, parse.GetRequiredValue(dataOption), parse.GetValue(forceOption), token), ct));
 
+var linkPersons = new Command("link-persons", "Link ParlaMint persons to roll-call ids");
+linkPersons.SetAction((parse, ct) => PipelineHost.RunAsync("link-persons", needsDatabase: true,
+    (services, token) => Stages.LinkPersonsAsync(services, parse.GetRequiredValue(dataOption), token), ct));
+
 var all = new Command("all", "Run every stage in order");
 all.SetAction((parse, ct) => PipelineHost.RunAsync("all", needsDatabase: true, async (services, token) =>
 {
@@ -38,7 +42,8 @@ all.SetAction((parse, ct) => PipelineHost.RunAsync("all", needsDatabase: true, a
     await Stages.MigrateAsync(services, token);
     await Stages.IngestParlaMintAsync(services, data, force, token);
     await Stages.IngestRadaAsync(services, data, force, token);
+    await Stages.LinkPersonsAsync(services, data, token);
 }, ct));
 
-var root = new RootCommand("AskAboutRada build pipeline") { dataOption, forceOption, fetch, migrate, ingestParlaMint, ingestRada, all };
+var root = new RootCommand("AskAboutRada build pipeline") { dataOption, forceOption, fetch, migrate, ingestParlaMint, ingestRada, linkPersons, all };
 return await root.Parse(args).InvokeAsync();

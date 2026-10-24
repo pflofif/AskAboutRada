@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Rada.Data.Ingest;
+using Rada.Data.Linking;
 using Rada.Data.Provenance;
 using Rada.Pipeline.Ingest;
+using Rada.Pipeline.Linking;
 
 namespace Rada.Pipeline.Tests.Ingest;
 
@@ -73,6 +75,23 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("resolution", await ScalarAsync("SELECT role FROM bills WHERE number = '5599-П3'"));
         Assert.Equal("alternative", await ScalarAsync("SELECT role FROM bills WHERE number = '5599-1'"));
         Assert.True((long)(await ScalarAsync("SELECT count(*) FROM question_reporters WHERE question_id = 20210701186"))! >= 4);
+    }
+
+    [Fact]
+    public async Task Links_speakers_to_roll_call_ids()
+    {
+        var stats = await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance)
+            .RunAsync(_review, CancellationToken.None);
+
+        Assert.True((int)stats["conflicts"] == 0, await File.ReadAllTextAsync(Path.Combine(_review.FullName, "person_link_conflicts.csv")));
+        Assert.True((int)stats["persons_linked"] > 50);
+        Assert.Equal("Разумков Дмитро Олександрович", await ScalarAsync("""
+            SELECT d.full_name FROM person_links l JOIN deputies d USING (rada_id)
+            WHERE l.person_id = 'ДмитроОлександровичРазумков.1983'
+            """));
+        // Elected in 2019, the mandate ended the day he became Minister of Justice: a roll-call id exists.
+        Assert.Equal(1L, await ScalarAsync("SELECT count(*) FROM person_links WHERE person_id = 'ДенисЛеонтійовичМалюська.1981'"));
+        Assert.True(File.Exists(Path.Combine(_review.FullName, "unresolved_speakers.csv")));
     }
 
     [Fact]
