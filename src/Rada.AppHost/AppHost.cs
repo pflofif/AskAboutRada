@@ -18,4 +18,14 @@ builder.AddProject<Projects.Rada_Pipeline>("pipeline")
     .WaitFor(rada)
     .WithExplicitStart();
 
+// Read-only API over the pages the pipeline built, and the site that renders them.
+var api = builder.AddProject<Projects.Rada_Api>("api")
+    .WithReference(rada)
+    .WaitFor(rada);
+
+builder.AddProject<Projects.Rada_Web>("web")
+    .WithReference(api)
+    .WaitFor(api)
+    .WithExternalHttpEndpoints();
+
 builder.Build().Run();
