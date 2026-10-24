@@ -204,12 +204,35 @@ public sealed class PageBuilder
             .Select(t => new FactionTally(t.FactionCode, t.Counts.For, t.Counts.Against, t.Counts.Abstain, t.Counts.NotVoting, t.Counts.Absent))],
         Sources.Vote);
 
+    /// <summary>
+    /// A speaker as the pages show them: roll-call ids (none for guests), the deputy page and the
+    /// faction at the time of the speech.
+    /// </summary>
+    /// <param name="at">Start of the speech; three speeches have no time in the transcript, and noon of their day still gives that day's faction.</param>
+    public static SpeakerRef Speaker(
+        string personId, string name, IEnumerable<PersonLinkRow> links, int? deputyPage, FactionTimeline timeline, DateOnly date, DateTime? at)
+    {
+        var ordered = links.OrderBy(l => l.RadaId).ToList();
+        var radaIds = ordered.Select(l => l.RadaId).ToList();
+        return new SpeakerRef(
+            personId,
+            name,
+            radaIds,
+            radaIds.Count == 0 ? null : deputyPage,
+            radaIds.Count == 0 ? null : timeline.FactionAt(radaIds, at ?? date.ToDateTime(new TimeOnly(12, 0))),
+            ordered.FirstOrDefault()?.Method,
+            Sources.ParlaMint);
+    }
+
+    /// <summary>The factions behind <paramref name="codes"/>, by code, with their short labels.</summary>
+    public static IReadOnlyList<FactionInfo> FactionList(IEnumerable<int> codes, IReadOnlyDictionary<int, Faction> factions) =>
+        [.. codes.Distinct().Order().Where(factions.ContainsKey).Select(c => factions[c])
+            .Select(f => new FactionInfo(f.Code, f.Name, FactionNames.ShortName(f.Name), f.Kind.ToString().ToLowerInvariant()))];
+
     private SpeechPage Speech(SpeechRow s)
     {
-        var links = _linksByPerson[s.PersonId].OrderBy(l => l.RadaId).ToList();
-        var radaIds = links.Select(l => l.RadaId).ToList();
-        // Three speeches have no time in the transcript: their day, at noon, still gives the faction of that day.
-        var at = s.At ?? s.Date.ToDateTime(new TimeOnly(12, 0));
+        var links = _linksByPerson[s.PersonId].ToList();
+        int? deputyPage = links.Count > 0 && _pageIdByRadaId.TryGetValue(links.Min(l => l.RadaId), out var id) ? id : null;
         return new SpeechPage(
             s.SpeechId,
             s.Ord,
@@ -220,14 +243,7 @@ public sealed class PageBuilder
             s.SegmentIds,
             Excerpt(s.FirstParagraph),
             s.AllDirect ? "direct" : "fill",
-            new SpeakerRef(
-                s.PersonId,
-                s.PersonName,
-                radaIds,
-                radaIds.Count == 0 ? null : _pageIdByRadaId.GetValueOrDefault(radaIds[0]),
-                radaIds.Count == 0 ? null : _timeline.FactionAt(radaIds, at),
-                links.FirstOrDefault()?.Method,
-                Sources.ParlaMint),
+            Speaker(s.PersonId, s.PersonName, links, deputyPage, _timeline, s.Date, s.At),
             OwnVotes(s));
     }
 
@@ -236,7 +252,5 @@ public sealed class PageBuilder
 
     private static int? AmendmentNo(SpeechRow s) => s.AmendmentNo > 0 ? s.AmendmentNo : null;
 
-    private List<FactionInfo> FactionList(IEnumerable<int> codes) =>
-        [.. codes.Distinct().Order().Where(_factions.ContainsKey).Select(c => _factions[c])
-            .Select(f => new FactionInfo(f.Code, f.Name, FactionNames.ShortName(f.Name), f.Kind.ToString().ToLowerInvariant()))];
+    private IReadOnlyList<FactionInfo> FactionList(IEnumerable<int> codes) => FactionList(codes, _factions);
 }

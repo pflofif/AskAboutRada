@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rada.Core\Rada.Core.csproj" />
+    <ProjectReference Include="..\Rada.Data\Rada.Data.csproj" />
+    <ProjectReference Include="..\Rada.ServiceDefaults\Rada.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Npgsql" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+
+</Project>

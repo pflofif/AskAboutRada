@@ -2,8 +2,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Rada.Data.Migrations;
 using Testcontainers.PostgreSql;
+using Xunit;
 
-namespace Rada.Pipeline.Tests;
+namespace Rada.Testing;
 
 /// <summary>One pgvector:pg18 container (the AppHost's image) shared by every integration test. Requires Docker.</summary>
 public sealed class PostgresFixture : IAsyncLifetime
@@ -14,7 +15,10 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     public Task DisposeAsync() => Container.DisposeAsync().AsTask();
 
-    /// <summary>A fresh, empty database for one test.</summary>
+    /// <summary>
+    /// A fresh, empty database for one test. Its <see cref="NpgsqlDataSource.ConnectionString"/>
+    /// keeps the password, so a web host under test can connect with it.
+    /// </summary>
     public async Task<NpgsqlDataSource> CreateDatabaseAsync()
     {
         var name = "test_" + Guid.NewGuid().ToString("N");
@@ -24,7 +28,7 @@ public sealed class PostgresFixture : IAsyncLifetime
             await command.ExecuteNonQueryAsync();
         }
 
-        var builder = new NpgsqlConnectionStringBuilder(Container.GetConnectionString()) { Database = name };
+        var builder = new NpgsqlConnectionStringBuilder(Container.GetConnectionString()) { Database = name, PersistSecurityInfo = true };
         return NpgsqlDataSource.Create(builder.ConnectionString);
     }
 
@@ -35,10 +39,4 @@ public sealed class PostgresFixture : IAsyncLifetime
         await new Migrator(database, NullLogger<Migrator>.Instance).ApplyAsync(MigrationCatalog.Load(), CancellationToken.None);
         return database;
     }
-}
-
-[CollectionDefinition(Name)]
-public sealed class SharedPostgres : ICollectionFixture<PostgresFixture>
-{
-    public const string Name = "postgres";
 }

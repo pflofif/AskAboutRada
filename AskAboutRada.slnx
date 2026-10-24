@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Rada.Api/Rada.Api.csproj" />
     <Project Path="src/Rada.AppHost/Rada.AppHost.csproj" />
     <Project Path="src/Rada.Core/Rada.Core.csproj" />
     <Project Path="src/Rada.Data/Rada.Data.csproj" />
@@ -7,7 +8,9 @@
     <Project Path="src/Rada.ServiceDefaults/Rada.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Rada.Api.Tests/Rada.Api.Tests.csproj" />
     <Project Path="tests/Rada.Core.Tests/Rada.Core.Tests.csproj" />
     <Project Path="tests/Rada.Pipeline.Tests/Rada.Pipeline.Tests.csproj" />
+    <Project Path="tests/Rada.Testing/Rada.Testing.csproj" />
   </Folder>
 </Solution>

@@ -11,6 +11,11 @@ namespace Rada.Core.Pages;
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 [JsonSerializable(typeof(BillPage))]
 [JsonSerializable(typeof(DeputyPage))]
+[JsonSerializable(typeof(IReadOnlyList<BillSearchHit>))]
+[JsonSerializable(typeof(IReadOnlyList<DeputySearchHit>))]
+[JsonSerializable(typeof(DeputyVoteList))]
+[JsonSerializable(typeof(SpeechText))]
+[JsonSerializable(typeof(SiteMeta))]
 public sealed partial class PagesJson : JsonSerializerContext
 {
     /// <summary>Compact output, for storage and the API.</summary>

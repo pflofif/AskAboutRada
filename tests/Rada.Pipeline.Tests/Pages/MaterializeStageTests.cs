@@ -1,17 +1,6 @@
 using System.Text.Json;
-using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Rada.Core.Pages;
-using Rada.Data.Alignment;
-using Rada.Data.Debates;
-using Rada.Data.Ingest;
-using Rada.Data.Linking;
-using Rada.Data.Pages;
-using Rada.Data.Provenance;
-using Rada.Pipeline.Alignment;
-using Rada.Pipeline.Debates;
-using Rada.Pipeline.Ingest;
-using Rada.Pipeline.Linking;
 using Rada.Pipeline.Pages;
 
 namespace Rada.Pipeline.Tests.Pages;
@@ -28,16 +17,7 @@ public sealed class MaterializeStageTests(PostgresFixture postgres) : IAsyncLife
     public async Task InitializeAsync()
     {
         _database = await postgres.CreateMigratedDatabaseAsync();
-        var files = new IngestedFiles(_database);
-        var provenance = new ProvenanceStore(_database);
-        await new IngestParlaMintStage(new ParlaMintStore(_database), files, provenance, NullLogger<IngestParlaMintStage>.Instance)
-            .RunAsync(Fixtures.Root, force: false, CancellationToken.None);
-        await new IngestRadaStage(new OpenDataStore(_database), files, provenance, NullLogger<IngestRadaStage>.Instance)
-            .RunAsync(Fixtures.Root, _review, force: false, CancellationToken.None);
-        await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
-        await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
-        await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
-        _stats = await Stage().RunAsync(CancellationToken.None);
+        _stats = await FixturePipeline.RunAsync(_database, _review);
     }
 
     public async Task DisposeAsync()
@@ -143,7 +123,7 @@ public sealed class MaterializeStageTests(PostgresFixture postgres) : IAsyncLife
                               await ScalarAsync("SELECT count(*) FROM vote_faction_tallies")));
     }
 
-    private MaterializeStage Stage() => new(new MaterializeStore(_database), TimeProvider.System, NullLogger<MaterializeStage>.Instance);
+    private MaterializeStage Stage() => FixturePipeline.Materialize(_database);
 
     private async Task<BillPage> BillPageAsync(string family) =>
         JsonSerializer.Deserialize((string)(await ScalarAsync($"SELECT payload::text FROM bill_pages WHERE family_key = '{family}'"))!, PagesJson.Compact.BillPage)!;
