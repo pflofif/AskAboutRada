@@ -38,6 +38,10 @@ public static class RadaOpenDataCatalog
         new("mps/mps09-data-json.zip", "mps/skl9/mps09-data-json.zip", Unzip: true),
         new("mps/mp-posts.zip", "mps/skl9/mp-posts.zip", Unzip: true),
 
+        // Faction membership with exact times. The faction code in roll-call results is the membership
+        // at the time the chronology file was regenerated (mostly 2024–2026), not at the time of the vote.
+        new("mps/mps-trans_fr.csv", "zal/mps/mps-trans_fr.csv"),
+
         // Bills and their passage.
         new("zpr/bills_main-skl9-json.zip", "zpr/skl9/bills_main-skl9-json.zip", Unzip: true),
         new("zpr/bills_passings-skl9.zip", "zpr/skl9/bills_passings-skl9.zip", Unzip: true),

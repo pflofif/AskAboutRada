@@ -82,6 +82,24 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Faction_at_the_time_of_the_vote_comes_from_the_official_membership()
+    {
+        // 01.07.2021, "за основу" on 5599: Бойко was in OPZZh. The regenerated chronology file
+        // carries the group he joined in 2022 ("Платформа за життя та мир", code 9).
+        Assert.Equal((short)9, await ScalarAsync("SELECT faction_code FROM vote_records WHERE vote_event_id = 14273 AND rada_id = 325"));
+        Assert.Equal((short)2, await ScalarAsync("""
+            SELECT m.faction_code FROM vote_events v JOIN faction_memberships m ON m.rada_id = 325
+            WHERE v.vote_event_id = 14273 AND v.at >= m.from_at AND (m.to_at IS NULL OR v.at < m.to_at)
+            """));
+        Assert.Equal(471L, await ScalarAsync("SELECT count(DISTINCT rada_id) FROM faction_memberships"));
+
+        var issues = await File.ReadAllLinesAsync(Path.Combine(_review.FullName, "faction_membership_issues.csv"));
+        Assert.Single(issues);
+        var mismatches = await File.ReadAllLinesAsync(Path.Combine(_review.FullName, "faction_code_mismatches.csv"));
+        Assert.Contains(mismatches, line => line.StartsWith("325,Бойко Юрій Анатолійович,9,2,2021-07-01,", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Links_speakers_to_roll_call_ids()
     {
         var stats = await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance)
@@ -182,7 +200,7 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     private async Task<string> CountsAsync()
     {
         var tables = new[] { "persons", "person_names", "affiliations", "orgs", "org_relations", "sittings", "utterances", "segments", "stage_notes",
-                             "deputies", "agenda_questions", "question_reporters", "chron_events", "vote_events", "vote_records", "bills", "bill_passings" };
+                             "deputies", "faction_memberships", "agenda_questions", "question_reporters", "chron_events", "vote_events", "vote_records", "bills", "bill_passings" };
         var counts = new List<string>();
         foreach (var table in tables)
         {

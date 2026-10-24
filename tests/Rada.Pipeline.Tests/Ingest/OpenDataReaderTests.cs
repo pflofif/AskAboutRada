@@ -101,6 +101,18 @@ public class OpenDataReaderTests
     }
 
     [Fact]
+    public void Faction_transitions_have_exact_times_and_open_ends()
+    {
+        var transitions = OpenDataReader.ReadFactionTransitions(Fixtures.Path("rada/mps/mps-trans_fr.csv"));
+
+        var boyko = transitions.Where(t => t.FullName == "Бойко Юрій Анатолійович").OrderBy(t => t.From).ToList();
+        Assert.Contains(boyko, t => t.FactionName.Contains("ОПОЗИЦІЙНА ПЛАТФОРМА", StringComparison.Ordinal) && t.To is not null);
+        Assert.Null(boyko[^1].To);
+        Assert.All(transitions, t => Assert.Equal(9, t.Convocation));
+        Assert.Contains(transitions, t => t.FactionName == "Депутатська група \"Партія \"За майбутнє\"");
+    }
+
+    [Fact]
     public void Bills_and_their_passage_are_read()
     {
         var bills = OpenDataReader.ReadBills(Fixtures.Path("rada/zpr/bills_main-skl9-json/bills_main-skl9.json"));

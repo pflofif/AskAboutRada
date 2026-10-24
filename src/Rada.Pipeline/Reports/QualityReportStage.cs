@@ -43,6 +43,27 @@ public sealed partial class QualityReportStage(ReportStore store, TimeProvider t
         md.AppendLine("## Зіставлення осіб").AppendLine();
         await TableAsync(md, ["Показник", "Значення"], StatsSql("link-persons"), cancellationToken);
 
+        md.AppendLine("## Фракції").AppendLine();
+        md.AppendLine("Фракцію на момент голосування чи виступу дають заяви депутатів про перехід (`mps-trans_fr.csv`).")
+          .AppendLine("Код фракції в поіменних результатах — це склад на день, коли портал згенерував файл хронології, а більшість файлів перегенеровано у 2024–2026 роках.")
+          .AppendLine("Тому для розкладу голосів за фракціями код із поіменних результатів не використовується.").AppendLine();
+        await TableAsync(md, ["Показник", "Значення"], """
+            SELECT 'членств у фракціях і групах', count(*)::text FROM faction_memberships
+            UNION ALL SELECT 'ID голосування з членствами', count(DISTINCT rada_id)::text FROM faction_memberships
+            UNION ALL SELECT 'змін членства після першого дня скликання', count(*)::text FROM faction_memberships
+                      WHERE from_at::date > (SELECT min(from_at)::date FROM faction_memberships)
+            """, cancellationToken);
+        await TableAsync(md, ["Період", "Поіменних голосів", "Код фракції ≠ фракція на момент голосування", "Частка"], """
+            SELECT CASE WHEN v.at::date <= (SELECT max(sitting_date) FROM sittings) THEN 'зі стенограмою' ELSE 'після стенограм' END,
+                   count(*),
+                   count(*) FILTER (WHERE m.faction_code IS DISTINCT FROM r.faction_code),
+                   round(100.0 * count(*) FILTER (WHERE m.faction_code IS DISTINCT FROM r.faction_code) / nullif(count(*), 0), 1) || ' %'
+            FROM vote_records r
+            JOIN vote_events v USING (vote_event_id)
+            LEFT JOIN faction_memberships m ON m.rada_id = r.rada_id AND v.at >= m.from_at AND (m.to_at IS NULL OR v.at < m.to_at)
+            GROUP BY 1 ORDER BY 1 DESC
+            """, cancellationToken);
+
         md.AppendLine("## Вирівнювання стенограм з хронологією").AppendLine();
         md.AppendLine("Спільний період: 2019-08-29 … останній день хронології, що є в ParlaMint.").AppendLine();
         await TableAsync(md, ["Роль", "direct", "fill", "none", "Частка direct"], $"""

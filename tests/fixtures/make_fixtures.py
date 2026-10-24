@@ -105,6 +105,7 @@ for name in ("factions.json", "mps.json"):
 mps09 = DST / "rada" / "mps" / "mps09-data-json" / "mps09-data.json"
 mps09.parent.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(SRC / "rada" / "mps" / "mps09-data-json" / "mps09-data.json", mps09)
+shutil.copyfile(SRC / "rada" / "mps" / "mps-trans_fr.csv", DST / "rada" / "mps" / "mps-trans_fr.csv")
 
 bills = [
     b for b in load_json(SRC / "rada" / "zpr" / "bills_main-skl9-json" / "bills_main-skl9.json")

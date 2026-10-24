@@ -25,6 +25,11 @@ public enum FactionKind
 
 public sealed record Faction(int Code, string Name, FactionKind Kind);
 
+/// <summary>One row of <c>mps-trans_fr.csv</c>: a deputy, named in full, in a faction, a group or "Позафракційні" between two moments.</summary>
+/// <param name="From">Kyiv local time, inclusive.</param>
+/// <param name="To">Exclusive; <c>null</c> while the membership lasts.</param>
+public sealed record FactionTransition(int Convocation, string FullName, string FactionName, DateTime From, DateTime? To);
+
 public sealed record Reporter(char Kind, string? Position, string Name);
 
 /// <param name="Number">Registration number such as <c>5599-П3</c>; <c>null</c> for items that are not bills.</param>

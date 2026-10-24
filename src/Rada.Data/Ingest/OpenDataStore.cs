@@ -1,9 +1,13 @@
 using Npgsql;
 using Rada.Core.Bills;
+using Rada.Core.Factions;
 using Rada.Core.Names;
 using Rada.Core.OpenData;
 
 namespace Rada.Data.Ingest;
+
+/// <summary>Roll-call records of one deputy with one faction code where the official membership says another.</summary>
+public sealed record FactionCodeMismatch(int RadaId, string FullName, int RollCallCode, int? OfficialCode, DateOnly First, DateOnly Last, long Records);
 
 /// <summary>Writes Rada open data: deputies, factions, the agenda, bills and chronology days.</summary>
 public sealed class OpenDataStore(NpgsqlDataSource dataSource)
@@ -42,6 +46,48 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
             factions, f => [(short)f.Code, f.Name, f.Kind.ToString().ToLowerInvariant()], cancellationToken);
         await IngestedFiles.MarkAsync(connection, files, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>Replaces every membership: the source file is the complete history of the convocation.</summary>
+    public async Task WriteFactionMembershipsAsync(IReadOnlyList<FactionMembership> memberships, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await Sql.ExecuteAsync(connection, "DELETE FROM faction_memberships", cancellationToken);
+        await Sql.CopyAsync(connection, "faction_memberships", ["rada_id", "from_at", "to_at", "faction_code"],
+            memberships, m => [m.RadaId, m.From, m.To, (short)m.FactionCode], cancellationToken);
+        await IngestedFiles.MarkAsync(connection, files, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Roll-call records whose faction code differs from the official membership at the time of the
+    /// vote, grouped by deputy and pair of factions. <see cref="FactionCodeMismatch.OfficialCode"/> is
+    /// <c>null</c> when no membership covers the vote.
+    /// </summary>
+    public async Task<IReadOnlyList<FactionCodeMismatch>> ReadFactionCodeMismatchesAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = Sql.Command(connection, """
+            SELECT r.rada_id, d.full_name, r.faction_code, m.faction_code, min(v.at)::date, max(v.at)::date, count(*)
+            FROM vote_records r
+            JOIN vote_events v USING (vote_event_id)
+            JOIN deputies d USING (rada_id)
+            LEFT JOIN faction_memberships m ON m.rada_id = r.rada_id AND v.at >= m.from_at AND (m.to_at IS NULL OR v.at < m.to_at)
+            WHERE m.faction_code IS DISTINCT FROM r.faction_code
+            GROUP BY 1, 2, 3, 4
+            ORDER BY 2, 5
+            """);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var mismatches = new List<FactionCodeMismatch>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            mismatches.Add(new FactionCodeMismatch(
+                reader.GetInt32(0), reader.GetString(1), reader.GetInt16(2), reader.IsDBNull(3) ? null : reader.GetInt16(3),
+                reader.GetFieldValue<DateOnly>(4), reader.GetFieldValue<DateOnly>(5), reader.GetInt64(6)));
+        }
+
+        return mismatches;
     }
 
     /// <summary>Questions are upserted (utterances point at them); reporters are replaced.</summary>

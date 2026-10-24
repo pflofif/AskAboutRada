@@ -186,11 +186,9 @@ public static class OpenDataReader
     /// <summary><c>zpr/bills_passings-skl9.csv</c>: bill_id, passing_date, passing_title (titles may contain commas).</summary>
     public static IReadOnlyList<BillPassing> ReadBillPassings(string path)
     {
-        using var parser = new TextFieldParser(path, System.Text.Encoding.UTF8) { HasFieldsEnclosedInQuotes = true };
-        parser.SetDelimiters(",");
+        using var parser = Csv(path);
         var header = parser.ReadFields() ?? [];
-        int Column(string name) => Array.IndexOf(header, name) is var i and >= 0 ? i : throw new InvalidDataException($"{path} has no column {name}.");
-        var (billId, date, title) = (Column("bill_id"), Column("passing_date"), Column("passing_title"));
+        var (billId, date, title) = (Column(header, path, "bill_id"), Column(header, path, "passing_date"), Column(header, path, "passing_title"));
 
         var passings = new List<BillPassing>();
         while (parser.ReadFields() is { } fields)
@@ -203,4 +201,43 @@ public static class OpenDataReader
 
         return passings;
     }
+
+    /// <summary>
+    /// <c>mps/mps-trans_fr.csv</c>: num, convocation, full_name, fra_name, date_in, date_out, one row
+    /// per membership. Times are Kyiv local time; an empty date_out means the membership lasts.
+    /// </summary>
+    public static IReadOnlyList<FactionTransition> ReadFactionTransitions(string path)
+    {
+        using var parser = Csv(path);
+        var header = parser.ReadFields() ?? [];
+        var (convocation, name, faction, from, to) = (Column(header, path, "convocation"), Column(header, path, "full_name"),
+            Column(header, path, "fra_name"), Column(header, path, "date_in"), Column(header, path, "date_out"));
+
+        var transitions = new List<FactionTransition>();
+        while (parser.ReadFields() is { } fields)
+        {
+            transitions.Add(new FactionTransition(
+                int.Parse(fields[convocation], NumberStyles.Integer, CultureInfo.InvariantCulture),
+                fields[name].Trim(),
+                fields[faction].Trim(),
+                TransitionTime(fields[from]) ?? throw new InvalidDataException($"{path}: a membership of {fields[name]} has no start."),
+                TransitionTime(fields[to])));
+        }
+
+        return transitions;
+    }
+
+    private static DateTime? TransitionTime(string text) => text.Trim() is { Length: > 0 } value
+        ? System.DateTime.ParseExact(value, "yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)
+        : null;
+
+    private static TextFieldParser Csv(string path)
+    {
+        var parser = new TextFieldParser(path, System.Text.Encoding.UTF8) { HasFieldsEnclosedInQuotes = true };
+        parser.SetDelimiters(",");
+        return parser;
+    }
+
+    private static int Column(string[] header, string path, string name) =>
+        Array.IndexOf(header, name) is var i and >= 0 ? i : throw new InvalidDataException($"{path} has no column {name}.");
 }

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Rada.Core.Factions;
 using Rada.Core.OpenData;
 using Rada.Data.Ingest;
 using Rada.Data.Provenance;
@@ -20,6 +21,7 @@ public sealed partial class IngestRadaStage(
     ILogger<IngestRadaStage> logger)
 {
     private const string Source = "rada";
+    private const int Convocation = 9;
 
     public async Task<IReadOnlyDictionary<string, object>> RunAsync(
         DirectoryInfo dataDirectory, DirectoryInfo reviewDirectory, bool force, CancellationToken cancellationToken)
@@ -51,6 +53,25 @@ public sealed partial class IngestRadaStage(
         if (factionFiles.Any(f => f.IsNew(ingested)))
         {
             await store.WriteFactionsAsync(OpenDataReader.ReadFactions(At("ppz/dict/factions.json")), factionFiles, cancellationToken);
+        }
+
+        // Memberships name deputies and factions, so a change in either dictionary rebuilds them too.
+        var membershipFiles = await DescribeAsync(dataDirectory, cancellationToken,
+            At("mps/mps-trans_fr.csv"), At("ppz/dict/mps.json"), At("ppz/dict/factions.json"));
+        var membershipsChanged = membershipFiles.Any(f => f.IsNew(ingested));
+        if (membershipsChanged)
+        {
+            var (memberships, issues) = FactionHistory.Build(
+                OpenDataReader.ReadFactionTransitions(At("mps/mps-trans_fr.csv")),
+                OpenDataReader.ReadVoteIdentities(At("ppz/dict/mps.json")),
+                OpenDataReader.ReadFactions(At("ppz/dict/factions.json")),
+                Convocation);
+            await store.WriteFactionMembershipsAsync(memberships, membershipFiles, cancellationToken);
+            await ReviewCsv.WriteAsync(reviewDirectory, "faction_membership_issues.csv", ["full_name", "faction", "from", "to", "problem"],
+                issues.Select(i => (IReadOnlyList<object?>)[i.FullName, i.FactionName, i.From, i.To, i.Problem]), cancellationToken);
+            LogMemberships(logger, memberships.Count, memberships.Select(m => m.RadaId).Distinct().Count(), issues.Count);
+            stats["faction_memberships"] = memberships.Count;
+            stats["faction_membership_issues"] = issues.Count;
         }
 
         var agendaFiles = await DescribeAsync(dataDirectory, cancellationToken, At("ppz/dict/agendas_9_skl-json/agendas_9_skl.json"));
@@ -108,6 +129,19 @@ public sealed partial class IngestRadaStage(
         stats["chronology_days_read"] = read;
         stats["chronology_days_unchanged"] = skipped;
         stats["placeholder_deputies"] = placeholders;
+
+        if (membershipsChanged || read > 0)
+        {
+            var mismatches = await store.ReadFactionCodeMismatchesAsync(cancellationToken);
+            await ReviewCsv.WriteAsync(reviewDirectory, "faction_code_mismatches.csv",
+                ["rada_id", "full_name", "roll_call_faction_code", "official_faction_code", "first_vote", "last_vote", "records"],
+                mismatches.Select(m => (IReadOnlyList<object?>)[m.RadaId, m.FullName, m.RollCallCode, m.OfficialCode, m.First, m.Last, m.Records]),
+                cancellationToken);
+            var records = mismatches.Sum(m => m.Records);
+            LogMismatches(logger, records, mismatches.Select(m => m.RadaId).Distinct().Count());
+            stats["faction_code_mismatched_records"] = records;
+        }
+
         return stats;
     }
 
@@ -124,6 +158,12 @@ public sealed partial class IngestRadaStage(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Deputies: {Ids} roll-call ids, {WithoutProfile} without a profile; {Issues} id claims rejected or repaired (data/review/deputy_id_issues.csv)")]
     private static partial void LogDeputies(ILogger logger, int ids, int withoutProfile, int issues);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Faction memberships: {Memberships} for {Deputies} roll-call ids; {Issues} rows left out (data/review/faction_membership_issues.csv)")]
+    private static partial void LogMemberships(ILogger logger, int memberships, int deputies, int issues);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Roll-call faction codes: {Records} records of {Deputies} deputies differ from the official membership at the time of the vote (data/review/faction_code_mismatches.csv)")]
+    private static partial void LogMismatches(ILogger logger, long records, int deputies);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Agenda: {Questions} questions; {Conflicts} repeated ids with different content (data/review/agenda_conflicts.csv)")]
     private static partial void LogAgenda(ILogger logger, int questions, int conflicts);
