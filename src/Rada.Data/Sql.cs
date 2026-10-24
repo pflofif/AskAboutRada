@@ -5,11 +5,10 @@ namespace Rada.Data;
 /// <summary>Small helpers over Npgsql: commands with positional parameters and binary COPY.</summary>
 internal static class Sql
 {
-    public static async Task<int> ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken cancellationToken, params object?[] parameters)
-    {
-        await using var command = Command(connection, sql, parameters);
-        return await command.ExecuteNonQueryAsync(cancellationToken);
-    }
+    // A lone string[] argument is spread into separate parameters (array covariance, and in C# 14 also
+    // span conversions), so "= ANY($1)" would get one string: pass such an array as (object)array.
+    public static Task<int> ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken cancellationToken, params object?[] parameters) =>
+        ExecuteAsync(Command(connection, sql, parameters), cancellationToken);
 
     public static NpgsqlCommand Command(NpgsqlConnection connection, string sql, params object?[] parameters)
     {
@@ -20,6 +19,14 @@ internal static class Sql
         }
 
         return command;
+    }
+
+    private static async Task<int> ExecuteAsync(NpgsqlCommand command, CancellationToken cancellationToken)
+    {
+        await using (command)
+        {
+            return await command.ExecuteNonQueryAsync(cancellationToken);
+        }
     }
 
     /// <summary>Binary COPY of <paramref name="rows"/>; value types are inferred from the CLR types.</summary>
