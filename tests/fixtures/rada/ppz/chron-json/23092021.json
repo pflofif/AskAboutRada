@@ -1,0 +1,8434 @@
+{
+ "checked": 1,
+ "date_agenda": "23.09.2021",
+ "question": [
+  {
+   "id_question": 202109231,
+   "date_question": "23.09.2021 10:01:30",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 10:05:27",
+     "name_event": "Стефанчук Р.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 10:06:10",
+     "name_event": "Електронна реєстація",
+     "result_event": [
+      {
+       "id_event": 15522,
+       "absent": 103,
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": 319,
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 1
+    },
+    {
+     "date_event": "23.09.2021 10:37:17",
+     "name_event": "Кондратюк О.К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 11:17:36",
+     "name_event": "Кондратюк О.К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 11:48:31",
+     "name_event": "Стефанчук Р.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 11:50:52",
+     "name_event": "Поіменне голосування про nродовження  пленарного засідання до завершення розгляду проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15523,
+       "absent": 44,
+       "abstain": 55,
+       "against": 10,
+       "for": 288,
+       "not_voting": 25,
+       "presence": 378,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    }
+   ]
+  },
+  {
+   "id_question": 202109232,
+   "date_question": "23.09.2021 12:31:50",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 12:35:14",
+     "name_event": "Стефанчук Р.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:37:08",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:38:48",
+     "name_event": "Костенко Р.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:38:54",
+     "name_event": "Рахманін С.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:39:54",
+     "name_event": "Геращенко І.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:42:11",
+     "name_event": "Мороз В.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:42:24",
+     "name_event": "Колтунович О.С.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:44:50",
+     "name_event": "Соболєв С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:48:11",
+     "name_event": "Поіменне голосування про пропозицію народного депутата України Веніславського Ф.В. шодо проекту  Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15524,
+       "absent": 48,
+       "abstain": 29,
+       "against": 55,
+       "for": 253,
+       "not_voting": 37,
+       "presence": 374,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 12:49:01",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:50:54",
+     "name_event": "Железняк Я.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:53:06",
+     "name_event": "Гетманцев Д.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:55:08",
+     "name_event": "Плачкова Т.М.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:55:20",
+     "name_event": "Колтунович О.С.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:57:14",
+     "name_event": "Геращенко І.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 12:59:37",
+     "name_event": "Соболєв С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:00:58",
+     "name_event": "Кондратюк О. К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:03:18",
+     "name_event": "Поіменне голосування про пропозицію члена Комітету з питань національної безпеки, оборони та розвідки Веніславського Ф.В. шодо процедури розгляду проекту  Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15525,
+       "absent": 50,
+       "abstain": 16,
+       "against": 84,
+       "for": 217,
+       "not_voting": 55,
+       "presence": 372,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:09:19",
+     "name_event": "Кондратюк О.К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:09:30",
+     "name_event": "Стефанчук Р.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:11:51",
+     "name_event": "Кондратюк О.К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:12:38",
+     "name_event": "Лаба М.М.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:13:34",
+     "name_event": "Геращенко І.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:15:58",
+     "name_event": "Власенко С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:18:10",
+     "name_event": "Железняк Я.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:19:24",
+     "name_event": "Мамка Г.М.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:21:41",
+     "name_event": "Поіменне голосування про відсторонення Першого заступника Голови Верховної Ради України Стефанчука Р.О. від ведення пленарного засідання",
+     "result_event": [
+      {
+       "id_event": 15526,
+       "absent": 58,
+       "abstain": 40,
+       "against": 201,
+       "for": 61,
+       "not_voting": 62,
+       "presence": 364,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:21:51",
+     "name_event": "Стефанчук Р.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:24:10",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:25:55",
+     "name_event": "Поіменне голосування про підтримку поправки №10 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15527,
+       "absent": 44,
+       "abstain": 26,
+       "against": 41,
+       "for": 286,
+       "not_voting": 25,
+       "presence": 378,
+       "result_by_name": [
+        {
+         "id_mp": 2,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 3,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 4,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 5,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 6,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 7,
+         "faction": 7,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 8,
+         "faction": 7,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 9,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 10,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 11,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 12,
+         "faction": 8,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 13,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 14,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 15,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 16,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 17,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 18,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 19,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 20,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 21,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 22,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 23,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 24,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 25,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 26,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 27,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 28,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 29,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 30,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 31,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 32,
+         "faction": 0,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 33,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 34,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 35,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 36,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 38,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 39,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 40,
+         "faction": 0,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 41,
+         "faction": 0,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 42,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 43,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 44,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 45,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 46,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 47,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 48,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 49,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 50,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 51,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 52,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 53,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 54,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 55,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 56,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 57,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 58,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 59,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 60,
+         "faction": 9,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 61,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 62,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 63,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 64,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 65,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 66,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 67,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 68,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 70,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 71,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 72,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 73,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 74,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 75,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 76,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 77,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 78,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 79,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 80,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 81,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 82,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 83,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 84,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 85,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 86,
+         "faction": 0,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 87,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 88,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 89,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 90,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 91,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 92,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 93,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 94,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 95,
+         "faction": 5,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 96,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 97,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 98,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 99,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 100,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 101,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 102,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 103,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 104,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 105,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 106,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 107,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 108,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 109,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 110,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 111,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 112,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 113,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 114,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 115,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 116,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 117,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 118,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 119,
+         "faction": 7,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 120,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 121,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 122,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 123,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 124,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 125,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 126,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 127,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 128,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 129,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 130,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 131,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 132,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 133,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 134,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 135,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 136,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 137,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 138,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 139,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 140,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 141,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 142,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 143,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 144,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 145,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 146,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 147,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 148,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 149,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 150,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 151,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 152,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 153,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 154,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 155,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 157,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 158,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 159,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 160,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 162,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 163,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 164,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 165,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 166,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 167,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 168,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 169,
+         "faction": 8,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 170,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 171,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 172,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 173,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 176,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 177,
+         "faction": 0,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 178,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 179,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 180,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 181,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 182,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 183,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 184,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 186,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 187,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 188,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 189,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 190,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 191,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 192,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 193,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 194,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 195,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 196,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 197,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 198,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 199,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 200,
+         "faction": 0,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 201,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 202,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 204,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 205,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 207,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 210,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 211,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 213,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 214,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 215,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 217,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 218,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 220,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 222,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 223,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 224,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 225,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 226,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 227,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 228,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 229,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 231,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 232,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 233,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 235,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 236,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 237,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 238,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 239,
+         "faction": 1,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 240,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 241,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 242,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 243,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 244,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 245,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 246,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 247,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 248,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 250,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 251,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 252,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 253,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 254,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 255,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 256,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 257,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 258,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 259,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 260,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 261,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 262,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 263,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 264,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 265,
+         "faction": 1,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 266,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 267,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 268,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 269,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 270,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 271,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 272,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 273,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 274,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 275,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 276,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 277,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 278,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 279,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 280,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 281,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 282,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 283,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 284,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 285,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 286,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 287,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 288,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 289,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 290,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 291,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 292,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 293,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 294,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 295,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 296,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 297,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 298,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 299,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 300,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 301,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 302,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 303,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 304,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 305,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 306,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 307,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 308,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 309,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 310,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 311,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 312,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 313,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 314,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 315,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 316,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 317,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 318,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 319,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 320,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 321,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 322,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 323,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 324,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 325,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 326,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 327,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 328,
+         "faction": 9,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 329,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 330,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 331,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 333,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 334,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 335,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 336,
+         "faction": 9,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 337,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 338,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 339,
+         "faction": 10,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 340,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 341,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 342,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 343,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 344,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 345,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 346,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 347,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 348,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 349,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 350,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 351,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 352,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 353,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 354,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 355,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 356,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 357,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 358,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 359,
+         "faction": 0,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 360,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 361,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 362,
+         "faction": 3,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 363,
+         "faction": 3,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 364,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 365,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 366,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 367,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 368,
+         "faction": 3,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 369,
+         "faction": 3,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 370,
+         "faction": 3,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 371,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 372,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 373,
+         "faction": 3,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 374,
+         "faction": 3,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 375,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 376,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 377,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 379,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 380,
+         "faction": 3,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 381,
+         "faction": 3,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 382,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 383,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 384,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 385,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 386,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 387,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 388,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 389,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 390,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 391,
+         "faction": 4,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 392,
+         "faction": 4,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 393,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 394,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 395,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 396,
+         "faction": 4,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 397,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 398,
+         "faction": 4,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 399,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 401,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 402,
+         "faction": 4,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 403,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 404,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 405,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 406,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 407,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 408,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 410,
+         "faction": 5,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 411,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 412,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 413,
+         "faction": 5,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 414,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 415,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 416,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 417,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 418,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 419,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 420,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 421,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 422,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 423,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 424,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 425,
+         "faction": 5,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 426,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 427,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 428,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 429,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 430,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 431,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 432,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 433,
+         "faction": 8,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 434,
+         "faction": 4,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 435,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 436,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 438,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 439,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 440,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 441,
+         "faction": 3,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 442,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 443,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 444,
+         "faction": 0,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 445,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 446,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        }
+       ],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:26:11",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:27:31",
+     "name_event": "Поіменне голосування про підтримку поправки №38 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15528,
+       "absent": 43,
+       "abstain": 47,
+       "against": 46,
+       "for": 269,
+       "not_voting": 17,
+       "presence": 379,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:27:38",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:31:01",
+     "name_event": "Поіменне голосування про підтримку поправки №43 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15529,
+       "absent": 44,
+       "abstain": 49,
+       "against": 39,
+       "for": 259,
+       "not_voting": 31,
+       "presence": 378,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:31:10",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:32:53",
+     "name_event": "Поіменне голосування про підтримку поправки №167 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15530,
+       "absent": 44,
+       "abstain": 45,
+       "against": 38,
+       "for": 269,
+       "not_voting": 26,
+       "presence": 378,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:33:15",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:34:52",
+     "name_event": "Поіменне голосування про підтримку поправки №271 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15531,
+       "absent": 43,
+       "abstain": 43,
+       "against": 42,
+       "for": 269,
+       "not_voting": 25,
+       "presence": 379,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:34:59",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:36:35",
+     "name_event": "Поіменне голосування про підтримку поправки №344 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15532,
+       "absent": 43,
+       "abstain": 47,
+       "against": 44,
+       "for": 270,
+       "not_voting": 18,
+       "presence": 379,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:36:40",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:38:12",
+     "name_event": "Поіменне голосування про підтримку поправки №406 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15533,
+       "absent": 42,
+       "abstain": 44,
+       "against": 44,
+       "for": 270,
+       "not_voting": 22,
+       "presence": 380,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:38:20",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:40:05",
+     "name_event": "Поіменне голосування про підтримку поправки №473 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15534,
+       "absent": 40,
+       "abstain": 51,
+       "against": 45,
+       "for": 270,
+       "not_voting": 16,
+       "presence": 382,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:40:10",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:41:38",
+     "name_event": "Поіменне голосування про підтримку поправки №598 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15535,
+       "absent": 40,
+       "abstain": 47,
+       "against": 44,
+       "for": 265,
+       "not_voting": 26,
+       "presence": 382,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:41:44",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:43:27",
+     "name_event": "Поіменне голосування про підтримку поправки №653 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15536,
+       "absent": 40,
+       "abstain": 51,
+       "against": 43,
+       "for": 271,
+       "not_voting": 17,
+       "presence": 382,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:43:34",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:45:08",
+     "name_event": "Поіменне голосування про підтримку поправки №794 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15537,
+       "absent": 41,
+       "abstain": 53,
+       "against": 43,
+       "for": 269,
+       "not_voting": 16,
+       "presence": 381,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:45:14",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:46:50",
+     "name_event": "Поіменне голосування про підтримку поправки №887 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15538,
+       "absent": 41,
+       "abstain": 47,
+       "against": 43,
+       "for": 270,
+       "not_voting": 21,
+       "presence": 381,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:46:58",
+     "name_event": "Веніславський Ф.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:49:00",
+     "name_event": "Поіменне голосування про підтримку поправки №934 до проекту Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599)",
+     "result_event": [
+      {
+       "id_event": 15539,
+       "absent": 41,
+       "abstain": 52,
+       "against": 42,
+       "for": 270,
+       "not_voting": 17,
+       "presence": 381,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:50:30",
+     "name_event": "Поіменне голосування про проект  Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599) - у другому читанні та в цілому",
+     "result_event": [
+      {
+       "id_event": 15540,
+       "absent": 43,
+       "abstain": 27,
+       "against": 54,
+       "for": 279,
+       "not_voting": 19,
+       "presence": 379,
+       "result_by_name": [
+        {
+         "id_mp": 2,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 3,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 4,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 5,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 6,
+         "faction": 7,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 7,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 8,
+         "faction": 7,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 9,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 10,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 11,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 12,
+         "faction": 8,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 13,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 14,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 15,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 16,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 17,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 18,
+         "faction": 1,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 19,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 20,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 21,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 22,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 23,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 24,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 25,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 26,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 27,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 28,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 29,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 30,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 31,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 32,
+         "faction": 0,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 33,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 34,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 35,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 36,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 38,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 39,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 40,
+         "faction": 0,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 41,
+         "faction": 0,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 42,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 43,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 44,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 45,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 46,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 47,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 48,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 49,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 50,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 51,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 52,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 53,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 54,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 55,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 56,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 57,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 58,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 59,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 60,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 61,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 62,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 63,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 64,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 65,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 66,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 67,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 68,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 70,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 71,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 72,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 73,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 74,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 75,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 76,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 77,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 78,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 79,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 80,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 81,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 82,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 83,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 84,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 85,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 86,
+         "faction": 0,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 87,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 88,
+         "faction": 7,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 89,
+         "faction": 7,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 90,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 91,
+         "faction": 7,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 92,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 93,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 94,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 95,
+         "faction": 5,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 96,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 97,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 98,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 99,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 100,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 101,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 102,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 103,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 104,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 105,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 106,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 107,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 108,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 109,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 110,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 111,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 112,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 113,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 114,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 115,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 116,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 117,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 118,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 119,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 120,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 121,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 122,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 123,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 124,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 125,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 126,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 127,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 128,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 129,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 130,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 131,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 132,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 133,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 134,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 135,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 136,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 137,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 138,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 139,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 140,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 141,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 142,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 143,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 144,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 145,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 146,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 147,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 148,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 149,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 150,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 151,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 152,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 153,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 154,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 155,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 157,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 158,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 159,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 160,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 162,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 163,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 164,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 165,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 166,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 167,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 168,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 169,
+         "faction": 8,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 170,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 171,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 172,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 173,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 176,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 177,
+         "faction": 0,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 178,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 179,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 180,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 181,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 182,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 183,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 184,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 186,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 187,
+         "faction": 7,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 188,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 189,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 190,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 191,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 192,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 193,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 194,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 195,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 196,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 197,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 198,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 199,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 200,
+         "faction": 0,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 201,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 202,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 204,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 205,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 207,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 210,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 211,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 213,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 214,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 215,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 217,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 218,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 220,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 222,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 223,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 224,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 225,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 226,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 227,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 228,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 229,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 231,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 232,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 233,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 235,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 236,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 237,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 238,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 239,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 240,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 241,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 242,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 243,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 244,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 245,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 246,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 247,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 248,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 250,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 251,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 252,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 253,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 254,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 255,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 256,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 257,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 258,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 259,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 260,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 261,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 262,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 263,
+         "faction": 1,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 264,
+         "faction": 1,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 265,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 266,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 267,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 268,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 269,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 270,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 271,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 272,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 273,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 274,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 275,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 276,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 277,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 278,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 279,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 280,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 281,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 282,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 283,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 284,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 285,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 286,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 287,
+         "faction": 1,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 288,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 289,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 290,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 291,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 292,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 293,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 294,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 295,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 296,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 297,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 298,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 299,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 300,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 301,
+         "faction": 8,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 302,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 303,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 304,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 305,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 306,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 307,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 308,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 309,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 310,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 311,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 312,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 313,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 314,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 315,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 316,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 317,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 318,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 319,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 320,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 321,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 322,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 323,
+         "faction": 1,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 324,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 325,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 326,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 327,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 328,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 329,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 330,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 331,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 333,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 334,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 335,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 336,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 337,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 338,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 339,
+         "faction": 10,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 340,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 341,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 342,
+         "faction": 10,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 343,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 344,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 345,
+         "faction": 9,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 346,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 347,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 348,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 349,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 350,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 351,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 352,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 353,
+         "faction": 9,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 354,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 355,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 356,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 357,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 358,
+         "faction": 0,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 359,
+         "faction": 0,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 360,
+         "faction": 9,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 361,
+         "faction": 10,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 362,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 363,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 364,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 365,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 366,
+         "faction": 0,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 367,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 368,
+         "faction": 3,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 369,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 370,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 371,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 372,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 373,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 374,
+         "faction": 3,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 375,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 376,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 377,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 379,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 380,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 381,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 382,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 383,
+         "faction": 3,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 384,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 385,
+         "faction": 3,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 386,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 387,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 388,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 389,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 390,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 391,
+         "faction": 4,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 392,
+         "faction": 4,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 393,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 394,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 395,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 396,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 397,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 398,
+         "faction": 4,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 399,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 401,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 402,
+         "faction": 4,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 403,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 404,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 405,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 406,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 407,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 408,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 410,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 411,
+         "faction": 5,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 412,
+         "faction": 5,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 413,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 414,
+         "faction": 5,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 415,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 416,
+         "faction": 5,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 417,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 418,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 419,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 420,
+         "faction": 5,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 421,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 422,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 423,
+         "faction": 5,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 424,
+         "faction": 5,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 425,
+         "faction": 5,
+         "komment": "",
+         "result": 0
+        },
+        {
+         "id_mp": 426,
+         "faction": 9,
+         "komment": "",
+         "result": 4
+        },
+        {
+         "id_mp": 427,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 428,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 429,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 430,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 431,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 432,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 433,
+         "faction": 8,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 434,
+         "faction": 4,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 435,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 436,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 438,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 439,
+         "faction": 0,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 440,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 441,
+         "faction": 3,
+         "komment": "",
+         "result": 3
+        },
+        {
+         "id_mp": 442,
+         "faction": 5,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 443,
+         "faction": 10,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 444,
+         "faction": 0,
+         "komment": "",
+         "result": 2
+        },
+        {
+         "id_mp": 445,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        },
+        {
+         "id_mp": 446,
+         "faction": 1,
+         "komment": "",
+         "result": 1
+        }
+       ],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:50:53",
+     "name_event": "Стефанчук Р.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:51:05",
+     "name_event": "Мотовиловець А.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 20210923115,
+   "date_question": "23.09.2021 13:52:43",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 13:53:36",
+     "name_event": "Поіменне голосування про пропозицію народного депутата Мотовиловця А.В.",
+     "result_event": [
+      {
+       "id_event": 15541,
+       "absent": 45,
+       "abstain": 71,
+       "against": 13,
+       "for": 266,
+       "not_voting": 27,
+       "presence": 377,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:55:20",
+     "name_event": "Геращенко І.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:56:49",
+     "name_event": "Власенко С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 13:59:12",
+     "name_event": "Поіменне голосування про розгляд за скороченою процедурою проекту Постанови про внесення змін до Постанови Верховної Ради України \"Про обрання голів, перших заступників, заступників голів, секретарів, членів комітетів Верховної Ради України дев’ятого скликання\" (№6081)",
+     "result_event": [
+      {
+       "id_event": 15542,
+       "absent": 52,
+       "abstain": 79,
+       "against": 4,
+       "for": 245,
+       "not_voting": 42,
+       "presence": 370,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 13:59:28",
+     "name_event": "Іонушас С.К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:00:23",
+     "name_event": "Медяник В.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:01:07",
+     "name_event": "Кальченко С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:02:58",
+     "name_event": "Геращенко І.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:05:08",
+     "name_event": "Михайлюк Г.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:05:24",
+     "name_event": "Бужанський М.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:06:46",
+     "name_event": "Соболєв С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:08:54",
+     "name_event": "Приходько Н.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:09:14",
+     "name_event": "Колтунович О.С.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:11:31",
+     "name_event": "Лубінець Д.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:13:26",
+     "name_event": "Поіменне голосування про проект  Постанови про внесення змін до Постанови Верховної Ради України \"Про обрання голів, перших заступників, заступників голів, секретарів, членів комітетів Верховної Ради України дев’ятого скликання\" (№6081) - в цілому",
+     "result_event": [
+      {
+       "id_event": 15543,
+       "absent": 56,
+       "abstain": 74,
+       "against": 0,
+       "for": 265,
+       "not_voting": 27,
+       "presence": 366,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    }
+   ]
+  },
+  {
+   "id_question": 202109234,
+   "date_question": "23.09.2021 14:13:45",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 14:14:21",
+     "name_event": "Поіменне голосування про розгляд за скороченою процедурою проектів законів про внесення змін до Закону України \"Про Державний бюджет України на 2021 рік\" щодо реалізації соціальних заходів та інфраструктурних проектів (№6052, №6052-1, №6052-2, №6052-3, №6052-4, №6052-5)",
+     "result_event": [
+      {
+       "id_event": 15544,
+       "absent": 54,
+       "abstain": 82,
+       "against": 6,
+       "for": 252,
+       "not_voting": 28,
+       "presence": 368,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 14:14:45",
+     "name_event": "Арістов Ю.Ю.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 202109235,
+   "date_question": "23.09.2021 14:16:55",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 14:17:19",
+     "name_event": "Совсун І.Р.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 202109236,
+   "date_question": "23.09.2021 14:19:22",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 14:19:32",
+     "name_event": "Рудик К.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 202109237,
+   "date_question": "23.09.2021 14:21:33",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 14:21:55",
+     "name_event": "Стефанишина О.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 202109238,
+   "date_question": "23.09.2021 14:24:03",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 14:24:19",
+     "name_event": "Колтунович О.С.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 202109239,
+   "date_question": "23.09.2021 14:26:23",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 14:26:41",
+     "name_event": "Тимошенко Ю.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 202109234,
+   "date_question": "23.09.2021 14:28:52",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 14:29:02",
+     "name_event": "Забуранна Л.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:31:23",
+     "name_event": "Юрчишин Я.Р.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:31:44",
+     "name_event": "Стефанишина О.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:33:45",
+     "name_event": "Качура О.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:34:59",
+     "name_event": "Поляков А.Е.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:35:05",
+     "name_event": "Батенко Т.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:37:12",
+     "name_event": "Крулько І.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:39:32",
+     "name_event": "Гончаренко О.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:40:35",
+     "name_event": "Колтунович О.С.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:42:39",
+     "name_event": "Поіменне голосування про проект  Закону про внесення змін до Закону України \"Про Державний бюджет України на 2021 рік\" щодо реалізації соціальних заходів та інфраструктурних проектів (№6052) - за основу",
+     "result_event": [
+      {
+       "id_event": 15545,
+       "absent": 56,
+       "abstain": 46,
+       "against": 0,
+       "for": 293,
+       "not_voting": 27,
+       "presence": 366,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 14:43:22",
+     "name_event": "Поіменне голосування про скорочення терміну підготовки до другого читання проекту Закону про внесення змін до Закону України \"Про Державний бюджет України на 2021 рік\" щодо реалізації соціальних заходів та інфраструктурних проектів (№6052)",
+     "result_event": [
+      {
+       "id_event": 15546,
+       "absent": 53,
+       "abstain": 78,
+       "against": 2,
+       "for": 263,
+       "not_voting": 26,
+       "presence": 369,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    }
+   ]
+  },
+  {
+   "id_question": 2021092310,
+   "date_question": "23.09.2021 14:43:30",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 14:43:58",
+     "name_event": "Поіменне голосування про розгляд за скороченою процедурою проекту Закону про внесення змін до деяких законів України щодо підвищення якості харчових продуктів, що споживаються дітьми (№5148)",
+     "result_event": [
+      {
+       "id_event": 15547,
+       "absent": 53,
+       "abstain": 77,
+       "against": 3,
+       "for": 263,
+       "not_voting": 26,
+       "presence": 369,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 14:44:15",
+     "name_event": "Соломчук Д.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:48:41",
+     "name_event": "Кривошеєв І.С.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:49:21",
+     "name_event": "Немиря Г.М.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:49:39",
+     "name_event": "Івченко В.Є.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:51:31",
+     "name_event": "Геращенко І.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:53:51",
+     "name_event": "Констанкевич І.М.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:55:35",
+     "name_event": "Шахов С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 14:57:25",
+     "name_event": "Поіменне голосування про проект  Закону про внесення змін до деяких законів України щодо підвищення якості харчових продуктів, що споживаються дітьми (№5148) - за основу",
+     "result_event": [
+      {
+       "id_event": 15548,
+       "absent": 69,
+       "abstain": 13,
+       "against": 1,
+       "for": 304,
+       "not_voting": 35,
+       "presence": 353,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 1
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 14:57:53",
+     "name_event": "Стефанчук Р.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 20210923104,
+   "date_question": "23.09.2021 15:59:18",
+   "event_question": []
+  },
+  {
+   "id_question": 202109231,
+   "date_question": "23.09.2021 15:59:31",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 16:04:10",
+     "name_event": "Стефанчук Р.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:06:25",
+     "name_event": "Електронна реєстація",
+     "result_event": [
+      {
+       "id_event": 15549,
+       "absent": 261,
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": 161,
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 1
+    }
+   ]
+  },
+  {
+   "id_question": 20210923105,
+   "date_question": "23.09.2021 16:06:36",
+   "event_question": []
+  },
+  {
+   "id_question": 20210923106,
+   "date_question": "23.09.2021 16:06:38",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 16:06:51",
+     "name_event": "Скороход А.К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:11:35",
+     "name_event": "Поіменне голосування про розгляд за скороченою процедурою проектів законів про внесення змін до Податкового кодексу України щодо відміни норм, які передбачають посилення фіскального тиску шляхом розширення сфери застосування реєстраторів розрахункових операцій (№2645, №2645-1, №2645-д)",
+     "result_event": [
+      {
+       "id_event": 15550,
+       "absent": 215,
+       "abstain": 41,
+       "against": 0,
+       "for": 119,
+       "not_voting": 47,
+       "presence": 207,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 16:12:12",
+     "name_event": "Поляков А.Е.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:16:54",
+     "name_event": "Южаніна Н.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:18:04",
+     "name_event": "Поляков А.Е.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:19:22",
+     "name_event": "Мороз В.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:19:28",
+     "name_event": "Колтунович О.С.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:20:36",
+     "name_event": "Поляков А.Е.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 20210923108,
+   "date_question": "23.09.2021 16:21:29",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 16:21:41",
+     "name_event": "Бакунець П.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:25:21",
+     "name_event": "Величкович М.Р.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:25:26",
+     "name_event": "Южаніна Н.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:26:35",
+     "name_event": "Бакунець П.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:27:38",
+     "name_event": "Рудик С.Я.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:28:29",
+     "name_event": "Бакунець П.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 20210923107,
+   "date_question": "23.09.2021 16:29:27",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 16:29:48",
+     "name_event": "Гетманцев Д.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:32:31",
+     "name_event": "Шахов С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:33:34",
+     "name_event": "Гетманцев Д.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:34:28",
+     "name_event": "Герасимов А.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:34:37",
+     "name_event": "Южаніна Н.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:35:50",
+     "name_event": "Гетманцев Д.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:37:51",
+     "name_event": "Івченко В.Є.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:40:55",
+     "name_event": "Железняк Я.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:44:10",
+     "name_event": "Южаніна Н.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:47:29",
+     "name_event": "Лабазюк С.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:47:49",
+     "name_event": "Поляков А.Е.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:50:44",
+     "name_event": "Шахов С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:54:23",
+     "name_event": "Німченко В.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 16:57:43",
+     "name_event": "Качура О.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:00:41",
+     "name_event": "Крулько І.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:01:01",
+     "name_event": "Івченко В.Є.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:04:11",
+     "name_event": "Колтунович О.С.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:08:05",
+     "name_event": "Поіменне голосування про проект  Закону про внесення змін до Податкового кодексу України та інших законодавчих актів України щодо лібералізації застосування реєстраторів розрахункових операцій фізичними особами - платниками єдиного податку (№2645-д) - за основу",
+     "result_event": [
+      {
+       "id_event": 15551,
+       "absent": 254,
+       "abstain": 43,
+       "against": 0,
+       "for": 87,
+       "not_voting": 38,
+       "presence": 168,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    }
+   ]
+  },
+  {
+   "id_question": 20210923106,
+   "date_question": "23.09.2021 17:08:13",
+   "event_question": []
+  },
+  {
+   "id_question": 20210923107,
+   "date_question": "23.09.2021 17:08:26",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 17:08:45",
+     "name_event": "Поіменне голосування про повернення на доопрацювання суб'єкту права законодавчої ініціативи проекту  Закону про внесення змін до Податкового кодексу України та інших законодавчих актів України щодо лібералізації застосування реєстраторів розрахункових операцій фізичними особами - платниками єдиного податку (№2645-д)",
+     "result_event": [
+      {
+       "id_event": 15552,
+       "absent": 256,
+       "abstain": 22,
+       "against": 0,
+       "for": 109,
+       "not_voting": 35,
+       "presence": 166,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 17:09:10",
+     "name_event": "Поіменне голосування про направлення на повторне перше читання проекту  Закону про внесення змін до Податкового кодексу України та інших законодавчих актів України щодо лібералізації застосування реєстраторів розрахункових операцій фізичними особами - платниками єдиного податку (№2645-д)",
+     "result_event": [
+      {
+       "id_event": 15553,
+       "absent": 255,
+       "abstain": 7,
+       "against": 0,
+       "for": 127,
+       "not_voting": 33,
+       "presence": 167,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    }
+   ]
+  },
+  {
+   "id_question": 20210923106,
+   "date_question": "23.09.2021 17:09:25",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 17:10:14",
+     "name_event": "Поіменне голосування про проект  Закону про внесення змін до Податкового кодексу України щодо відміни норм, які передбачають посилення фіскального тиску шляхом розширення сфери застосування реєстраторів розрахункових операцій (№2645) - за основу",
+     "result_event": [
+      {
+       "id_event": 15554,
+       "absent": 255,
+       "abstain": 16,
+       "against": 0,
+       "for": 117,
+       "not_voting": 34,
+       "presence": 167,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 17:10:41",
+     "name_event": "Поіменне голосування про повернення на доопрацювання суб'єкту права законодавчої ініціативи проекту  Закону про внесення змін до Податкового кодексу України щодо відміни норм, які передбачають посилення фіскального тиску шляхом розширення сфери застосування реєстраторів розрахункових операцій (№2645)",
+     "result_event": [
+      {
+       "id_event": 15555,
+       "absent": 256,
+       "abstain": 5,
+       "against": 0,
+       "for": 128,
+       "not_voting": 33,
+       "presence": 166,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 17:11:08",
+     "name_event": "Поіменне голосування про направлення на повторне перше читання проекту  Закону про внесення змін до Податкового кодексу України щодо відміни норм, які передбачають посилення фіскального тиску шляхом розширення сфери застосування реєстраторів розрахункових операцій (№2645)",
+     "result_event": [
+      {
+       "id_event": 15556,
+       "absent": 257,
+       "abstain": 1,
+       "against": 0,
+       "for": 132,
+       "not_voting": 32,
+       "presence": 165,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    }
+   ]
+  },
+  {
+   "id_question": 20210923108,
+   "date_question": "23.09.2021 17:11:12",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 17:12:24",
+     "name_event": "Поіменне голосування про проект  Закону про внесення змін до Податкового кодексу України щодо уточнення окремих положень про застосування реєстраторів розрахункових операцій (№2645-1) - за основу",
+     "result_event": [
+      {
+       "id_event": 15557,
+       "absent": 256,
+       "abstain": 12,
+       "against": 0,
+       "for": 117,
+       "not_voting": 37,
+       "presence": 166,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 17:12:48",
+     "name_event": "Поіменне голосування про повернення на доопрацювання суб'єкту права законодавчої ініціативи проекту  Закону про внесення змін до Податкового кодексу України щодо уточнення окремих положень про застосування реєстраторів розрахункових операцій (№2645-1)",
+     "result_event": [
+      {
+       "id_event": 15558,
+       "absent": 256,
+       "abstain": 2,
+       "against": 0,
+       "for": 129,
+       "not_voting": 35,
+       "presence": 166,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 17:13:16",
+     "name_event": "Поіменне голосування про направлення на повторне перше читання проекту  Закону про внесення змін до Податкового кодексу України щодо уточнення окремих положень про застосування реєстраторів розрахункових операцій (№2645-1)",
+     "result_event": [
+      {
+       "id_event": 15559,
+       "absent": 257,
+       "abstain": 2,
+       "against": 0,
+       "for": 130,
+       "not_voting": 33,
+       "presence": 165,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 17:13:32",
+     "name_event": "Крулько І.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:14:36",
+     "name_event": "Гетманцев Д.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:15:28",
+     "name_event": "Німченко В.І.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:16:46",
+     "name_event": "Геращенко І.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:18:06",
+     "name_event": "Поляков А.Е.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:18:58",
+     "name_event": "Шахов С.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:20:35",
+     "name_event": "Гончаренко О.О.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 20210923109,
+   "date_question": "23.09.2021 17:23:43",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 17:24:37",
+     "name_event": "Поіменне голосування про включення до порядку денного сесії проектів законів про внесення змін до Податкового кодексу України щодо зміни підходу у визначенні обсягу доходів для застосування спрощеної системи оподаткування (№3853, №3853-1, №3853-2)",
+     "result_event": [
+      {
+       "id_event": 15560,
+       "absent": 268,
+       "abstain": 0,
+       "against": 1,
+       "for": 115,
+       "not_voting": 38,
+       "presence": 154,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    }
+   ]
+  },
+  {
+   "id_question": 20210923110,
+   "date_question": "23.09.2021 17:24:42",
+   "event_question": []
+  },
+  {
+   "id_question": 20210923111,
+   "date_question": "23.09.2021 17:24:44",
+   "event_question": []
+  },
+  {
+   "id_question": 20210923112,
+   "date_question": "23.09.2021 17:24:47",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 17:25:28",
+     "name_event": "Поіменне голосування про розгляд за скороченою процедурою проектів Закону про внесення змін до Податкового кодексу України щодо спрощення обліку доходів фізичних осіб-підприємців (№3993, №3993-1)",
+     "result_event": [
+      {
+       "id_event": 15561,
+       "absent": 267,
+       "abstain": 11,
+       "against": 2,
+       "for": 100,
+       "not_voting": 42,
+       "presence": 155,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 17:25:53",
+     "name_event": "Лабазюк С.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:30:42",
+     "name_event": "Мороз В.В.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:30:50",
+     "name_event": "Лукашев О.А.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:31:41",
+     "name_event": "Івченко В.Є.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:32:51",
+     "name_event": "Лабазюк С.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:33:42",
+     "name_event": "Чийгоз А.З.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:33:50",
+     "name_event": "Южаніна Н.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:34:49",
+     "name_event": "Лабазюк С.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  },
+  {
+   "id_question": 20210923113,
+   "date_question": "23.09.2021 17:35:34",
+   "event_question": [
+    {
+     "date_event": "23.09.2021 17:35:46",
+     "name_event": "Южаніна Н.П.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:45:42",
+     "name_event": "Кондратюк О.К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    },
+    {
+     "date_event": "23.09.2021 17:46:43",
+     "name_event": "Сигнальне голосування",
+     "result_event": [
+      {
+       "id_event": 15562,
+       "absent": 284,
+       "abstain": 0,
+       "against": 0,
+       "for": 86,
+       "not_voting": 52,
+       "presence": 138,
+       "result_by_name": [],
+       "total": 422,
+       "voting_result": 0
+      }
+     ],
+     "type_event": 0
+    },
+    {
+     "date_event": "23.09.2021 17:47:06",
+     "name_event": "Кондратюк О.К.",
+     "result_event": [
+      {
+       "id_event": "",
+       "absent": "",
+       "abstain": "",
+       "against": "",
+       "for": "",
+       "not_voting": "",
+       "presence": "",
+       "result_by_name": [],
+       "total": "",
+       "voting_result": ""
+      }
+     ],
+     "type_event": 8
+    }
+   ]
+  }
+ ]
+}
