@@ -6,6 +6,7 @@ using Rada.Data.Debates;
 using Rada.Data.Ingest;
 using Rada.Data.Linking;
 using Rada.Data.Migrations;
+using Rada.Data.Pages;
 using Rada.Data.Provenance;
 using Rada.Data.Reports;
 using Rada.Pipeline.Alignment;
@@ -13,6 +14,7 @@ using Rada.Pipeline.Debates;
 using Rada.Pipeline.Fetch;
 using Rada.Pipeline.Ingest;
 using Rada.Pipeline.Linking;
+using Rada.Pipeline.Pages;
 using Rada.Pipeline.Reports;
 
 namespace Rada.Pipeline;
@@ -69,7 +71,8 @@ internal static partial class PipelineHost
             builder.Services.AddSingleton<DebatesStage>();
             builder.Services.AddSingleton<ReportStore>();
             builder.Services.AddSingleton<QualityReportStage>();
-            builder.Services.AddSingleton<BillFactsStage>();
+            builder.Services.AddSingleton<MaterializeStore>();
+            builder.Services.AddSingleton<MaterializeStage>();
             builder.Services.AddSingleton<GoldSampleStage>();
         }
 

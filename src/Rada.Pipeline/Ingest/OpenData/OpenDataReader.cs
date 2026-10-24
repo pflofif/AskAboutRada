@@ -54,7 +54,8 @@ public static class OpenDataReader
                 mp.Date("birthday", "yyyy-MM-dd"),
                 mp.Text("photo_id"),
                 mp.Date("date_begin", "yyyy-MM-dd"),
-                mp.Date("date_end", "yyyy-MM-dd"));
+                mp.Date("date_end", "yyyy-MM-dd"),
+                mp.Text("anketa_url"));
         }
 
         return [.. profiles.Values];
@@ -180,7 +181,8 @@ public static class OpenDataReader
             b.Text("subject"),
             b.Text("rubric"),
             b.Text("currentPhase_title"),
-            b.Date("currentPhase_date", "yyyy-MM-dd")))];
+            b.Date("currentPhase_date", "yyyy-MM-dd"),
+            b.Text("url")))];
     }
 
     /// <summary><c>zpr/bills_passings-skl9.csv</c>: bill_id, passing_date, passing_title (titles may contain commas).</summary>

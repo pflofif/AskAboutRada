@@ -4,6 +4,7 @@ namespace Rada.Core.OpenData;
 public sealed record VoteIdentity(int RadaId, string FullName);
 
 /// <summary>A deputy's profile from <c>mps09-data</c>; <see cref="RadaIds"/> lists every roll-call id of the person.</summary>
+/// <param name="ProfileUrl">The deputy's page on the Rada site (<c>anketa_url</c>).</param>
 public sealed record DeputyProfile(
     int PortalId,
     IReadOnlyList<int> RadaIds,
@@ -14,7 +15,8 @@ public sealed record DeputyProfile(
     DateOnly? BirthDate,
     string? PhotoId,
     DateOnly? DateBegin,
-    DateOnly? DateEnd);
+    DateOnly? DateEnd,
+    string? ProfileUrl = null);
 
 public enum FactionKind
 {
@@ -76,6 +78,7 @@ public sealed record ChronQuestion(long QuestionId, DateTime? StartedAt, IReadOn
 
 public sealed record ChronDay(DateOnly Date, IReadOnlyList<ChronQuestion> Questions);
 
+/// <param name="Url">The bill's card on the Rada site, as the register gives it.</param>
 public sealed record Bill(
     int BillId,
     string Number,
@@ -85,7 +88,8 @@ public sealed record Bill(
     string? Initiator,
     string? Rubric,
     string? CurrentPhase,
-    DateOnly? CurrentPhaseDate);
+    DateOnly? CurrentPhaseDate,
+    string? Url = null);
 
 public sealed record BillPassing(int BillId, DateOnly PassedOn, string Title);
 
@@ -98,4 +102,16 @@ public static class VoteChoice
     public const int Abstain = 3;
     public const int NotVoting = 4;
     public const int Present = 5;
+
+    /// <summary>The name pages and reports use for a choice code.</summary>
+    public static string Name(int choice) => choice switch
+    {
+        Absent => "absent",
+        For => "for",
+        Against => "against",
+        Abstain => "abstain",
+        NotVoting => "not_voting",
+        Present => "present",
+        _ => throw new ArgumentOutOfRangeException(nameof(choice), choice, "Unknown roll-call choice."),
+    };
 }

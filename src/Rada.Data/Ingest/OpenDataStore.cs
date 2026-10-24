@@ -27,11 +27,11 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         await Sql.UpsertAsync(connection, "deputies",
-            ["rada_id", "portal_id", "full_name", "short_key", "birth_date", "photo_id", "convocation", "date_begin", "date_end"],
+            ["rada_id", "portal_id", "full_name", "short_key", "birth_date", "photo_id", "convocation", "date_begin", "date_end", "profile_url"],
             ["rada_id"],
             roster,
             d => [d.RadaId, d.Profile?.PortalId, d.FullName, ShortKeyOf(d.FullName), d.Profile?.BirthDate, d.Profile?.PhotoId,
-                  Convocation, d.Profile?.DateBegin, d.Profile?.DateEnd],
+                  Convocation, d.Profile?.DateBegin, d.Profile?.DateEnd, d.Profile?.ProfileUrl],
             cancellationToken);
 
         await IngestedFiles.MarkAsync(connection, files, cancellationToken);
@@ -125,14 +125,14 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         await Sql.UpsertAsync(connection, "bills",
-            ["bill_id", "number", "family_key", "role", "type", "title", "registered_at", "initiator", "rubric", "current_phase", "current_phase_date"],
+            ["bill_id", "number", "family_key", "role", "type", "title", "registered_at", "initiator", "rubric", "current_phase", "current_phase_date", "source_url"],
             ["bill_id"],
             bills,
             b =>
             {
                 var number = BillNumber.Parse(b.Number);
                 return [b.BillId, b.Number, number?.FamilyKey ?? b.Number, number?.Role.ToString().ToLowerInvariant(), b.Type, b.Title,
-                        b.RegisteredAt, b.Initiator, b.Rubric, b.CurrentPhase, b.CurrentPhaseDate];
+                        b.RegisteredAt, b.Initiator, b.Rubric, b.CurrentPhase, b.CurrentPhaseDate, b.Url];
             },
             cancellationToken);
 

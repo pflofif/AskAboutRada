@@ -43,6 +43,9 @@ var debates = new Command("debates", "Classify votes and build debates and speec
 debates.SetAction((parse, ct) => PipelineHost.RunAsync("debates", needsDatabase: true,
     (services, token) => Stages.DebatesAsync(services, parse.GetRequiredValue(dataOption), token), ct));
 
+var materialize = new Command("materialize", "Build the bill and deputy pages the API serves");
+materialize.SetAction((_, ct) => PipelineHost.RunAsync("materialize", needsDatabase: true, Stages.MaterializeAsync, ct));
+
 var reportOutput = new Option<FileInfo>("--out")
 {
     Description = "Where to write the report",
@@ -54,7 +57,7 @@ report.SetAction((parse, ct) => PipelineHost.RunAsync("report", needsDatabase: t
 
 var billNumber = new Argument<string>("number") { Description = "Registration number of a bill, e.g. 5599" };
 var billOutput = new Option<FileInfo?>("--out") { Description = "Write the JSON to a file instead of the console" };
-var bill = new Command("bill", "Print everything the data says about a bill family, without any LLM") { billNumber, billOutput };
+var bill = new Command("bill", "Print the page of a bill family, built from the database as it is now, without any LLM") { billNumber, billOutput };
 bill.SetAction((parse, ct) => PipelineHost.RunAsync("bill", needsDatabase: true,
     (services, token) => Stages.BillAsync(services, parse.GetRequiredValue(billNumber), parse.GetValue(billOutput), token), ct));
 
@@ -79,8 +82,9 @@ all.SetAction((parse, ct) => PipelineHost.RunAsync("all", needsDatabase: true, a
     await Stages.LinkPersonsAsync(services, data, token);
     await Stages.AlignAsync(services, data, token);
     await Stages.DebatesAsync(services, data, token);
+    await Stages.MaterializeAsync(services, token);
     await Stages.ReportAsync(services, data, new FileInfo(Path.Combine("docs", "reports", "data-quality.md")), token);
 }, ct));
 
-var root = new RootCommand("AskAboutRada build pipeline") { dataOption, forceOption, fetch, migrate, ingestParlaMint, ingestRada, linkPersons, align, debates, report, bill, sampleGold, all };
+var root = new RootCommand("AskAboutRada build pipeline") { dataOption, forceOption, fetch, migrate, ingestParlaMint, ingestRada, linkPersons, align, debates, materialize, report, bill, sampleGold, all };
 return await root.Parse(args).InvokeAsync();

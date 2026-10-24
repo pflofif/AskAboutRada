@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Rada.Core.Pages;
 using Rada.Data.Migrations;
 using Rada.Data.Provenance;
 using Rada.Pipeline.Alignment;
@@ -7,6 +8,7 @@ using Rada.Pipeline.Debates;
 using Rada.Pipeline.Fetch;
 using Rada.Pipeline.Ingest;
 using Rada.Pipeline.Linking;
+using Rada.Pipeline.Pages;
 using Rada.Pipeline.Reports;
 using Rada.Pipeline.Review;
 
@@ -50,6 +52,10 @@ internal static class Stages
         RecordedAsync(services, "debates",
             () => services.GetRequiredService<DebatesStage>().RunAsync(ReviewCsv.DefaultDirectory(dataDirectory), cancellationToken), cancellationToken);
 
+    public static Task MaterializeAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        RecordedAsync(services, "materialize",
+            () => services.GetRequiredService<MaterializeStage>().RunAsync(cancellationToken), cancellationToken);
+
     public static async Task ReportAsync(IServiceProvider services, DirectoryInfo dataDirectory, FileInfo output, CancellationToken cancellationToken)
     {
         using var activity = PipelineInfo.ActivitySource.StartActivity("report");
@@ -58,7 +64,8 @@ internal static class Stages
 
     public static async Task BillAsync(IServiceProvider services, string number, FileInfo? output, CancellationToken cancellationToken)
     {
-        var json = BillFactsStage.Serialize(await services.GetRequiredService<BillFactsStage>().BuildAsync(number, cancellationToken));
+        var page = await services.GetRequiredService<MaterializeStage>().BuildBillAsync(number, cancellationToken);
+        var json = JsonSerializer.Serialize(page, PagesJson.Indented.BillPage);
         if (output is null)
         {
             Console.Out.WriteLine(json);
