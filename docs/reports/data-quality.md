@@ -1,6 +1,6 @@
 # Якість даних
 
-> Згенеровано командою `report` 2026-10-24 19:17 UTC. Конвеєр 1.0.0+6176a23833cab8ae889f03d085df168bf555a45c.
+> Згенеровано командою `report` 2026-10-24 20:15 UTC. Конвеєр 1.0.0+135b5b3fa6dc14efd5133efe83bb04cd72e70b96.
 
 ## Джерела
 
@@ -89,43 +89,43 @@
 | Тип | Полярність | Кількість | Із якорем у стенограмі |
 |---|---|---|---|
 | amendment | 0 | 10298 | 8633 |
-| whole | 1 | 2294 | 1875 |
+| whole | 1 | 2657 | 1869 |
 | procedural | 0 | 2141 | 1033 |
 | shortened_procedure | 0 | 2053 | 1336 |
-| basis | 1 | 1390 | 1169 |
+| basis | 1 | 1892 | 1283 |
 | include_in_agenda | 0 | 1057 | 644 |
-| adoption | 1 | 956 | 19 |
 | shorten_deadline | 0 | 590 | 433 |
 | cancel_resolution | -1 | 326 | 198 |
 | signal | 0 | 315 | 81 |
-| basis_and_whole | 1 | 302 | 298 |
+| basis_and_whole | 1 | 310 | 204 |
+| repeat_reading | 0 | 298 | 181 |
 | registration | 0 | 276 | 0 |
-| repeat_reading | 0 | 250 | 178 |
-| return_or_reject | -1 | 153 | 103 |
+| return_or_reject | -1 | 184 | 105 |
 | other | 0 | 119 | 78 |
 | presidential_proposal | 0 | 111 | 83 |
 | fix | 0 | 35 | 31 |
+| adoption | 1 | 4 | 0 |
 
 Голосування, які правила не впізнали (`unmatched`), і голосування за законопроєкт без відомої стадії (`title_bill`).
-Без стенограми немає фрази головуючого, тож стадія відома лише для прийнятих голосувань (з етапів проходження).
+Стадію називає назва голосування після номера («(№5599) - за основу»); якщо її там немає — фраза головуючого перед результатом, а для прийнятих — етапи проходження того дня.
 
 | Період | Голосувань | Не впізнано | Стадія невідома | Частка |
 |---|---|---|---|---|
-| після стенограм | 6032 | 40 | 933 | 16.1 % |
-| зі стенограмою | 16358 | 79 | 23 | 0.6 % |
+| після стенограм | 6032 | 40 | 4 | 0.7 % |
+| зі стенограмою | 16358 | 79 | 0 | 0.5 % |
 
 ## Обговорення і промови
 
 | Стадія обговорення | Кількість |
 |---|---|
-| R2 | 2342 |
+| R2 | 2721 |
 | OTHER | 1643 |
-| R1 | 1240 |
-| ADOPTION | 669 |
+| R1 | 1582 |
 | CANCEL | 316 |
-| R1W | 302 |
-| REJECT | 92 |
-| REPEAT | 46 |
+| R1W | 310 |
+| REJECT | 47 |
+| REPEAT | 27 |
+| ADOPTION | 4 |
 
 | Тип промови | Кількість | Медіана слів |
 |---|---|---|
@@ -150,17 +150,17 @@
 | Показник | Значення |
 |---|---|
 | bill_pages | 3308 |
-| bill_pages_bytes | 69667255 |
+| bill_pages_bytes | 69653115 |
 | deputy_pages | 465 |
-| deputy_pages_bytes | 25729119 |
+| deputy_pages_bytes | 25673452 |
 | faction_tallies | 188064 |
 | largest_bill_page | "2178" |
-| largest_bill_page_bytes | 3406642 |
+| largest_bill_page_bytes | 3406638 |
 | largest_deputy_page | "331" |
-| largest_deputy_page_bytes | 377283 |
+| largest_deputy_page_bytes | 377254 |
 | records_without_membership | 0 |
 | roll_call_records | 9255430 |
-| seconds | 15.5 |
+| seconds | 18.6 |
 
 ## Звіти для ручного розбору
 
@@ -172,6 +172,6 @@
 | `faction_membership_issues.csv` | 0 |
 | `person_link_conflicts.csv` | 0 |
 | `unaligned_utterances.csv` | 593 |
-| `unknown_vote_kinds.csv` | 1075 |
+| `unknown_vote_kinds.csv` | 123 |
 | `unresolved_speakers.csv` | 0 |
 

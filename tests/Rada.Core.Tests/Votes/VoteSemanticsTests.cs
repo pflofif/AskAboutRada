@@ -18,6 +18,32 @@ public class VoteSemanticsTests
     }
 
     [Fact]
+    public void Stage_stated_in_the_title_wins_over_other_stages_the_chair_mentioned()
+    {
+        // Vote 8394, 2020-12-02: the committee proposed basis and whole, the chair put basis only.
+        var meaning = VoteSemantics.Classify(
+            "Поіменне голосування  про проект Закону про внесення змін до прикінцевих положень Закону України \"Про безпечність та гігієну кормів\" з метою стабілізації ринку кормів (№3672) - за основу",
+            "Ставлю на голосування. Шановні колеги, в мене питання по 3672, комітет пропонує за основу і в цілому. Немає заперечень? Можемо голосувати. "
+            + "Ставлю на голосування пропозицію про прийняття за основу проекту Закону. Готові? Прошу підтримати та проголосувати. За-290");
+
+        Assert.Equal(new VoteMeaning(VoteKind.Basis, 1, null, "title_stage"), meaning);
+    }
+
+    [Theory]
+    [InlineData("(№14282) - за основу з доопрацюванням положень відповідно до ч.1 ст.116", VoteKind.Basis, 1)]
+    [InlineData("(№15460) - у другому читанні та в цілому", VoteKind.Whole, 1)]
+    [InlineData("(№0395) - за основу та в цілому", VoteKind.BasisAndWhole, 1)]
+    [InlineData("(№13341) - в цілому з урахуванням пропозицій Президента України", VoteKind.Whole, 1)]
+    [InlineData("(№15112-д) - повернення на доопрацювання суб'єкту права законодавчої ініціативи", VoteKind.ReturnOrReject, -1)]
+    [InlineData("(№10147) - направлення на повторне перше читання", VoteKind.RepeatReading, 0)]
+    public void Stage_after_the_number_tells_what_a_bill_vote_was(string ending, VoteKind kind, int polarity)
+    {
+        var meaning = VoteSemantics.Classify("Поіменне голосування про проєкт Закону про внесення змін до Податкового кодексу України " + ending, null);
+
+        Assert.Equal((kind, polarity), (meaning.Kind, meaning.Polarity));
+    }
+
+    [Fact]
     public void Bill_vote_without_a_stage_is_an_adoption_of_unknown_stage()
     {
         Assert.Equal(new VoteMeaning(VoteKind.Adoption, 1, null, "title_bill"), VoteSemantics.Classify(BillTitle, null));

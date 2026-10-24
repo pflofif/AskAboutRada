@@ -50,8 +50,9 @@ public enum VoteKind
 public sealed record VoteMeaning(VoteKind Kind, int Polarity, int? AmendmentNo, string RuleId);
 
 /// <summary>
-/// Classifies a roll-call vote from its chronology title and, for votes on a bill itself, the chair's
-/// words before the result in the transcript (README §7.5). Rules are ordered; the first match wins.
+/// Classifies a roll-call vote from its chronology title (README §7.5). A vote on a bill itself takes its
+/// stage from the title after the bill number, else from the chair's words before the result in the
+/// transcript. Rules are ordered; the first match wins.
 /// </summary>
 public static partial class VoteSemantics
 {
@@ -108,6 +109,14 @@ public static partial class VoteSemantics
         if (t.StartsWith("проект закону", StringComparison.Ordinal) || t.StartsWith("проект постанови", StringComparison.Ordinal)
             || t.StartsWith("проект заяви", StringComparison.Ordinal) || t.StartsWith("закон україни", StringComparison.Ordinal))
         {
+            // The roll-call title states what was put to the vote after the number: "(№5599) - за основу".
+            // It goes first: the chair's words before the vote can name another stage too ("комітет
+            // пропонує за основу і в цілому … ставлю на голосування за основу").
+            if (StatedStage().Match(t) is { Success: true } stated && FromStatedStage(stated.Groups["stage"].Value) is { } fromTitle)
+            {
+                return fromTitle;
+            }
+
             if (StageOf(context) is { } fromChair)
             {
                 return fromChair with { RuleId = "chair_context" };
@@ -164,6 +173,25 @@ public static partial class VoteSemantics
         "зняття з", "відкликання", "направлення на",
     ];
 
+    /// <summary>
+    /// What the title states after the bill number: an adoption stage ("за основу з доопрацюванням …",
+    /// "у другому читанні та в цілому"), a return to the author or a repeated reading.
+    /// </summary>
+    private static VoteMeaning? FromStatedStage(string stage)
+    {
+        if (stage.StartsWith("повернення на доопрацювання", StringComparison.Ordinal) || stage.StartsWith("відхилення", StringComparison.Ordinal))
+        {
+            return new(VoteKind.ReturnOrReject, -1, null, "title_stage");
+        }
+
+        if (stage.StartsWith("направлення на повторне", StringComparison.Ordinal))
+        {
+            return new(VoteKind.RepeatReading, 0, null, "title_stage");
+        }
+
+        return StageOf(stage) is { } adoption ? adoption with { RuleId = "title_stage" } : null;
+    }
+
     /// <summary>The adoption stage named in a text: "за основу та в цілому", "за основу", "в цілому", "у першому читанні".</summary>
     private static VoteMeaning? StageOf(string text)
     {
@@ -206,4 +234,7 @@ public static partial class VoteSemantics
 
     [GeneratedRegex(@"поправк\w*\s*№\s*(?<no>\d+)")]
     private static partial Regex Amendment();
+
+    [GeneratedRegex(@"\(№\s*[^)]*\)\s*[-–]\s*(?<stage>[^()]+)$")]
+    private static partial Regex StatedStage();
 }

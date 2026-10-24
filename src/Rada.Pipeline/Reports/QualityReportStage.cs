@@ -85,7 +85,7 @@ public sealed partial class QualityReportStage(ReportStore store, TimeProvider t
             """, cancellationToken);
 
         md.AppendLine("Голосування, які правила не впізнали (`unmatched`), і голосування за законопроєкт без відомої стадії (`title_bill`).")
-          .AppendLine("Без стенограми немає фрази головуючого, тож стадія відома лише для прийнятих голосувань (з етапів проходження).").AppendLine();
+          .AppendLine("Стадію називає назва голосування після номера («(№5599) - за основу»); якщо її там немає — фраза головуючого перед результатом, а для прийнятих — етапи проходження того дня.").AppendLine();
         await TableAsync(md, ["Період", "Голосувань", "Не впізнано", "Стадія невідома", "Частка"], """
             SELECT CASE WHEN v.at::date <= (SELECT max(sitting_date) FROM sittings) THEN 'зі стенограмою' ELSE 'після стенограм' END,
                    count(*) FILTER (WHERE kind <> 'registration'),
