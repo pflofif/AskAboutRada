@@ -1,6 +1,25 @@
+# Local data: ParlaMint corpus, Rada open data snapshot, manifest, review reports.
+# Anchored to the root: on Windows git ignores case, and "data/" would also hide tests/**/Data/.
+/data/
+/backup_rada.sql
+
+# Secrets
 .env
+*.user
+
+# .NET
+bin/
+obj/
+TestResults/
+.vs/
+*.suo
+
+# Python (eval/, research/)
 __pycache__/
+.venv/
+.pytest_cache/
+
+# OS / editors
 .DS_Store
-.venv
-data/
-backup_rada.sql
+Thumbs.db
+.idea/
