@@ -20,6 +20,7 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` and `Rada.Web.Tests` run on a database built from `tests/fixtures/` in Testcontainers PostgreSQL (needs Docker); `Rada.Testing` holds the shared container, fixtures and stage runner |
 | `tests/fixtures/` | Two real plenary days around bill 5599 in the same layout as `data/` (rebuild with `make_fixtures.py`) |
 | `tools/bench-pages.cs` | Times every page through the site and the API → `docs/reports/web-performance.md` |
+| `tools/screenshots.cs` | Screenshots of site pages at phone and desktop width, light and dark, through the Edge or Chrome already installed (DevTools protocol, no packages); reports content wider than the screen |
 | `eval/gold/` | Manual gold sets; templates come from `sample-gold` |
 | `docs/reports/` | Generated reports committed to git (`data-quality.md`) |
 | `research/spikes/` | One-off Python scripts that produced the numbers in README.md — not production code |
@@ -41,6 +42,9 @@ dotnet run --project src/Rada.Pipeline -- sample-gold                # eval/gold
 
 # Page speed: API and site in Release against the full database, then
 dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web http://localhost:5290
+
+# Look at pages: 1280 and 390 px, light and dark (in Git Bash set MSYS_NO_PATHCONV=1, or /bills/… becomes a Windows path)
+dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <dir> home=/ bill=/bills/5599 deputy=/deputies/325
 ```
 
 ## Rules
