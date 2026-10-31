@@ -1,6 +1,6 @@
 # Якість даних
 
-> Згенеровано командою `report` 2026-10-24 20:15 UTC. Конвеєр 1.0.0+135b5b3fa6dc14efd5133efe83bb04cd72e70b96.
+> Згенеровано командою `report` 2026-10-31 18:59 UTC. Конвеєр 1.0.0+22ff0b71ccffd60bef95c1221ed83c11fab15606.
 
 ## Джерела
 
@@ -129,19 +129,19 @@
 
 | Тип промови | Кількість | Медіана слів |
 |---|---|---|
-| discussion | 12319 | 200 |
-| amendment | 7886 | 109 |
-| procedural | 3774 | 5 |
-| report | 1987 | 228 |
+| discussion | 12259 | 200 |
+| amendment | 8127 | 109 |
+| procedural | 3785 | 5 |
+| report | 1981 | 228 |
 | co_report | 717 | 194 |
 | vote_motive | 627 | 123 |
 | faction_statement | 279 | 117 |
 
 | Показник | Значення |
 |---|---|
-| промови депутатів (є ID голосування) | 26929 |
-| промови в обговореннях законопроєктів | 23008 |
-| змістовні промови для аналізу (не процедурні, у законопроєктах) | 20110 |
+| промови депутатів (є ID голосування) | 27115 |
+| промови в обговореннях законопроєктів | 23194 |
+| змістовні промови для аналізу (не процедурні, у законопроєктах) | 20285 |
 
 ## Сторінки
 
@@ -150,23 +150,24 @@
 | Показник | Значення |
 |---|---|
 | bill_pages | 3308 |
-| bill_pages_bytes | 69653115 |
+| bill_pages_bytes | 69860232 |
 | deputy_pages | 465 |
-| deputy_pages_bytes | 25673452 |
+| deputy_pages_bytes | 25764999 |
 | faction_tallies | 188064 |
 | largest_bill_page | "2178" |
-| largest_bill_page_bytes | 3406638 |
+| largest_bill_page_bytes | 3455299 |
 | largest_deputy_page | "331" |
-| largest_deputy_page_bytes | 377254 |
+| largest_deputy_page_bytes | 385049 |
 | records_without_membership | 0 |
 | roll_call_records | 9255430 |
-| seconds | 18.6 |
+| seconds | 32.4 |
 
 ## Звіти для ручного розбору
 
 | Файл | Рядків |
 |---|---|
 | `agenda_conflicts.csv` | 5 |
+| `amendment_mentions.csv` | 146 |
 | `deputy_id_issues.csv` | 2 |
 | `faction_code_mismatches.csv` | 520 |
 | `faction_membership_issues.csv` | 0 |
