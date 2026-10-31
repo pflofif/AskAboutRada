@@ -162,6 +162,23 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Reporter_speeches_in_the_second_reading_of_5599_are_tied_to_the_amendments_presented()
+    {
+        await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
+
+        // The committee reporter presents each decisive amendment right after the vote on the previous one,
+        // before the chair names it: "Друга поправка … – це правка номер 38".
+        var amendments = await ScalarAsync("""
+            SELECT array_agg(amendment_no ORDER BY ord) FROM speeches
+            WHERE person_id = 'ФедірВолодимировичВеніславський.1969' AND question_id = 202109232 AND debate_date = '2021-09-23' AND amendment_no <> 0
+            """);
+
+        Assert.Equal([10, 38, 43, 167, 271, 344, 406, 473, 598, 653, 794, 887, 934], (int[])amendments!);
+    }
+
+    [Fact]
     public async Task Second_run_skips_unchanged_files_and_changes_nothing()
     {
         var before = await CountsAsync();

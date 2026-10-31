@@ -115,6 +115,105 @@ public class DebateBuilderTests
     }
 
     [Fact]
+    public void Reporter_presenting_the_next_amendment_right_after_a_vote_gets_the_next_number()
+    {
+        // 23.09.2021, 5599: the chair's last words before the reporter name amendment 10, already voted on;
+        // the reporter then presents 38, and the chair names it only when putting it to the vote.
+        DayUtteranceText[] utterances =
+        [
+            U("c1", "chair", "chair", Bill, "Ставлю на голосування питання про підтримку правки номер 10.", "За-286"),
+            U("v1", "venislavskyi", "regular", Bill, "Друга поправка, яку комітет визначив вирішальною, – це правка номер 38. " + Words(40)),
+            U("c2", "chair", "chair", Bill, "Ставлю на голосування питання про підтримку правки номер 38.", "За-269"),
+            U("c3", "chair", "chair", Bill, "Будь ласка, Федір Володимирович."),
+            U("v2", "venislavskyi", "regular", Bill, "Наступна правка стосується статті 3, це правка номер 271. " + Words(40)),
+            U("c4", "chair", "chair", Bill, "Ставлю на голосування питання про підтримку правки 271.", "За-269"),
+        ];
+        DayVote[] votes =
+        [
+            new(1, Bill, "Поіменне голосування про підтримку поправки №10 до проекту Закону", "c1.p2", true),
+            new(2, Bill, "Поіменне голосування про підтримку поправки №38 до проекту Закону", "c2.p2", true),
+            new(3, Bill, "Поіменне голосування про підтримку поправки №271 до проекту Закону", "c4.p2", true),
+        ];
+
+        var day = DebateBuilder.BuildDay(Day, utterances, votes, Questions, Reporters, Names, NoPassings);
+
+        Assert.Equal([38, 271], day.Speeches.Select(s => s.AmendmentNo));
+        Assert.All(day.Speeches, s => Assert.Equal("amendment", s.Type));
+    }
+
+    [Fact]
+    public void Chair_giving_the_floor_by_a_bare_number_after_a_vote_points_to_the_next_amendment()
+    {
+        // "За-54 Рішення не прийнято. 1464, Василь Іванович": only the amendment just voted on follows the word "поправка".
+        DayUtteranceText[] utterances =
+        [
+            U("c1", "chair", "chair", Bill, "Ставлю на голосування поправку 1460. Комітет пропонує відхилити.", "За-54", "Рішення не прийнято. 1464, Василь Іванович."),
+            U("n1", "nimchenko", "regular", Bill, Words(60)),
+            U("c2", "chair", "chair", Bill, "Ставлю на голосування.", "За-60"),
+        ];
+        DayVote[] votes =
+        [
+            new(1, Bill, "Поіменне голосування про підтримку поправки №1460 до проекту Закону", "c1.p2", false),
+            new(2, Bill, "Поіменне голосування про підтримку поправки №1464 до проекту Закону", "c2.p2", false),
+        ];
+
+        var day = DebateBuilder.BuildDay(Day, utterances, votes, Questions, Reporters, Names, NoPassings);
+
+        Assert.Equal(1464, Assert.Single(day.Speeches).AmendmentNo);
+    }
+
+    [Fact]
+    public void Amendment_the_chair_names_before_its_vote_wins_over_one_the_speaker_mentions()
+    {
+        DayUtteranceText[] utterances =
+        [
+            U("c1", "chair", "chair", Bill, "Правка номер 45, Івченко."),
+            U("i1", "ivchenko", "regular", Bill, "Моя правка 45 пов'язана з правкою 30. " + Words(40)),
+            U("c2", "chair", "chair", Bill, "Ставлю на голосування правку 30.", "За-40", "Ставлю на голосування правку 45.", "За-45"),
+        ];
+        DayVote[] votes =
+        [
+            new(1, Bill, "Поіменне голосування про підтримку поправки №30 до проекту Закону", "c2.p2", false),
+            new(2, Bill, "Поіменне голосування про підтримку поправки №45 до проекту Закону", "c2.p4", false),
+        ];
+
+        var day = DebateBuilder.BuildDay(Day, utterances, votes, Questions, Reporters, Names, NoPassings);
+
+        Assert.Equal(45, Assert.Single(day.Speeches).AmendmentNo);
+    }
+
+    [Fact]
+    public void Speech_naming_the_amendment_voted_next_is_about_it_without_the_chair_naming_one()
+    {
+        DayUtteranceText[] utterances =
+        [
+            U("c1", "chair", "chair", Bill, "Будь ласка."),
+            U("i1", "ivchenko", "regular", Bill, "Прошу звернути увагу на правку номер 59. " + Words(40)),
+            U("c2", "chair", "chair", Bill, "Ставлю на голосування.", "За-80"),
+        ];
+        DayVote[] votes = [new(1, Bill, "Поіменне голосування про підтримку поправки №59 до проекту Закону", "c2.p2", false)];
+
+        var day = DebateBuilder.BuildDay(Day, utterances, votes, Questions, Reporters, Names, NoPassings);
+
+        Assert.Equal((59, "amendment"), (Assert.Single(day.Speeches).AmendmentNo, day.Speeches[0].Type));
+    }
+
+    [Fact]
+    public void Speech_mentioning_an_amendment_with_no_amendment_vote_after_it_is_not_about_one()
+    {
+        DayUtteranceText[] utterances =
+        [
+            U("c1", "chair", "chair", Bill, "Ставлю на голосування правку номер 3.", "За-25", "Будь ласка."),
+            U("i1", "ivchenko", "regular", Bill, "Правка номер 3 була важлива. " + Words(40)),
+        ];
+        DayVote[] votes = [new(1, Bill, "Поіменне голосування про підтримку поправки №3 до проекту Закону", "c1.p2", false)];
+
+        var day = DebateBuilder.BuildDay(Day, utterances, votes, Questions, Reporters, Names, NoPassings);
+
+        Assert.Equal(0, Assert.Single(day.Speeches).AmendmentNo);
+    }
+
+    [Fact]
     public void Question_with_a_vote_and_no_speeches_still_has_a_debate()
     {
         DayVote[] votes = [new(15919, Cancel, "Поіменне голосування про проект  Постанови про скасування рішення Верховної Ради України від 23.09.2021", null, false)];

@@ -153,16 +153,15 @@ public static partial class DebateBuilder
     }
 
     /// <summary>
-    /// A speech is about an amendment when the chair has just given the floor on one ("правка номер 3,
-    /// Івченко") and an amendment vote of the same question follows; the number the chair said wins.
+    /// A speech is about an amendment when an amendment vote of the same question follows it and either the chair
+    /// has just given the floor on one ("правка номер 3, Івченко") or the speech names the amendment voted next.
+    /// The number the chair said wins, unless that amendment was already voted on before the speech: the chair
+    /// announces one result and gives the floor on the next amendment without the word "правка" ("За-54 Рішення
+    /// не прийнято. 1464, Василь Іванович"), and a committee reporter presents the next amendment before the chair
+    /// names it. Then the speech is about the amendment voted next.
     /// </summary>
     private static int AmendmentOf(DayUtteranceText utterance, string chairBefore, Dictionary<string, int> position, List<(long QuestionId, int At, int No)> anchors)
     {
-        if (!AmendmentMention().IsMatch(chairBefore))
-        {
-            return 0;
-        }
-
         var at = position[utterance.Segments[0].SegmentId];
         var next = anchors.FirstOrDefault(a => a.QuestionId == utterance.QuestionId && a.At > at);
         if (next == default)
@@ -170,9 +169,22 @@ public static partial class DebateBuilder
             return 0;
         }
 
-        var said = AmendmentMention().Matches(chairBefore).LastOrDefault(m => m.Groups["no"].Success);
-        return said is not null ? int.Parse(said.Groups["no"].Value, System.Globalization.CultureInfo.InvariantCulture) : next.No;
+        var votedBefore = anchors.Where(a => a.QuestionId == utterance.QuestionId && a.At < at).Select(a => a.No).ToHashSet();
+        var said = AmendmentNumbers(chairBefore).LastOrDefault(no => no == next.No || !votedBefore.Contains(no));
+        if (said != 0)
+        {
+            return said;
+        }
+
+        return utterance.Segments.Any(s => AmendmentNumbers(s.Text).Contains(next.No)) || AmendmentMention().IsMatch(chairBefore)
+            ? next.No
+            : 0;
     }
+
+    private static IEnumerable<int> AmendmentNumbers(string text) =>
+        AmendmentMention().Matches(text)
+            .Where(m => m.Groups["no"].Success)
+            .Select(m => int.Parse(m.Groups["no"].Value, System.Globalization.CultureInfo.InvariantCulture));
 
     private static string TypeOf(int amendmentNo, char? reporterKind, string chairBefore, int words)
     {
