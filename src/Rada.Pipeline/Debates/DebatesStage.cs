@@ -9,7 +9,8 @@ namespace Rada.Pipeline.Debates;
 /// <summary>
 /// <c>debates</c>: per aligned day, the meaning of each vote, debates with their stage, and speeches
 /// with their type (README §7.4–7.6). Votes no rule recognised and bill votes whose stage stayed
-/// unknown go to <c>unknown_vote_kinds.csv</c>.
+/// unknown go to <c>unknown_vote_kinds.csv</c>; speeches tied to an amendment while naming only other
+/// amendments go to <c>amendment_mentions.csv</c>.
 /// </summary>
 public sealed partial class DebatesStage(DebatesStore store, ILogger<DebatesStage> logger)
 {
@@ -18,6 +19,7 @@ public sealed partial class DebatesStage(DebatesStore store, ILogger<DebatesStag
         var stats = new Dictionary<string, object>();
         void Count(string key) => stats[key] = (int)stats.GetValueOrDefault(key, 0) + 1;
         var fallbacks = new List<IReadOnlyList<object?>>();
+        var mentions = new List<IReadOnlyList<object?>>();
         int debates = 0, speeches = 0, votes = 0;
 
         var dates = await store.ReadDatesAsync(cancellationToken);
@@ -35,9 +37,15 @@ public sealed partial class DebatesStage(DebatesStore store, ILogger<DebatesStag
                 Count("stage_" + debate.Stage);
             }
 
+            var texts = input.Utterances.SelectMany(u => u.Segments).ToDictionary(s => s.SegmentId, s => s.Text);
             foreach (var speech in day.Speeches)
             {
                 Count("speech_" + speech.Type);
+                List<int> named = speech.AmendmentNo == 0 ? [] : speech.SegmentIds.SelectMany(id => DebateBuilder.AmendmentNumbers(texts[id])).Distinct().ToList();
+                if (named.Count > 0 && !named.Contains(speech.AmendmentNo))
+                {
+                    mentions.Add([date, speech.SpeechId, speech.QuestionId, speech.AmendmentNo, string.Join(' ', named)]);
+                }
             }
 
             var titles = input.Votes.ToDictionary(v => v.VoteEventId);
@@ -54,6 +62,8 @@ public sealed partial class DebatesStage(DebatesStore store, ILogger<DebatesStag
 
         await ReviewCsv.WriteAsync(reviewDirectory, "unknown_vote_kinds.csv",
             ["date", "vote_event_id", "question_id", "kind", "anchored", "title"], fallbacks, cancellationToken);
+        await ReviewCsv.WriteAsync(reviewDirectory, "amendment_mentions.csv",
+            ["date", "speech_id", "question_id", "amendment_no", "named_amendments"], mentions, cancellationToken);
         LogBuilt(logger, dates.Count, debates, speeches, votes, fallbacks.Count);
 
         stats["days"] = dates.Count;
@@ -61,6 +71,7 @@ public sealed partial class DebatesStage(DebatesStore store, ILogger<DebatesStag
         stats["speeches"] = speeches;
         stats["votes"] = votes;
         stats["votes_in_fallback_kinds"] = fallbacks.Count;
+        stats["amendment_speeches_naming_other_amendments"] = mentions.Count;
         return stats;
     }
 

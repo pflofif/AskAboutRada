@@ -166,7 +166,7 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     {
         await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
         await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
-        await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
+        var stats = await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
 
         // The committee reporter presents each decisive amendment right after the vote on the previous one,
         // before the chair names it: "Друга поправка … – це правка номер 38".
@@ -176,6 +176,11 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
             """);
 
         Assert.Equal([10, 38, 43, 167, 271, 344, 406, 473, 598, 653, 794, 887, 934], (int[])amendments!);
+
+        // Speeches tied to one amendment while naming only others are listed for review; the reporter's are not.
+        var review = await File.ReadAllLinesAsync(Path.Combine(_review.FullName, "amendment_mentions.csv"));
+        Assert.Equal((int)stats["amendment_speeches_naming_other_amendments"], review.Length - 1);
+        Assert.DoesNotContain(review, line => line.Contains("Веніславський", StringComparison.Ordinal));
     }
 
     [Fact]

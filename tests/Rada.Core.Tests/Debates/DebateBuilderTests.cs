@@ -183,6 +183,43 @@ public class DebateBuilderTests
     }
 
     [Fact]
+    public void Amendment_the_chair_names_but_nobody_votes_on_does_not_take_the_speech()
+    {
+        // "Правка номер 9, Василенко. Не наполягає. 14-а, Умєров": amendments whose authors do not insist get no vote.
+        DayUtteranceText[] utterances =
+        [
+            U("c1", "chair", "chair", Bill, "Правка номер 9, Василенко. Не наполягає. 14-а, Умєров. 16-а, Геращенко."),
+            U("g1", "ivchenko", "regular", Bill, "Прошу поставити на підтвердження правку номер 15. " + Words(30)),
+            U("c2", "chair", "chair", Bill, "Ставлю на голосування.", "За-120"),
+        ];
+        DayVote[] votes = [new(1, Bill, "Поіменне голосування про підтримку поправки №15 до проекту Закону", "c2.p2", false)];
+
+        var day = DebateBuilder.BuildDay(Day, utterances, votes, Questions, Reporters, Names, NoPassings);
+
+        Assert.Equal(15, Assert.Single(day.Speeches).AmendmentNo);
+    }
+
+    [Fact]
+    public void Amendment_the_chair_names_keeps_the_speech_when_its_vote_is_not_anchored()
+    {
+        DayUtteranceText[] utterances =
+        [
+            U("c1", "chair", "chair", Bill, "Правка номер 45, Івченко."),
+            U("i1", "ivchenko", "regular", Bill, Words(40)),
+            U("c2", "chair", "chair", Bill, "Ставлю на голосування правку 30.", "За-40"),
+        ];
+        DayVote[] votes =
+        [
+            new(1, Bill, "Поіменне голосування про підтримку поправки №30 до проекту Закону", "c2.p2", false),
+            new(2, Bill, "Поіменне голосування про підтримку поправки №45 до проекту Закону", null, false),
+        ];
+
+        var day = DebateBuilder.BuildDay(Day, utterances, votes, Questions, Reporters, Names, NoPassings);
+
+        Assert.Equal(45, Assert.Single(day.Speeches).AmendmentNo);
+    }
+
+    [Fact]
     public void Speech_naming_the_amendment_voted_next_is_about_it_without_the_chair_naming_one()
     {
         DayUtteranceText[] utterances =

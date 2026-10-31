@@ -94,17 +94,18 @@ public static partial class DebateBuilder
             })
             .ToList();
 
-        var amendmentAnchors = votes.Zip(classified)
-            .Where(x => x.Second.Meaning.Kind == VoteKind.Amendment && x.First.AnchorSegmentId is not null && position.ContainsKey(x.First.AnchorSegmentId))
-            .Select(x => (x.First.QuestionId, At: position[x.First.AnchorSegmentId!], No: x.Second.Meaning.AmendmentNo!.Value))
-            .OrderBy(x => x.At)
+        // Amendment votes in transcript order; At is null for a vote not anchored in the transcript.
+        var amendmentVotes = votes.Zip(classified)
+            .Where(x => x.Second.Meaning.Kind == VoteKind.Amendment)
+            .Select(x => (x.First.QuestionId, At: x.First.AnchorSegmentId is { } anchor && position.TryGetValue(anchor, out var at) ? at : (int?)null, No: x.Second.Meaning.AmendmentNo!.Value))
+            .OrderBy(x => x.At ?? int.MaxValue)
             .ToList();
 
         var reportersOfDay = reporters
             .Where(r => dayQuestions.Contains(r.QuestionId)
                 || (r.AgendaDate <= date && r.AgendaDate >= date.AddDays(-ReporterLookbackDays)))
             .ToList();
-        var speeches = BuildSpeeches(date, utterances, position, amendmentAnchors, questions, reportersOfDay, personNames);
+        var speeches = BuildSpeeches(date, utterances, position, amendmentVotes, questions, reportersOfDay, personNames);
         return new DebateDay(classified, debates, speeches);
     }
 
@@ -112,7 +113,7 @@ public static partial class DebateBuilder
         DateOnly date,
         IReadOnlyList<DayUtteranceText> utterances,
         Dictionary<string, int> position,
-        List<(long QuestionId, int At, int No)> amendmentAnchors,
+        List<(long QuestionId, int? At, int No)> amendmentVotes,
         IReadOnlyDictionary<long, QuestionInfo> questions,
         IReadOnlyList<ReporterInfo> reporters,
         IReadOnlyDictionary<string, IReadOnlyList<string>> personNames)
@@ -132,7 +133,7 @@ public static partial class DebateBuilder
                 continue;
             }
 
-            var amendmentNo = AmendmentOf(u, chairBefore, position, amendmentAnchors);
+            var amendmentNo = AmendmentOf(u, chairBefore, position, amendmentVotes);
             parts.Add(($"{u.QuestionId}:{date:yyyyMMdd}:{u.PersonId}:{amendmentNo}", u, amendmentNo, chairBefore));
         }
 
@@ -155,22 +156,23 @@ public static partial class DebateBuilder
     /// <summary>
     /// A speech is about an amendment when an amendment vote of the same question follows it and either the chair
     /// has just given the floor on one ("правка номер 3, Івченко") or the speech names the amendment voted next.
-    /// The number the chair said wins, unless that amendment was already voted on before the speech: the chair
-    /// announces one result and gives the floor on the next amendment without the word "правка" ("За-54 Рішення
-    /// не прийнято. 1464, Василь Іванович"), and a committee reporter presents the next amendment before the chair
-    /// names it. Then the speech is about the amendment voted next.
+    /// The number the chair said wins if a vote on that amendment may still come (after the speech, or not anchored
+    /// in the transcript). It may not: the chair announces one result and gives the floor on the next amendment
+    /// without the word "правка" ("За-54 Рішення не прийнято. 1464, Василь Іванович"), runs through amendments whose
+    /// authors do not insist ("Правка номер 9, Василенко. Не наполягає. 14-а, Умєров"), and a committee reporter
+    /// presents the next amendment before the chair names it. Then the speech is about the amendment voted next.
     /// </summary>
-    private static int AmendmentOf(DayUtteranceText utterance, string chairBefore, Dictionary<string, int> position, List<(long QuestionId, int At, int No)> anchors)
+    private static int AmendmentOf(DayUtteranceText utterance, string chairBefore, Dictionary<string, int> position, List<(long QuestionId, int? At, int No)> votes)
     {
         var at = position[utterance.Segments[0].SegmentId];
-        var next = anchors.FirstOrDefault(a => a.QuestionId == utterance.QuestionId && a.At > at);
+        var next = votes.FirstOrDefault(v => v.QuestionId == utterance.QuestionId && v.At > at);
         if (next == default)
         {
             return 0;
         }
 
-        var votedBefore = anchors.Where(a => a.QuestionId == utterance.QuestionId && a.At < at).Select(a => a.No).ToHashSet();
-        var said = AmendmentNumbers(chairBefore).LastOrDefault(no => no == next.No || !votedBefore.Contains(no));
+        var pending = votes.Where(v => v.QuestionId == utterance.QuestionId && (v.At is null || v.At > at)).Select(v => v.No).ToHashSet();
+        var said = AmendmentNumbers(chairBefore).LastOrDefault(pending.Contains);
         if (said != 0)
         {
             return said;
@@ -181,10 +183,11 @@ public static partial class DebateBuilder
             : 0;
     }
 
-    private static IEnumerable<int> AmendmentNumbers(string text) =>
-        AmendmentMention().Matches(text)
+    /// <summary>Amendment numbers a text names after the word "правка" ("правку номер 38", "поправка 2004"), in order.</summary>
+    public static IReadOnlyList<int> AmendmentNumbers(string text) =>
+        [.. AmendmentMention().Matches(text)
             .Where(m => m.Groups["no"].Success)
-            .Select(m => int.Parse(m.Groups["no"].Value, System.Globalization.CultureInfo.InvariantCulture));
+            .Select(m => int.Parse(m.Groups["no"].Value, System.Globalization.CultureInfo.InvariantCulture))];
 
     private static string TypeOf(int amendmentNo, char? reporterKind, string chairBefore, int words)
     {
