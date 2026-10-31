@@ -2,7 +2,8 @@
 
 For a sample of speeches exported from the database (JSON, see m3_sample.sql) it:
   1. masks the speaker's own name and faction names (map back to the original offsets);
-  2. asks a local Ollama model for stance + up to 3 arguments with verbatim quotes (prompt draft 1 or 2),
+  2. asks a local Ollama model for stance + up to 3 arguments with verbatim quotes (prompt drafts 1 to 6;
+     prompt v1 is draft 6: draft 1 with the claim, procedure and irony edits),
      with a JSON schema as structured output and one repair attempt on invalid output;
   3. verifies every quote as README §7.8: exact / snapped (word-level Smith-Waterman >= 0.90,
      length ratio 0.8-1.25) / rejected;
@@ -11,7 +12,7 @@ For a sample of speeches exported from the database (JSON, see m3_sample.sql) it
 Standard library only: Ollama over HTTP on localhost.
 
 Usage: python -I -X utf8 research/spikes/m3_local_llm.py sample.json out.jsonl
-         [--prompt draft1|draft2] [--model qwen3:8b] [--runs 1] [--temperature 0] [--think]
+         [--prompt draft1|…|draft6] [--model qwen3:8b] [--runs 1] [--temperature 0] [--think]
          [--limit N] [--group family-5599] [--ids ids.txt]
        python -I -X utf8 research/spikes/m3_local_llm.py --summary out.jsonl
 """
@@ -105,6 +106,52 @@ SYSTEM_DRAFT2 = """Ти читаєш одну промову у Верховні
    - label: pro — закликає підтримати предмет позиції або захищає його; con — закликає не підтримувати, відхилити чи повернути або прямо виступає проти; conditional — підтримує за умови (наприклад, «за основу, якщо до другого читання…»); neutral — доповідає, пояснює чи інформує без власної підтримки чи заперечення; unclear — з тексту не можна визначити.
    unclear — нормальна відповідь, якщо промова ні закликає підтримати, ні закликає відхилити. Не вгадуй.
 4. Не приписуй промовцю мотивів і не оцінюй його."""
+
+# Drafts 3+: draft 1 plus one edit at a time, each measured on the quick test (docs/plans/m3-implementation.md,
+# stage A). An edit is a list of (old, new) replacements in the draft 1 system prompt and, for "cancel", a different
+# user message; the texts of drafts 1 and 2 stay as they are, because their hashes are cited in the design.
+SYSTEM_DRAFT1 = SYSTEM
+CLAIM_DRAFT1 = "   - claim: до 200 символів, українською, своїми словами, нейтрально, без оцінок промовця;"
+TARGET_DRAFT1 = ("   - target: bill — промова про предмет розгляду; procedure — лише про процедуру чи регламент; "
+                 "other_bill — по суті про інший законопроєкт чи іншу тему;")
+EDITS = {
+    # 1. The claim style of draft 2: impersonal, only what the quoted paragraph says.
+    "claim": [(CLAIM_DRAFT1,
+               "   - claim: до 200 символів, українською, безособово — саме твердження, без слів «промовець», «депутат», "
+               "«вважає», без оцінок; лише те, що сказано в абзаці з цитатою, нічого не додавай;")],
+    # 2. What a procedural speech looks like: the model marked 1 of 6 of them as procedure.
+    "procedure": [(TARGET_DRAFT1,
+                   "   - target: bill — промова про зміст предмета розгляду; procedure — промова здебільшого про те, як "
+                   "розглядати, а не про зміст: дотримання Регламенту, порядок і спосіб розгляду (скорочена процедура, "
+                   "розгляд поправок, стаття Регламенту), зміна порядку денного, дії чи відсторонення головуючого, право "
+                   "на виступ, прохання поставити щось на голосування чи оголосити перерву; other_bill — по суті про "
+                   "інший законопроєкт чи іншу тему;")],
+    # 3. A resolution cancelling the adoption of a law: the stance is about the law (see user_message_cancel).
+    "cancel": [("   Якщо сумніваєшся — unclear. Не вгадуй.",
+                "   Якщо в запиті названо предмет позиції, позиція — щодо нього.\n"
+                "   Якщо сумніваєшся — unclear. Не вгадуй.")],
+    # 4. Irony and rhetorical proposals are not demands.
+    "irony": [("   Якщо аргументів по суті немає (подяка, процедура, запитання) — поверни порожній список.",
+               "   Іронію, сарказм і риторичні пропозиції не переказуй як справжні вимоги: передай, що промовець "
+               "насправді стверджує.\n"
+               "   Якщо аргументів по суті немає (подяка, процедура, запитання) — поверни порожній список.")],
+}
+DRAFTS = {
+    "draft3": ["claim"],
+    "draft4": ["claim", "procedure"],
+    "draft5": ["claim", "procedure", "cancel"],
+    "draft6": ["claim", "procedure", "irony"],
+}
+
+
+def system_with(edits):
+    text = SYSTEM_DRAFT1
+    for edit in edits:
+        for old, new in EDITS[edit]:
+            assert text.count(old) == 1, f"edit {edit}: the text to replace is not in the prompt"
+            text = text.replace(old, new)
+    return text
+
 
 STAGES = {
     "R1": "перше читання", "R1W": "за основу та в цілому", "R2": "друге читання", "REPEAT": "повторне читання",
@@ -297,15 +344,32 @@ def user_message_draft2(speech, masked):
     return "\n".join(lines)
 
 
+def user_message_cancel(speech, masked):
+    """Draft 1's message; for a cancelling resolution it also names the law as the subject of the stance."""
+    message = user_message(speech, masked)
+    if speech["stage"] != "CANCEL":
+        return message
+    head, sep, rest = message.partition("\n")
+    return f"{head}\nПредмет позиції: закон № {speech['family_key']}.{sep}{rest}"
+
+
 def select_prompt(name):
-    """Draft 1 stays reproducible for the first measurement; draft 2 is its revision."""
+    """Draft 1 stays reproducible for the first measurement; draft 2 is its revision; drafts 3+ are draft 1 plus edits."""
     global SYSTEM, PROMPT_VERSION, TARGETS, USER_MESSAGE, PROMPT_HASH
     if name == "draft2":
         SYSTEM, PROMPT_VERSION, TARGETS, USER_MESSAGE = SYSTEM_DRAFT2, "1.0.0-draft2", ["subject", "procedure", "other_bill"], user_message_draft2
+    elif name in DRAFTS:
+        edits = DRAFTS[name]
+        SYSTEM, PROMPT_VERSION, TARGETS = system_with(edits), f"1.0.0-{name}", ["bill", "procedure", "other_bill"]
+        USER_MESSAGE = user_message_cancel if "cancel" in edits else user_message
     else:
-        PROMPT_VERSION, TARGETS, USER_MESSAGE = "1.0.0-draft", ["bill", "procedure", "other_bill"], user_message
+        SYSTEM, PROMPT_VERSION, TARGETS, USER_MESSAGE = SYSTEM_DRAFT1, "1.0.0-draft", ["bill", "procedure", "other_bill"], user_message
     SCHEMA["properties"]["stance"]["properties"]["target"]["enum"] = TARGETS
-    PROMPT_HASH = hashlib.sha256((SYSTEM + json.dumps(SCHEMA, ensure_ascii=False, sort_keys=True)).encode()).hexdigest()[:16]
+    hashed = SYSTEM + json.dumps(SCHEMA, ensure_ascii=False, sort_keys=True)
+    if name in DRAFTS:
+        # Drafts 3+ also hash the message template, so the "cancel" edit gets its own hash.
+        hashed += USER_MESSAGE.__name__
+    PROMPT_HASH = hashlib.sha256(hashed.encode()).hexdigest()[:16]
 
 
 def call(model, messages, temperature, seed, think, num_ctx):
@@ -456,7 +520,7 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--group")
     parser.add_argument("--summary")
-    parser.add_argument("--prompt", choices=["draft1", "draft2"], default="draft1")
+    parser.add_argument("--prompt", choices=["draft1", "draft2", *DRAFTS], default="draft1")
     parser.add_argument("--ids", help="file with one speech_id per line")
     args = parser.parse_args()
     select_prompt(args.prompt)

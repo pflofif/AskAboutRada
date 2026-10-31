@@ -13,6 +13,19 @@ bash research/spikes/download_rada_open_data.sh data/rada   # відкриті �
 
 Для `m3_local_llm.py` вибірку дає `m3_sample.sql` (`psql -At -f research/spikes/m3_sample.sql > sample.json` на базі після `debates`), набір із 20 сімей для M3 — `m3_bills.sql`; потрібна Ollama на `localhost:11434`. Скрипт дописує результати у файл і продовжує з місця зупинки; на Windows не дає ноутбуку заснути.
 
+### Чернетки промпту M3 і швидкий тест
+
+`--prompt` вибирає чернетку: `draft1` і `draft2` — як були (їхні тексти й хеші цитуються в [дизайні M3](../../docs/plans/m3-speech-analysis.md)); `draft3`…`draft6` — перша чернетка плюс правки з `EDITS` (стиль `claim`, процедурні промови, предмет позиції для скасування, іронія), по одній за раз. **Промпт v1 = `draft6`** (перша + `claim` + процедура + іронія); правку «предмет позиції: закон № N» не прийнято (розділ 1 дизайну).
+
+Швидкий тест — `m3_quick_test/`: 30 промов 5599 (`ids30.txt`), прочитання Claude (`claude_reading.tsv`, орієнтир для налагодження, не еталон) і `compare.py`, що порівнює з прочитанням будь-яку кількість прогонів (файл із кількома прогонами на промову рахується за більшістю, нічия — `unclear`; окремо — з правилом коду «`target ≠ bill` → `unclear`» і розпізнавання процедурних промов):
+
+```bash
+python -I -X utf8 research/spikes/m3_local_llm.py sample.json draft6.jsonl --prompt draft6 --ids research/spikes/m3_quick_test/ids30.txt
+python -I -X utf8 research/spikes/m3_quick_test/compare.py research/spikes/m3_quick_test/ids30.txt research/spikes/m3_quick_test/claude_reading.tsv draft4.jsonl draft6.jsonl sample.json
+```
+
+**Вибірку експортувати з бази після виправлення прив'язки поправок** (коміт `22ff0b7`, 2026-10-31): рядки 13–17 прочитання описують нові тексти промов доповідача, а промова з тим самим `speech_id` до виправлення говорила про іншу поправку. Після виправлення `m3_sample.sql` дає 94 промови замість 92 (5599 — 55 замість 53); 76 збігаються з попередньою вибіркою і за `speech_id`, і за текстом. Цифри чернеток 1–6 у дизайні отримано на вибірці **до** виправлення.
+
 Для продукту дані Ради завантажує `dotnet run --project src/Rada.Pipeline -- fetch` у ту саму розкладку `data/rada/`, з маніфестом і умовними запитами. Shell-скрипт лишається, щоб перевірки можна було відтворити без .NET.
 
 ## Скрипти і результати (знімок даних 2026-10-24)
@@ -23,7 +36,8 @@ bash research/spikes/download_rada_open_data.sh data/rada   # відкриті �
 | `parlamint_linking.py data/parlamint` | `u@who` → особа і фракція на дату | 93 632 / 93 633 реплік зіставлено; рівно одна фракція на дату — 40 317 реплік депутатів; неоднозначно — 6 |
 | `agenda_announcements.py data/parlamint` | Як головуючий оголошує питання | 3 212 оголошень: з номером 32 %, лише з назвою 33 %, ні те, ні інше 35 % |
 | `alignment.py data` | Зшивання ParlaMint з даними ВРУ (2019-08-29 … 2023-11-10) | Таблиця нижче |
-| `m3_local_llm.py sample.json out.jsonl` | Як локальна модель (`qwen3:8b` в Ollama) читає промови за чернеткою промпту M3: валідність структурованого виходу, перевірка цитат, мітки, час | 92 промови: валідних 92, цитат exact 89,1 %, snapped 7,0 %, rejected 3,9 %; 20 с на промову; деталі — [план M3](../../docs/plans/m3-speech-analysis.md), розділ 1 |
+| `m3_local_llm.py sample.json out.jsonl` | Як локальна модель (`qwen3:8b` в Ollama) читає промови за чернеткою промпту M3: валідність структурованого виходу, перевірка цитат, мітки, час | Перша чернетка, 92 промови: валідних 92, цитат exact 89,1 %, snapped 7,0 %, rejected 3,9 %; 20 с на промову. Промпт v1 (`draft6`) — розділ 1 [дизайну M3](../../docs/plans/m3-speech-analysis.md) |
+| `m3_quick_test/compare.py` | Мітки чернеток проти прочитання 30 промов 5599 | Розділ 1 дизайну M3 |
 
 ### `alignment.py`
 
