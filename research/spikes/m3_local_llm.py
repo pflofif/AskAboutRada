@@ -2,7 +2,7 @@
 
 For a sample of speeches exported from the database (JSON, see m3_sample.sql) it:
   1. masks the speaker's own name and faction names (map back to the original offsets);
-  2. asks a local Ollama model for stance + up to 3 arguments with verbatim quotes (prompt draft v1),
+  2. asks a local Ollama model for stance + up to 3 arguments with verbatim quotes (prompt draft 1 or 2),
      with a JSON schema as structured output and one repair attempt on invalid output;
   3. verifies every quote as README §7.8: exact / snapped (word-level Smith-Waterman >= 0.90,
      length ratio 0.8-1.25) / rejected;
@@ -11,7 +11,8 @@ For a sample of speeches exported from the database (JSON, see m3_sample.sql) it
 Standard library only: Ollama over HTTP on localhost.
 
 Usage: python -I -X utf8 research/spikes/m3_local_llm.py sample.json out.jsonl
-         [--model qwen3:8b] [--runs 1] [--temperature 0] [--think] [--limit N] [--group family-5599]
+         [--prompt draft1|draft2] [--model qwen3:8b] [--runs 1] [--temperature 0] [--think]
+         [--limit N] [--group family-5599] [--ids ids.txt]
        python -I -X utf8 research/spikes/m3_local_llm.py --summary out.jsonl
 """
 import argparse
@@ -80,6 +81,30 @@ SCHEMA = {
     },
     "required": ["arguments", "stance"],
 }
+
+# Draft 2: the fixes the first measurement asked for (docs/plans/m3-speech-analysis.md, section 1): the stance
+# is about a named "предмет позиції" (for a cancelling resolution, the law itself), claims are impersonal and
+# only what was said, irony is not a demand, and unclear is a normal answer.
+SYSTEM_DRAFT2 = """Ти читаєш одну промову у Верховній Раді України і відповідаєш JSON за заданою схемою.
+
+Завдання: виписати до трьох головних аргументів промовця з дослівними цитатами і визначити його позицію щодо предмета позиції, названого в запиті.
+
+Правила:
+1. Спирайся лише на текст промови. Не використовуй знань про людей, партії чи подальшу долю законопроєкту. Ім'я промовця і назви фракцій приховано позначками [ПРОМОВЕЦЬ] і [ФРАКЦІЯ].
+2. Аргументи (arguments) — від 0 до 3 найважливіших тверджень промовця по суті:
+   - claim: до 200 символів, українською, безособово — саме твердження, без слів «промовець», «депутат», «вважає», без оцінок; лише те, що сказано в абзаці з цитатою, нічого не додавай;
+   - polarity: pro — на користь предмета позиції, con — проти нього, neutral — ні те, ні інше;
+   - quote.paragraph: номер абзацу, з якого цитата (p1, p2, …);
+   - quote.text: ДОСЛІВНИЙ фрагмент цього абзацу від 4 до 40 слів — скопіюй символ у символ, без змін, перекладу, скорочень і без «…» всередині.
+   Іронію, сарказм і риторичні пропозиції не переказуй як справжні вимоги: передай, що промовець насправді стверджує.
+   Якщо аргументів по суті немає (подяка, процедура, запитання) — поверни порожній список.
+3. Позиція (stance) — щодо предмета позиції:
+   - rationale: до 300 символів, українською, лише з того, що сказано;
+   - evidence: номери абзаців, на яких ґрунтується позиція;
+   - target: subject — промова про предмет позиції; procedure — лише про процедуру чи регламент; other_bill — по суті про інший законопроєкт чи іншу тему;
+   - label: pro — закликає підтримати предмет позиції або захищає його; con — закликає не підтримувати, відхилити чи повернути або прямо виступає проти; conditional — підтримує за умови (наприклад, «за основу, якщо до другого читання…»); neutral — доповідає, пояснює чи інформує без власної підтримки чи заперечення; unclear — з тексту не можна визначити.
+   unclear — нормальна відповідь, якщо промова ні закликає підтримати, ні закликає відхилити. Не вгадуй.
+4. Не приписуй промовцю мотивів і не оцінюй його."""
 
 STAGES = {
     "R1": "перше читання", "R1W": "за основу та в цілому", "R2": "друге читання", "REPEAT": "повторне читання",
@@ -153,6 +178,9 @@ def to_original(pos, mapping, end=False):
 
 APOSTROPHES = str.maketrans({"’": "'", "ʼ": "'", "`": "'", "‘": "'", "«": '"', "»": '"', "„": '"', "“": '"', "”": '"',
                              "–": "-", "—": "-"})
+HOMOGLYPHS = str.maketrans("aceiopxy", "асеіорху")
+CYRILLIC = re.compile("[а-яіїєґ]")
+WORD = re.compile(r"[\w'-]+")
 
 
 def normalize(text):
@@ -168,12 +196,11 @@ def normalize(text):
         where.append(i)
     # The transcripts spell "проект" until late 2023; a model may write "проєкт". Same length, same map.
     s = "".join(out).replace("проєкт", "проект")
+    # Latin look-alikes inside Cyrillic words ("частina"), in model output and in transcripts alike.
+    s = WORD.sub(lambda m: m.group().translate(HOMOGLYPHS) if CYRILLIC.search(m.group()) else m.group(), s)
     lead = len(s) - len(s.lstrip(" .,;:!?…-\"'"))
     trail = len(s.rstrip(" .,;:!?…-\"'"))
     return s[lead:trail], where[lead:trail]
-
-
-WORD = re.compile(r"[\w'-]+")
 
 
 def words_with_spans(text):
@@ -215,13 +242,20 @@ def verify(quote, paragraph_masked, mapping, paragraph_original):
     qwords = [w for w, _, _ in words_with_spans(nq)]
     if len(qwords) < 4:
         return "rejected", "too_short", None
-    if len(quote) > 300:
-        return "rejected", "too_long", None
     npar, where = normalize(paragraph_masked)
     at = npar.find(nq)
     if at >= 0:
         s, e = where[at], where[at + len(nq) - 1] + 1
-        return "exact", "", paragraph_original[to_original(s, mapping):to_original(e, mapping, end=True)]
+        original = paragraph_original[to_original(s, mapping):to_original(e, mapping, end=True)]
+        if len(original) <= 300:
+            return "exact", "", original
+        # Verbatim but long: keep it verbatim up to the last sentence end within 300 characters.
+        cut = max(original.rfind(mark, 0, 300) for mark in ".!?…")
+        if cut > 0 and len(WORD.findall(original[:cut + 1])) >= 4:
+            return "exact", "trimmed", original[:cut + 1]
+        return "rejected", "too_long", None
+    if len(quote) > 300:
+        return "rejected", "too_long", None
     pwords = words_with_spans(npar)
     matches, js, je = smith_waterman(qwords, [w for w, _, _ in pwords])
     span = je - js
@@ -243,6 +277,35 @@ def user_message(speech, masked):
     lines.append("Промова:")
     lines += [f"[p{i + 1}] {text}" for i, (text, _) in enumerate(masked)]
     return "\n".join(lines)
+
+
+def user_message_draft2(speech, masked):
+    number = speech["number"] or speech["family_key"]
+    stage = STAGES.get(speech["stage"], speech["stage"])
+    lines = [f"Предмет розгляду: № {number} — {speech['title']}", f"Етап: {stage}",
+             f"Тип виступу: {TYPES.get(speech['speech_type'], speech['speech_type'])}"]
+    if speech.get("amendment_no"):
+        lines.append(f"Предмет позиції: поправка № {speech['amendment_no']} до законопроєкту № {number}. "
+                     "pro — за прийняття поправки, con — проти поправки.")
+    elif speech["stage"] == "CANCEL":
+        law = speech["family_key"]
+        lines.append(f"Предмет позиції: сам закон № {law}, а не постанова про скасування рішення. "
+                     "pro — захищає закон (проти скасування рішення), con — проти закону (за скасування рішення).")
+    else:
+        lines.append(f"Предмет позиції: законопроєкт № {number} на етапі «{stage}».")
+    lines += ["", "Промова:"] + [f"[p{i + 1}] {text}" for i, (text, _) in enumerate(masked)]
+    return "\n".join(lines)
+
+
+def select_prompt(name):
+    """Draft 1 stays reproducible for the first measurement; draft 2 is its revision."""
+    global SYSTEM, PROMPT_VERSION, TARGETS, USER_MESSAGE, PROMPT_HASH
+    if name == "draft2":
+        SYSTEM, PROMPT_VERSION, TARGETS, USER_MESSAGE = SYSTEM_DRAFT2, "1.0.0-draft2", ["subject", "procedure", "other_bill"], user_message_draft2
+    else:
+        PROMPT_VERSION, TARGETS, USER_MESSAGE = "1.0.0-draft", ["bill", "procedure", "other_bill"], user_message
+    SCHEMA["properties"]["stance"]["properties"]["target"]["enum"] = TARGETS
+    PROMPT_HASH = hashlib.sha256((SYSTEM + json.dumps(SCHEMA, ensure_ascii=False, sort_keys=True)).encode()).hexdigest()[:16]
 
 
 def call(model, messages, temperature, seed, think, num_ctx):
@@ -268,7 +331,7 @@ def validate(output, paragraphs):
         return None, "потрібні поля stance (об'єкт) і arguments (масив)"
     if stance.get("label") not in {"pro", "con", "conditional", "neutral", "unclear"}:
         errors.append("stance.label не з переліку")
-    if stance.get("target") not in {"bill", "procedure", "other_bill"}:
+    if stance.get("target") not in set(TARGETS):
         errors.append("stance.target не з переліку")
     if len(stance.get("rationale") or "") > 300:
         errors.append("stance.rationale довше за 300 символів")
@@ -295,7 +358,7 @@ def analyse(speech, args, run_no, out):
     speaker = speaker_pattern(speech["names"])
     masked = [mask(p["text"], speaker) for p in speech["paragraphs"]]
     ids = {f"p{i + 1}" for i in range(len(masked))}
-    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_message(speech, masked)}]
+    messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": USER_MESSAGE(speech, masked)}]
     approx_tokens = (len(SYSTEM) + len(messages[1]["content"])) // 2 + 1500
     num_ctx = 4096 if approx_tokens <= 4096 else 8192 if approx_tokens <= 8192 else 16384
     seed = 42 + run_no
@@ -332,9 +395,9 @@ def analyse(speech, args, run_no, out):
 
 def summary(path):
     rows = [json.loads(line) for line in open(path, encoding="utf-8")]
-    runs = Counter((r["model"], r["think"], r["temperature"]) for r in rows)
-    for (model, think, temperature), n in runs.items():
-        rs = [r for r in rows if (r["model"], r["think"], r["temperature"]) == (model, think, temperature)]
+    runs = Counter((r["model"], r["think"], r["temperature"], r["prompt_version"]) for r in rows)
+    for (model, think, temperature, version), n in runs.items():
+        rs = [r for r in rows if (r["model"], r["think"], r["temperature"], r["prompt_version"]) == (model, think, temperature, version)]
         valid = [r for r in rs if r["valid"]]
         quotes = Counter(q["verification"] for r in valid for q in r["quotes"])
         reasons = Counter(q["reason"] for r in valid for q in r["quotes"] if q["verification"] == "rejected")
@@ -342,7 +405,7 @@ def summary(path):
         wall = sorted(r["wall_ms"] for r in rs)
         tin = sum(r["tokens_in"] for r in rs)
         tout = sum(r["tokens_out"] for r in rs)
-        print(f"## {model} think={think} T={temperature}: {n} calls, {len({r['speech_id'] for r in rs})} speeches")
+        print(f"## {model} {version} think={think} T={temperature}: {n} calls, {len({r['speech_id'] for r in rs})} speeches")
         print(f"  valid: {len(valid)}/{n} ({100 * len(valid) / n:.1f} %), first try {sum(1 for r in valid if not r['repaired'])}, after repair {sum(1 for r in valid if r['repaired'])}")
         print(f"  time per speech: p50 {wall[len(wall) // 2] / 1000:.1f} s, p90 {wall[int(len(wall) * 0.9)] / 1000:.1f} s, mean {sum(wall) / len(wall) / 1000:.1f} s; tokens in {tin / n:.0f}, out {tout / n:.0f} per speech")
         print(f"  output speed: {tout / (sum(wall) / 1000):.1f} tokens/s overall")
@@ -379,7 +442,7 @@ def vram_share(model):
     return None
 
 
-PROMPT_HASH = hashlib.sha256((SYSTEM + json.dumps(SCHEMA, ensure_ascii=False, sort_keys=True)).encode()).hexdigest()[:16]
+select_prompt("draft1")
 
 
 def main():
@@ -393,11 +456,18 @@ def main():
     parser.add_argument("--limit", type=int)
     parser.add_argument("--group")
     parser.add_argument("--summary")
+    parser.add_argument("--prompt", choices=["draft1", "draft2"], default="draft1")
+    parser.add_argument("--ids", help="file with one speech_id per line")
     args = parser.parse_args()
+    select_prompt(args.prompt)
     if args.summary:
         summary(args.summary)
         return
     speeches = json.load(open(args.sample, encoding="utf-8"))
+    if args.ids:
+        wanted = [line.strip() for line in open(args.ids, encoding="utf-8") if line.strip()]
+        by_id = {s["speech_id"]: s for s in speeches}
+        speeches = [by_id[i] for i in wanted]
     if args.group:
         speeches = [s for s in speeches if s["group"] == args.group]
     speeches = speeches[: args.limit] if args.limit else speeches
@@ -406,7 +476,7 @@ def main():
     try:
         for line in open(args.out, encoding="utf-8"):
             r = json.loads(line)
-            done.add((r["speech_id"], r["run_no"], r["model"], r["think"], r["temperature"]))
+            done.add((r["speech_id"], r["run_no"], r["model"], r["think"], r["temperature"], r["prompt_version"]))
     except FileNotFoundError:
         pass
     keep_awake()
@@ -414,7 +484,7 @@ def main():
     with open(args.out, "a", encoding="utf-8") as out:
         for i, speech in enumerate(speeches):
             for run_no in range(args.runs):
-                if (speech["speech_id"], run_no, args.model, args.think, args.temperature) in done:
+                if (speech["speech_id"], run_no, args.model, args.think, args.temperature, PROMPT_VERSION) in done:
                     continue
                 r = analyse(speech, args, run_no, out)
                 q = Counter(x["verification"] for x in r["quotes"])
