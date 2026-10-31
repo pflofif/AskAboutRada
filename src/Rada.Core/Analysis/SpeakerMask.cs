@@ -41,10 +41,11 @@ public sealed record PersonNameForm(string Surname, string Forename, string? Pat
 /// <summary>
 /// Hides who is speaking (design M3 §4), by the same rules for everyone. The speaker's surname in any case form,
 /// with the forename, patronymic or initials next to it, becomes [ПРОМОВЕЦЬ]. A faction or group of the convocation
-/// becomes [ФРАКЦІЯ] when it is named in quotes or right after «фракція», «група», «партія»; a name of several words
-/// also anywhere it is written as a name (capitalized: «Слуга народу», not «за майбутнє країни»), and so is an
-/// abbreviation of at least three of its initials («ОПЗЖ»). One-word names without quotes («голос», «довіра»,
-/// «батьківщина») are ordinary words and stay. Other people's names are content and stay.
+/// becomes [ФРАКЦІЯ] when it is named in quotes, or written as a name (capitalized) right after «фракція», «група»,
+/// «партія» («фракція Голос», not «групами голоси»); a name of several words also anywhere it is written as a name
+/// («Слуга народу», not «за майбутнє країни»), and so is an abbreviation of at least three of its initials («ОПЗЖ»).
+/// Other one-word names («голос», «довіра», «батьківщина») are ordinary words and stay. Other people's names are
+/// content and stay.
 /// </summary>
 public sealed class SpeakerMask
 {
@@ -152,10 +153,11 @@ public sealed class SpeakerMask
         }
 
         var any = string.Join('|', names.Select(words => NamePattern(words, capitalized: false)));
+        var capitalized = string.Join('|', names.Select(words => NamePattern(words, capitalized: true)));
         var parts = new List<string>
         {
             $@"[""«„“”]\s*(?:{any})\s*[""»“”]",
-            $@"(?i:(?<=(?<!\w)(?:фракці|груп|парті)\w*\s+))(?:{any})(?!\w)",
+            $@"(?i:(?<=(?<!\w)(?:фракці|груп|парті)\w*\s+))(?:{capitalized})(?!\w)",
         };
         parts.AddRange(names.Where(words => words.Length > 1).Select(words => $@"(?<!\w){NamePattern(words, capitalized: true)}(?!\w)"));
         parts.AddRange(names
