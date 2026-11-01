@@ -56,6 +56,11 @@ public static class PromptCatalog
     /// <summary>Prompt v1: draft 1 with the claim, procedure and irony edits, measured as draft6 of the spike.</summary>
     public static SpeechPrompt SpeechAnalysisV1 { get; } = Load("speech-analysis.v1");
 
+    public static IReadOnlyList<SpeechPrompt> All { get; } = [SpeechAnalysisV1];
+
+    /// <summary>The prompt a stored run was made with; null for a prompt no longer in the catalog.</summary>
+    public static SpeechPrompt? Find(string hash) => All.FirstOrDefault(p => p.Hash == hash);
+
     public static SpeechPrompt Load(string name) => SpeechPrompt.Parse(name, Read($"Prompts/{name}.md"), Read($"Prompts/{name}.schema.json"));
 
     private static string Read(string resource)

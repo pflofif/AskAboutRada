@@ -156,6 +156,44 @@ public sealed class AnalysisStore(NpgsqlDataSource dataSource)
         return (long)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
+    /// <summary>Every configuration that has runs; <see cref="AnalysisConfiguration.Settings"/> as jsonb gives it back.</summary>
+    public async Task<IReadOnlyList<AnalysisConfiguration>> ReadConfigurationsAsync(CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var configurations = new List<AnalysisConfiguration>();
+        await using var command = Sql.Command(connection, """
+            SELECT DISTINCT ON (model, prompt_hash, settings_hash) model, prompt_version, prompt_hash, settings::text, settings_hash
+            FROM analysis_runs ORDER BY model, prompt_hash, settings_hash
+            """);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            configurations.Add(new AnalysisConfiguration(reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3), reader.GetString(4)));
+        }
+
+        return configurations;
+    }
+
+    /// <summary>Bill families of the speeches the configuration's runs were made for, as the debates are now.</summary>
+    public async Task<IReadOnlyList<string>> ReadRunFamiliesAsync(AnalysisConfiguration configuration, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        var families = new List<string>();
+        await using var command = Sql.Command(connection, """
+            SELECT DISTINCT d.family_key
+            FROM analysis_runs r JOIN speeches s USING (speech_id) JOIN debates d USING (question_id, debate_date)
+            WHERE r.model = $1 AND r.prompt_hash = $2 AND r.settings_hash = $3 AND d.family_key IS NOT NULL
+            ORDER BY 1
+            """, configuration.Model, configuration.PromptHash, configuration.SettingsHash);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            families.Add(reader.GetString(0));
+        }
+
+        return families;
+    }
+
     /// <summary>Successful runs of the configuration.</summary>
     public async Task<IReadOnlyList<StoredRun>> ReadRunsAsync(AnalysisConfiguration configuration, CancellationToken cancellationToken)
     {

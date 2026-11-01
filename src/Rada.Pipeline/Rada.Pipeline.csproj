@@ -1,6 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\Rada.Analysis\Rada.Analysis.csproj" />
     <ProjectReference Include="..\Rada.Core\Rada.Core.csproj" />
     <ProjectReference Include="..\Rada.Data\Rada.Data.csproj" />
     <ProjectReference Include="..\Rada.ServiceDefaults\Rada.ServiceDefaults.csproj" />

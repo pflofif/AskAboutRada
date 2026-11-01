@@ -1,6 +1,9 @@
 ﻿using System.CommandLine;
 using Microsoft.Extensions.DependencyInjection;
+using Rada.Analysis;
+using Rada.Core.Analysis;
 using Rada.Pipeline;
+using Rada.Pipeline.Analysis;
 using Rada.Pipeline.Reports;
 
 var dataOption = new Option<DirectoryInfo>("--data")
@@ -46,6 +49,51 @@ debates.SetAction((parse, ct) => PipelineHost.RunAsync("debates", needsDatabase:
 var materialize = new Command("materialize", "Build the bill and deputy pages the API serves");
 materialize.SetAction((_, ct) => PipelineHost.RunAsync("materialize", needsDatabase: true, Stages.MaterializeAsync, ct));
 
+var billsOption = new Option<string[]>("--bills")
+{
+    Description = "Bill families to analyse, by the number of the main bill, e.g. 5599",
+    AllowMultipleArgumentsPerToken = true,
+};
+var setOption = new Option<string?>("--set") { Description = "A named set of families: m3 is 5599 and twenty more (design M3 §2)" };
+setOption.AcceptOnlyFromAmong("m3");
+var everyFamilyOption = new Option<bool>("--all") { Description = "Every bill family" };
+var modelOption = new Option<string>("--model") { Description = "The Ollama model", DefaultValueFactory = _ => "qwen3:8b" };
+var runsOption = new Option<int>("--runs") { Description = "Runs per speech; the stance is their majority", DefaultValueFactory = _ => 1 };
+var temperatureOption = new Option<double>("--temperature") { Description = "Sampling temperature; with 0 every run gives the same answer", DefaultValueFactory = _ => 0 };
+var maxCallsOption = new Option<int?>("--max-calls") { Description = "Stop after this many calls; the next run goes on from there" };
+var maxMinutesOption = new Option<int?>("--max-minutes") { Description = "Stop after this many minutes; the next run goes on from there" };
+var dryRunOption = new Option<bool>("--dry-run") { Description = "Count the calls to make and estimate the time, without calling the model" };
+var analyze = new Command("analyze", "Ask the local model for the arguments and stance of each speech, then verify the quotes")
+{
+    billsOption, setOption, everyFamilyOption, modelOption, runsOption, temperatureOption, maxCallsOption, maxMinutesOption, dryRunOption,
+};
+analyze.Validators.Add(result =>
+{
+    var selections = (result.GetValue(billsOption) is { Length: > 0 } ? 1 : 0) + (result.GetValue(setOption) is null ? 0 : 1) + (result.GetValue(everyFamilyOption) ? 1 : 0);
+    if (selections != 1)
+    {
+        result.AddError("Choose the speeches with exactly one of --bills, --set or --all.");
+    }
+
+    if (result.GetValue(runsOption) < 1)
+    {
+        result.AddError("--runs must be at least 1.");
+    }
+});
+analyze.SetAction((parse, ct) => PipelineHost.RunAsync("analyze", needsDatabase: true, (services, token) =>
+{
+    IReadOnlyCollection<string>? families = parse.GetValue(everyFamilyOption) ? null
+        : parse.GetValue(setOption) is "m3" ? AnalysisScope.M3Families
+        : parse.GetRequiredValue(billsOption);
+    var request = new AnalyzeRequest(families, parse.GetRequiredValue(modelOption), new AnalysisSettings(parse.GetValue(temperatureOption)),
+        parse.GetValue(runsOption), parse.GetValue(maxCallsOption),
+        parse.GetValue(maxMinutesOption) is { } minutes ? TimeSpan.FromMinutes(minutes) : null, parse.GetValue(dryRunOption));
+    return Stages.AnalyzeAsync(services, request, token);
+}, ct));
+
+var verifyQuotes = new Command("verify-quotes", "Check the quotes of every stored run against the speeches again and tally the stances, without calls");
+verifyQuotes.SetAction((_, ct) => PipelineHost.RunAsync("verify-quotes", needsDatabase: true, Stages.VerifyQuotesAsync, ct));
+
 var reportOutput = new Option<FileInfo>("--out")
 {
     Description = "Where to write the report",
@@ -86,5 +134,9 @@ all.SetAction((parse, ct) => PipelineHost.RunAsync("all", needsDatabase: true, a
     await Stages.ReportAsync(services, data, new FileInfo(Path.Combine("docs", "reports", "data-quality.md")), token);
 }, ct));
 
-var root = new RootCommand("AskAboutRada build pipeline") { dataOption, forceOption, fetch, migrate, ingestParlaMint, ingestRada, linkPersons, align, debates, materialize, report, bill, sampleGold, all };
+var root = new RootCommand("AskAboutRada build pipeline")
+{
+    dataOption, forceOption, fetch, migrate, ingestParlaMint, ingestRada, linkPersons, align, debates, materialize, report, bill, sampleGold, all,
+    analyze, verifyQuotes,
+};
 return await root.Parse(args).InvokeAsync();

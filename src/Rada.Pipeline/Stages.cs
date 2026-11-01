@@ -1,9 +1,13 @@
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Rada.Analysis;
 using Rada.Core.Pages;
+using Rada.Data.Analysis;
 using Rada.Data.Migrations;
 using Rada.Data.Provenance;
 using Rada.Pipeline.Alignment;
+using Rada.Pipeline.Analysis;
 using Rada.Pipeline.Debates;
 using Rada.Pipeline.Fetch;
 using Rada.Pipeline.Ingest;
@@ -55,6 +59,24 @@ internal static class Stages
     public static Task MaterializeAsync(IServiceProvider services, CancellationToken cancellationToken) =>
         RecordedAsync(services, "materialize",
             () => services.GetRequiredService<MaterializeStage>().RunAsync(cancellationToken), cancellationToken);
+
+    /// <summary><c>analyze</c>, then <c>verify-quotes</c> on what it recorded (also after a stop by a limit).</summary>
+    public static async Task AnalyzeAsync(IServiceProvider services, AnalyzeRequest request, CancellationToken cancellationToken)
+    {
+        var http = services.GetRequiredService<IHttpClientFactory>().CreateClient(PipelineHost.OllamaClientName);
+        using var chat = new OllamaChatClient(http, request.Model);
+        var stage = new AnalyzeStage(services.GetRequiredService<AnalysisStore>(), chat, services.GetRequiredService<TimeProvider>(),
+            services.GetRequiredService<ILogger<AnalyzeStage>>());
+        await RecordedAsync(services, "analyze", () => stage.RunAsync(request, cancellationToken), cancellationToken);
+        if (!request.DryRun)
+        {
+            await VerifyQuotesAsync(services, cancellationToken);
+        }
+    }
+
+    public static Task VerifyQuotesAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        RecordedAsync(services, "verify-quotes",
+            () => services.GetRequiredService<VerifyQuotesStage>().RunAsync(cancellationToken), cancellationToken);
 
     public static async Task ReportAsync(IServiceProvider services, DirectoryInfo dataDirectory, FileInfo output, CancellationToken cancellationToken)
     {

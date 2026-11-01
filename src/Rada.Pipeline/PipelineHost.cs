@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Rada.Data.Alignment;
+using Rada.Data.Analysis;
 using Rada.Data.Debates;
 using Rada.Data.Ingest;
 using Rada.Data.Linking;
@@ -10,6 +11,7 @@ using Rada.Data.Pages;
 using Rada.Data.Provenance;
 using Rada.Data.Reports;
 using Rada.Pipeline.Alignment;
+using Rada.Pipeline.Analysis;
 using Rada.Pipeline.Debates;
 using Rada.Pipeline.Fetch;
 using Rada.Pipeline.Ingest;
@@ -26,6 +28,8 @@ namespace Rada.Pipeline;
 internal static partial class PipelineHost
 {
     public const string DatabaseConnectionName = "rada";
+
+    public const string OllamaClientName = "ollama";
 
     public static async Task<int> RunAsync(
         string command,
@@ -50,6 +54,16 @@ internal static partial class PipelineHost
                 options.CircuitBreaker.SamplingDuration = TimeSpan.FromMinutes(10);
                 options.TotalRequestTimeout.Timeout = TimeSpan.FromMinutes(20);
             });
+
+        // Ollama: one answer about a long speech takes minutes on a laptop GPU. No retries: a failed call is recorded,
+        // and the next run of `analyze` makes it again.
+        builder.Services
+            .AddHttpClient(OllamaClientName, client =>
+            {
+                client.BaseAddress = new Uri(builder.Configuration["Llm:Ollama:Endpoint"] ?? "http://localhost:11434/");
+                client.Timeout = TimeSpan.FromMinutes(15);
+            })
+            .RemoveAllResilienceHandlers();
 #pragma warning restore EXTEXP0001
         builder.Services.AddSingleton<FetchStage>();
 
@@ -74,6 +88,8 @@ internal static partial class PipelineHost
             builder.Services.AddSingleton<MaterializeStore>();
             builder.Services.AddSingleton<MaterializeStage>();
             builder.Services.AddSingleton<GoldSampleStage>();
+            builder.Services.AddSingleton<AnalysisStore>();
+            builder.Services.AddSingleton<VerifyQuotesStage>();
         }
 
         using var host = builder.Build();
