@@ -74,8 +74,10 @@ analyze.Validators.Add(result =>
     {
         result.AddError("Choose the speeches with exactly one of --bills, --set or --all.");
     }
-
-    if (result.GetValue(runsOption) < 1)
+});
+runsOption.Validators.Add(result =>
+{
+    if (result.GetValueOrDefault<int>() < 1)
     {
         result.AddError("--runs must be at least 1.");
     }
