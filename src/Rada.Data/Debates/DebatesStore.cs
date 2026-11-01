@@ -1,4 +1,3 @@
-using System.Text;
 using Npgsql;
 using Rada.Core.Debates;
 using Rada.Core.Votes;
@@ -173,22 +172,7 @@ public sealed class DebatesStore(NpgsqlDataSource dataSource)
     }
 
     /// <summary>BasisAndWhole → basis_and_whole.</summary>
-    public static string SnakeCase(VoteKind kind)
-    {
-        var name = kind.ToString();
-        var builder = new StringBuilder(name.Length + 4);
-        for (var i = 0; i < name.Length; i++)
-        {
-            if (char.IsUpper(name[i]) && i > 0)
-            {
-                builder.Append('_');
-            }
-
-            builder.Append(char.ToLowerInvariant(name[i]));
-        }
-
-        return builder.ToString();
-    }
+    public static string SnakeCase(VoteKind kind) => DbCodes.Of(kind);
 
     private static string? StageOf(VoteKind kind) => kind switch
     {
