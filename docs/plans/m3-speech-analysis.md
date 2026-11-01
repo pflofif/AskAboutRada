@@ -1,6 +1,6 @@
 # M3 — аналіз промов: план
 
-> Дизайн M3. Створено 2026-10-25, оновлено 2026-10-31: **лише локальні моделі, $0** (розділ 15); увечері — промпт v1 (розділи 1, 5), маскування як реалізовано (розділ 4). Порядок виконання, критерії готовності й практика роботи — у [m3-implementation.md](m3-implementation.md).
+> Дизайн M3. Створено 2026-10-25, оновлено 2026-10-31: **лише локальні моделі, $0** (розділ 15); увечері — промпт v1 (розділи 1, 5), маскування як реалізовано (розділ 4). 2026-11-01: таблиці, `Rada.Analysis` і команди як реалізовано (розділи 3, 8–10). Порядок виконання, критерії готовності й практика роботи — у [m3-implementation.md](m3-implementation.md).
 > Спирається на README §7.7–7.9, §9, §14 і на замір локальної моделі ([`research/spikes/m3_local_llm.py`](../../research/spikes/m3_local_llm.py), розділ 1).
 
 ## 1. Що виміряно до плану
@@ -96,7 +96,7 @@
 
 **Не входить** (M4–M5): точність на G2, базові лінії й E1–E5 у Python, розбіжності «сказав ↔ проголосував», карта аргументів, повний прохід корпусу.
 
-**Набір M3** (`--set m3`): 5599 (53 змістовні промови) і 20 сімей — по дві з 8 найбільших рубрик реєстру і по одній з решти чотирьох. Умови: 10–80 змістовних промов до 1 500 слів, хоча б одне вирішальне голосування; порядок у рубриці — за `md5(family_key || ':m3-bills')`, тож вибір відтворюваний. Разом **421 промова, ≈ 79 тис. слів**.
+**Набір M3** (`--set m3`): 5599 (53 змістовні промови) і 20 сімей — по дві з 8 найбільших рубрик реєстру і по одній з решти чотирьох. Умови: 10–80 змістовних промов до 1 500 слів, хоча б одне вирішальне голосування; порядок у рубриці — за `md5(family_key || ':m3-bills')`, тож вибір відтворюваний. Разом **421 промова, ≈ 79 тис. слів** (2026-10-25). Після виправлення прив'язки поправок (етап B) і з відсіком коротших за 25 слів — **401 промова, 78,6 тис. слів** (2026-11-01; 5599 — 54); кількості в таблиці — станом на 2026-10-25.
 
 | Рубрика | Сім'ї (промов) |
 |---|---|
@@ -118,13 +118,14 @@
 | Де | Що | Чому там |
 |---|---|---|
 | `Rada.Core/Analysis/` | `SpeakerMask` (маскування з картою позицій), `QuoteNormalizer`, `QuoteVerifier`, `StanceTally` (більшість, agreement), `AnalysisInput` (рендер повідомлення моделі), контракт виходу `SpeechAnalysisOutput` | чиста детермінована логіка, юніт-тести без бази й моделі |
-| `Rada.Analysis/` | `Prompts/speech-analysis.v1.md` (вбудований ресурс), `PromptCatalog` (версія, SHA-256), `SpeechAnalyzer` (виклик, одна спроба виправлення), `ChatClients` (Ollama з конфігурації; хмару можна додати пізніше), ліміт викликів і часу | **єдине місце з LLM** (AGENTS.md) |
-| `Rada.Data/Analysis/` | `AnalysisStore`: черга промов, запис прогонів, `stances`, `arguments`; міграція `0009_analysis.sql` | один store на етап |
-| `Rada.Pipeline` | команди `analyze`, `verify-quotes`; розділ аналізу в `report` | CLI |
+| `Rada.Analysis/` | `Prompts/speech-analysis.v1.md` і `.schema.json` (вбудовані ресурси, вивантажені зі спайка), `SpeechPrompt` / `PromptCatalog` (версія, SHA-256), `AnalysisSettings`, `SpeechAnalyzer` (виклик, одна спроба виправлення), `OllamaChatClient` (`IChatClient` над `/api/chat`) | **єдине місце з LLM** (AGENTS.md) |
+| `Rada.Core/Analysis/` (додатково) | `AnalysisScope` (типи промов, 25–1 500 слів, набір M3), `SpeechVerdicts` (прогони промови → перевірені аргументи й позиція) | чиста логіка |
+| `Rada.Data/Analysis/` | `AnalysisStore`: черга промов, запис прогонів, конфігурації, `stances`, `arguments`; міграція `0009_analysis.sql` | один store на етап |
+| `Rada.Pipeline/Analysis/` | `AnalyzeStage`, `VerifyQuotesStage`, `PreparedSpeech` (маскування, рендер, `input_hash`); команди `analyze`, `verify-quotes`; розділ аналізу в `report` — етап H | CLI |
 | `Rada.Core/Pages` | `SpeechAnalysisPage` у `SpeechPage` | контракт сторінок |
 | `tests/Rada.Analysis.Tests` | фейковий `IChatClient`, схема з типів, хеш промпту | новий тестовий проєкт |
 
-Пакети (NuGet audit перевіряє на вразливості, версії — централізовано): `Microsoft.Extensions.AI` (абстракції, `UseOpenTelemetry`) і `OllamaSharp` (локальні моделі, реалізує `IChatClient`). Хмарних SDK не ставимо (розділ 15). Завантаження пакетів — це мережа: сказати користувачеві, що і навіщо.
+**Пакети (2026-11-01):** лише `Microsoft.Extensions.AI.Abstractions` 10.5.2 (`IChatClient`, `ChatOptions`, `UsageDetails`). Він уже був у збірці транзитивно через Aspire.Hosting, тож нічого не завантажували, і NuGet audit його вже перевіряв. Замість `OllamaSharp` — власний `OllamaChatClient` (≈ 100 рядків над `HttpClient`): передає рівно те, що виміряно в спайку (схема як `format`, `ReasoningEffort.None` як `think: false`, `num_ctx`, `seed`), і повертає токени. `Microsoft.Extensions.AI` (`UseOpenTelemetry`, `GetResponseAsync<T>`) не потрібен: схема — вбудований файл, розбір і виправлення — у `SpeechAnalyzer`. OllamaSharp чи хмарний клієнт можна підставити за тим самим `IChatClient`. Хмарних SDK не ставимо (розділ 15).
 
 ## 4. Вхід моделі і маскування
 
@@ -211,91 +212,42 @@ public enum ArgumentPolarity { Pro, Con, Neutral }
 
 ## 8. Кеш та ідемпотентність
 
-- **Ключ кешу:** (`input_hash`, `model`, `settings_hash`, `run_no`), де `input_hash` — SHA-256 від повністю відрендереного входу (системний промпт + повідомлення + схема). Він уже містить текст промови, предмет, етап, маскування і версію промпту. `text_hash` промови теж зберігається, для простежуваності.
+- **Ключ кешу:** (`input_hash`, `model`, `settings_hash`, `run_no`). Як реалізовано: `prompt_hash` = SHA-256 від версії, системного промпту й мінімізованої схеми (переноси рядків нормалізовано, тож checkout на Windows хешу не змінює); `input_hash` = SHA-256 від `prompt_hash` і повідомлення користувача — воно вже містить предмет, етап, тип виступу й масковані абзаци; `settings_hash` = SHA-256 від JSON налаштувань (`{"temperature":0.7,"think":false,"seed":42}`; прогін n отримує seed 42 + n − 1, як прогін n − 1 у спайку). `text_hash` промови теж зберігається, для простежуваності.
   Чому не лише `text_hash`: та сама промова в іншому контексті (інший предмет, змінене маскування) — це інший вхід.
-- **`analyze` пропускає** успішні прогони з тим самим ключем: повторний запуск — 0 викликів. Перерваний запуск продовжується з місця зупинки, бо кожен прогін записується одразу.
+- **`analyze` пропускає** прогони з тим самим ключем зі статусом `ok` або `invalid` (невалідний після виправлення вихід при тих самих налаштуваннях коштував би стільки ж і, найімовірніше, повторився б): повторний запуск — 0 викликів. `error` (збій з'єднання, таймаут) наступний запуск повторює. Перерваний запуск продовжується з місця зупинки, бо кожен прогін записується одразу.
 - **Без FK на `speeches` і `segments`.** `debates` перебудовує промови по днях (`DELETE FROM debates … CASCADE`), тож FK з каскадом знищив би оплачені аналізи. Прогони прив'язуються до `speech_id` + `input_hash` і «підхоплюються» знову, коли промова повертається незмінною. Цілісність перевіряє `materialize`; індекси на колонках-посиланнях — є (правило AGENTS.md).
 
 ## 9. Міграція `0009_analysis.sql`
 
-```sql
-CREATE TABLE analysis_runs (
-    run_id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    speech_id       text        NOT NULL,   -- no FK: debates rebuilds speeches; a run re-attaches by input_hash
-    input_hash      text        NOT NULL,   -- SHA-256 of the rendered input: prompt, item, masked paragraphs, schema
-    text_hash       text        NOT NULL,   -- speeches.text_hash at the time of the run
-    model           text        NOT NULL,   -- provider:model, e.g. ollama:qwen3:8b
-    settings        jsonb       NOT NULL,   -- temperature or effort, thinking, num_ctx
-    settings_hash   text        NOT NULL,
-    prompt_version  text        NOT NULL,
-    prompt_hash     text        NOT NULL,
-    run_no          smallint    NOT NULL,
-    status          text        NOT NULL CHECK (status IN ('ok', 'invalid', 'error', 'skipped')),
-    attempts        smallint    NOT NULL,   -- 2 after a repair
-    output          jsonb,                  -- the parsed output; null unless ok
-    raw_output      text,                   -- as returned, kept for invalid outputs
-    error           text,
-    tokens_in       integer, tokens_out integer, tokens_cached integer,
-    cost_usd        numeric(12, 6),
-    latency_ms      integer,
-    created_at      timestamp   NOT NULL,   -- Kyiv local time, as elsewhere
-    UNIQUE (input_hash, model, settings_hash, run_no)
-);
-CREATE INDEX analysis_runs_speech_idx ON analysis_runs (speech_id);
+Реалізовано 2026-11-01: [`src/Rada.Data/Migrations/0009_analysis.sql`](../../src/Rada.Data/Migrations/0009_analysis.sql), застосовано до повної бази. Три таблиці, як у первісному ескізі, з такими відмінностями:
 
-CREATE TABLE stances (                     -- one row per speech and analysis configuration
-    speech_id       text     NOT NULL,
-    model           text     NOT NULL,
-    prompt_hash     text     NOT NULL,
-    settings_hash   text     NOT NULL,
-    input_hash      text     NOT NULL,
-    label           text     NOT NULL CHECK (label IN ('pro', 'con', 'conditional', 'neutral', 'unclear')),
-    target          text     NOT NULL,
-    agreement_runs  smallint NOT NULL,
-    total_runs      smallint NOT NULL,
-    rationale       text     NOT NULL,
-    run_id          bigint   NOT NULL REFERENCES analysis_runs ON DELETE CASCADE,  -- the representative run
-    PRIMARY KEY (speech_id, model, prompt_hash, settings_hash)
-);
-CREATE INDEX stances_run_idx ON stances (run_id);
+- **`analysis_runs`**: без `cost_usd` і `tokens_cached` — моделі лише локальні (розділ 15), а колонку для хмари додасть нова міграція, якщо хмара колись з'явиться; статусу `skipped` немає — промову понад 1 500 слів видно з `speeches.words`, і порожній рядок прогону для неї не потрібен; `created_at` — `timestamptz`, як інші технічні часи (`pipeline_runs`, `built_at`), а не київський `timestamp` джерел; індекс за конфігурацією (`model`, `prompt_hash`, `settings_hash`).
+- **`stances`**: `target` обмежено трьома значеннями.
+- **`arguments`**: `paragraph` — текстом, як модель його назвала (`p3`), а не номером; нова колонка `note` (`trimmed`, `relocated` або обидва).
 
-CREATE TABLE arguments (
-    run_id          bigint   NOT NULL REFERENCES analysis_runs ON DELETE CASCADE,
-    ord             smallint NOT NULL,
-    speech_id       text     NOT NULL,
-    claim           text     NOT NULL,
-    polarity        text     NOT NULL,
-    paragraph_no    smallint NOT NULL,
-    segment_id      text,                   -- no FK, as above; null when the paragraph does not exist
-    quote_model     text     NOT NULL,      -- what the model wrote
-    quote           text,                   -- the verbatim span of segments.text (exact or snapped)
-    char_start      integer, char_end integer,
-    verification    text     NOT NULL CHECK (verification IN ('exact', 'snapped', 'rejected')),
-    reason          text,                   -- not_found | too_short | too_long | empty | ellipsis | no_paragraph
-    similarity      real,
-    PRIMARY KEY (run_id, ord)
-);
-CREATE INDEX arguments_speech_idx ON arguments (speech_id);
-CREATE INDEX arguments_segment_idx ON arguments (segment_id);
-```
+FK на `speeches` / `segments` немає (розділ 8); `stances` і `arguments` посилаються на `analysis_runs` з каскадом, і всі колонки-посилання мають індекси (AGENTS.md).
 
 ## 10. Команди конвеєра
 
+Реалізовано 2026-11-01:
+
 ```bash
-dotnet run --project src/Rada.Pipeline -- analyze --bills 5599 --model ollama:qwen3:8b --runs 1 --dry-run
-dotnet run --project src/Rada.Pipeline -- analyze --set m3 --model ollama:qwen3:8b --runs 3 --temperature 0.7 --max-minutes 600
+dotnet run --project src/Rada.Pipeline -- analyze --bills 5599 --dry-run
+dotnet run --project src/Rada.Pipeline -- analyze --bills 5599                                   # k = 1, T = 0
+dotnet run --project src/Rada.Pipeline -- analyze --set m3 --runs 3 --temperature 0.7 --max-minutes 720
 dotnet run --project src/Rada.Pipeline -- verify-quotes
 ```
 
 **`analyze`** (недетермінований; локально безкоштовний, але годинами займає GPU):
-- вибирає змістовні промови (`speech_type` не `procedural` / `chair`, у сім'ях законопроєктів, ≤ 1 500 слів) за `--bills`, `--set m3` (5599 + 20 сімей з розділу 2) або `--all`; мінус уже зроблені прогони;
-- `--dry-run` нічого не викликає: друкує кількість викликів і оцінку часу (≈ 20 с на виклик з контекстом 4 096);
-- `--max-calls` і `--max-minutes` — жорсткі ліміти: по досягненні — зупинка зі статистикою; наступний запуск продовжить з місця зупинки. (Для хмари, якщо колись з'явиться, — ще й `--budget-usd` з `usage` відповідей.)
-- один виклик за раз (GPU один); повтор при збої з'єднання з паузою; перед стартом — перевірка, що модель цілком у VRAM (`/api/ps`: `size_vram == size`), інакше попередження;
-- рядок у `pipeline_runs`: виклики, ok / invalid / error, токени, $, час;
-- адреса Ollama і модель — з конфігурації (`Llm:Ollama:Endpoint`, за замовчуванням `http://localhost:11434`).
+- вибір — рівно одне з `--bills <номер основного законопроєкту>…`, `--set m3` (5599 + 20 сімей, `AnalysisScope.M3Families`) або `--all`; промови сімей законопроєктів усіх типів, крім `procedural`, від 25 слів (`AnalysisScope`); понад 1 500 слів — лише рахуються, не надсилаються;
+- черга — промова за промовою, усі `--runs` прогони однієї поспіль, мінус готові (`ok` або `invalid`) з тим самим ключем кешу; промови з однаковим входом ділять один виклик; `--model` (за замовчуванням `qwen3:8b`), `--temperature` (0);
+- `--dry-run` нічого не викликає: кількість викликів і оцінка часу (20 с на виклик, якщо модель цілком у VRAM). На повних даних 2026-11-01: 5599 — 54 виклики; набір M3 при k = 3 — 1 203; усе — 19 135 при k = 1 (57 промов понад 1 500 слів не надсилаються);
+- кожен виклик записується одразу; `--max-calls` і `--max-minutes` зупиняють прогін, три збої поспіль — теж (з помилкою: Ollama не працює чи модель не завантажена); наступний запуск продовжує з місця зупинки;
+- після першої валідної відповіді — попередження, якщо модель не цілком у VRAM (`/api/ps`);
+- одразу після `analyze` (і після зупинки за лімітом) іде `verify-quotes`; обидва — рядки в `pipeline_runs` зі статистикою;
+- адреса Ollama — `Llm:Ollama:Endpoint` (`http://localhost:11434/`), таймаут виклику 15 хв, без повторів: збій записано як `error`, наступний запуск його повторить.
 
-**`verify-quotes`** (детермінований, безкоштовний, ідемпотентний): з `analysis_runs.output` заново рахує перевірку цитат (маскування відтворюється з того самого коду), заповнює `arguments` і `stances`. Тому поліпшення перевірки не вимагає повторно платити за виклики.
+**`verify-quotes`** (детермінований, ідемпотентний, без викликів): для кожної конфігурації з `analysis_runs` бере промови тих сімей, рендерить їхній вхід заново і зіставляє з прогонами за `input_hash`; перевіряє цитати (`SpeechVerdicts`), рахує позицію (`StanceTally`) і замінює `stances` і `arguments` конфігурації. Прогони промов, що змінились (інший вхід), рахуються як `runs_of_changed_speeches` і лишаються в базі. Тому поліпшення перевірки не вимагає повторних викликів.
 
 ## 11. Перевірка цитат (README §7.8)
 
@@ -377,8 +329,8 @@ public sealed record ArgumentPage(string Claim, string Polarity, string SegmentI
 0. ✅ **Промпт v1** — по одній правці на швидкому тесті (розділ 5), у спайку; $0, ≈ 15–20 хв на правку (2026-10-31: ≈ 25 хв, модель не цілком у VRAM).
 1. ✅ **Прив'язка промов до поправок** у `debates` (вада з розділу 1): доповідач, що представляє наступну правку, — до неї, а не до попередньої. Тести на фікстурах 5599, перерахунок на повних даних.
 2. ✅ `Rada.Core/Analysis`: нормалізація, перевірка цитат, маскування, підсумкова позиція — з тестами (без пакетів і моделей).
-3. Міграція 0009 і `AnalysisStore` — з інтеграційними тестами.
-4. `Rada.Analysis`: промпт v1, контракт, `SpeechAnalyzer` з фейковим клієнтом, ліміт викликів.
-5. Команди `analyze` (Ollama) і `verify-quotes`; прогін 5599 на qwen3:8b (≈ 20 хв).
+3. ✅ Міграція 0009 і `AnalysisStore` — з інтеграційними тестами (2026-11-01).
+4. ✅ `Rada.Analysis`: промпт v1, контракт, `SpeechAnalyzer` з фейковим клієнтом (2026-11-01). Ліміт викликів — у `analyze`.
+5. ✅ Команди `analyze` (Ollama) і `verify-quotes` (2026-11-01); прогін 5599 на qwen3:8b — розділ 1.
 6. Сторінки, API, сайт за прапорцем; знімки екрана.
 7. Набір M3 (421 промова, k = 3) — на ніч; `report`, звіт в `eval/reports/`, оновлення README §12 і §14 і `docs/progress.md`.

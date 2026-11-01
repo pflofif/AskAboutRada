@@ -1,6 +1,6 @@
 # Стан роботи над AskAboutRada v3
 
-> Файл передачі між сесіями. Оновлено 2026-10-31 (вечір): M3 етапи A–C — промпт v1 по одній правці, прив'язка промов до поправок виправлена й перерахована на повних даних, чиста логіка аналізу в `Rada.Core/Analysis`. Раніше того ж дня: рішення користувача щодо M3 (лише локальні моделі), швидкий тест другої чернетки. 2026-10-25: візуальна перевірка сайту, стадія голосувань з назви, план M3 і замір локальної моделі.
+> Файл передачі між сесіями. Оновлено 2026-11-01: M3 етапи D–F — таблиці аналізу (міграція 0009), проєкт `Rada.Analysis` з власним клієнтом Ollama, команди `analyze` і `verify-quotes`. 2026-10-31 (вечір): M3 етапи A–C — промпт v1 по одній правці, прив'язка промов до поправок виправлена й перерахована на повних даних, чиста логіка аналізу в `Rada.Core/Analysis`. Раніше того ж дня: рішення користувача щодо M3 (лише локальні моделі), швидкий тест другої чернетки. 2026-10-25: візуальна перевірка сайту, стадія голосувань з назви, план M3 і замір локальної моделі.
 > Дизайн і дорожня карта — у [README.md](../README.md); правила для агентів — у [AGENTS.md](../AGENTS.md); аудит v1 і мапа знань — у [docs/analysis/](analysis/); поточні цифри якості — у [docs/reports/data-quality.md](reports/data-quality.md), швидкість сторінок — у [docs/reports/web-performance.md](reports/web-performance.md).
 > Наприкінці кожної сесії оновлюйте цей файл: що зроблено, що виміряно, що далі.
 
@@ -44,11 +44,11 @@
 | .NET | SDK 10.0.101 (`global.json`, `rollForward: latestFeature`), рантайм ASP.NET Core 10.0.1 |
 | Aspire | пакети 13.6.4; CLI на машині — 13.1.0 |
 | Docker | працює |
-| PostgreSQL з повними даними | контейнер `postgres-1098126b` (`pgvector/pgvector:pg18`, створений AppHost), том `askaboutrada-postgres-data`, база `rada`, 2,1 ГБ. Міграції 0001–0008, весь конвеєр прогнано, сторінки побудовано |
+| PostgreSQL з повними даними | контейнер `postgres-1098126b` (`pgvector/pgvector:pg18`, створений AppHost), том `askaboutrada-postgres-data`, база `rada`, 2,1 ГБ. Міграції 0001–0009 (0009 — таблиці аналізу, 2026-11-01), весь конвеєр прогнано, сторінки побудовано |
 | Чужі томи | `askaboutrada_postgres_data`, `askaboutrada_redis_data` лишились від docker-compose v1 — не чіпати |
 | Ollama на хості | 0.20.0: `bge-m3`, `qwen3:8b`, `gemma4:e4b` та інші. Після сну ноутбука runner моделі висить (GPU порожній, запити без відповіді) — зупинити процес `ollama.exe runner …`, сервер підніме новий. 2026-10-31 інші програми (клієнт League of Legends, Riot Vanguard, Overwolf, Edge WebView) тримали ≈ 750 МіБ VRAM: `qwen3:8b` лише на 76–78 % у VRAM, 11–15 токенів/с замість 27,5. Чужі процеси не закривати без згоди користувача |
 | Браузер для знімків | Edge 155 (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`); Playwright не потрібен |
-| Незакомічене | нічого (`aspire.config.json` закомічено окремо, `9261ccc`) |
+| Незакомічене | нічого |
 | Python | системний 3.11 з `lxml` — для `research/spikes/` і `tests/fixtures/make_fixtures.py`. У `.venv/` лежить `uv` |
 | Великі локальні файли | `backup_rada.sql` (7,1 ГБ, дамп v1, у `.gitignore`) — видалити, коли користувач погодиться; `.env` від v1 |
 
@@ -79,20 +79,21 @@ dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web 
 
 | Проєкт | Що всередині |
 |---|---|
-| `Rada.Core` | Чиста логіка без вводу-виводу: `ShortNameKey`, `BillNumber`, `BillQuery`, `DeputyRoster`, `FactionHistory`, `FactionTimeline`, `FactionNames`, `PersonLinker`, `TranscriptAligner`, `VoteAnchors`, `VoteSemantics`, `FactionMajority`, `DebateBuilder`; контракт сторінок і `PageBuilder`, `DeputyVoteAggregator` (`Pages/`); аналіз промов без моделі (`Analysis/`, M3): `QuoteNormalizer`, `QuoteVerifier`, `SpeakerMask`, `StanceTally`, `AnalysisInput`, `SpeechAnalysisOutput`, `OutputValidator` |
-| `Rada.Data` | SQL-міграції 0001–0008, `Migrator`, по одному сховищу на етап; `MaterializeStore` (запис сторінок), `PagesStore` (читання для API) |
-| `Rada.Pipeline` | CLI на System.CommandLine; читачі TEI і JSON / CSV у `Ingest/`; етапи, зокрема `materialize`; звіти |
+| `Rada.Core` | Чиста логіка без вводу-виводу: `ShortNameKey`, `BillNumber`, `BillQuery`, `DeputyRoster`, `FactionHistory`, `FactionTimeline`, `FactionNames`, `PersonLinker`, `TranscriptAligner`, `VoteAnchors`, `VoteSemantics`, `FactionMajority`, `DebateBuilder`; контракт сторінок і `PageBuilder`, `DeputyVoteAggregator` (`Pages/`); аналіз промов без моделі (`Analysis/`, M3): `QuoteNormalizer`, `QuoteVerifier`, `SpeakerMask`, `StanceTally`, `AnalysisInput`, `SpeechAnalysisOutput`, `OutputValidator`, `AnalysisScope`, `SpeechVerdicts` |
+| `Rada.Data` | SQL-міграції 0001–0009, `Migrator`, по одному сховищу на етап; `MaterializeStore` (запис сторінок), `PagesStore` (читання для API), `AnalysisStore` (черга промов, прогони, позиції й аргументи) |
+| `Rada.Analysis` | Єдине місце з LLM (з M3): промпт v1 і схема виходу — вбудовані файли в `Prompts/`; `PromptCatalog` (версія, SHA-256), `AnalysisSettings`, `SpeechAnalyzer` (виклик, одна спроба виправлення), `OllamaChatClient` (власний `IChatClient` над `/api/chat`) |
+| `Rada.Pipeline` | CLI на System.CommandLine; читачі TEI і JSON / CSV у `Ingest/`; етапи, зокрема `materialize`, `analyze` і `verify-quotes`; звіти |
 | `Rada.Api` | Minimal APIs, лише читання: сторінки як є (ETag — час побудови), пошук, голосування депутата, промова, `meta`, OpenAPI у Development |
 | `Rada.Web` | Blazor Web App, лише статичний SSR: головна з пошуком, законопроєкт, окреме обговорення, депутат, його голосування, промова, «Про дані», 404 |
 | `Rada.AppHost` | PostgreSQL 18 + pgvector, `api`, `web`; `pipeline` — кнопкою Start |
 | `Rada.ServiceDefaults` | Шаблон Aspire (OpenTelemetry, health checks, resilience) |
-| `tests/` | 226 ядра + 53 конвеєра + 20 API + 29 сайту = **328**, усі проходять. `Rada.Testing` — спільний контейнер, фікстури і прогін етапів на них |
+| `tests/` | 231 ядра + 70 конвеєра + 28 аналізу + 20 API + 29 сайту = **378**, усі проходять. `Rada.Testing` — спільний контейнер, фікстури і прогін етапів на них |
 | `tools/bench-pages.cs` | Швидкість кожної сторінки → `docs/reports/web-performance.md` |
 | `tools/screenshots.cs` | Знімки сторінок (1280 / 390 px, світла / темна тема) через Edge і DevTools Protocol; повідомляє про вміст, ширший за екран |
 
 ### Етапи конвеєра (`dotnet run --project src/Rada.Pipeline -- <команда>`)
 
-`all` = `fetch` → `migrate` → `ingest-parlamint` → `ingest-rada` → `link-persons` → `align` → `debates` → `materialize` → `report`. Окремо: `bill <номер> [--out]`, `sample-gold`, `--force` для імпорту.
+`all` = `fetch` → `migrate` → `ingest-parlamint` → `ingest-rada` → `link-persons` → `align` → `debates` → `materialize` → `report`. Окремо: `bill <номер> [--out]`, `sample-gold`, `--force` для імпорту; аналіз промов (M3, не входить в `all`, годинами займає GPU) — `analyze --bills 5599 | --set m3 | --all [--runs 3 --temperature 0.7] [--max-calls N] [--max-minutes N] [--dry-run]`, потім сам іде `verify-quotes` (дизайн M3 §10).
 
 | Етап | Результат на повних даних | Час |
 |---|---|---|
@@ -106,6 +107,7 @@ dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web 
 | `materialize` | 188 064 рядки розкладу за фракціями; 3 308 сторінок законопроєктів (70 МБ, найбільша 2178 — 3,5 МБ); 465 сторінок депутатів (26 МБ, найбільша 385 КБ) | 15–30 с |
 | `report` | `docs/reports/data-quality.md` | 6 с |
 | `bill 5599` | сторінка сім'ї з бази як є | 3 с |
+| `analyze --dry-run` | 5599 — 54 виклики; набір M3 при k = 3 — 1 203 (≈ 6,7 год, якщо модель цілком у VRAM); усе — 19 135 при k = 1 (≈ 4,4 доби), 57 промов понад 1 500 слів не надсилаються | 3–10 с |
 
 **Перевірка на 5599** (`data/review/bill-5599.json`, ту саму сторінку показує сайт):
 - 2021-07-01, R1: 8 виступів (доповідач Малюська — «не депутат на дату», співдоповідач Завітневич — «Слуга народу») і 4 голосування, «за основу» 275/39. Усі 44 депутати ОПЗЖ — відсутні (раніше їх показало б як «Платформу за життя та мир»);
@@ -225,6 +227,7 @@ LLM на M2 не потрібна і не викликалася: усі фак�
 - **Фоновий прогін — лише через `run_in_background`.** `&` у звичайній команді Bash лишає процес живим, але без сповіщення про завершення.
 - **Модель частково на CPU (VRAM зайнята) — збірки й тести конкурують з нею:** під час `dotnet test` швидкість падала до ≈ 11 токенів/с. Таймінги таких прогонів не порівнювати із заміром 2026-10-25.
 - **Вибірка спайка залежить від `debates`:** `speech_id` містить номер поправки, тож після зміни прив'язки той самий id може означати інший текст. Швидкий тест порівнювати лише на вибірці, експортованій з того самого стану бази, що й прочитання.
+- **Розбір аргументів CLI тестами не покрито** (команди — в top-level `Program.cs`). У System.CommandLine 2.0 валідатор **команди** бачить для опції без значення `default(T)`, а не `DefaultValueFactory`: `--runs` за замовчуванням виглядав як 0. Перевіряти значення опції валідатором самої опції; після зміни CLI — пройтись `--dry-run` вручну.
 - **Перевіряти кожне припущення про дані запитом до даних.** На M2 так знайдено хибні коди фракцій, заморожений реєстр законопроєктів і відкриті членства після мандата; на M3 — стадію голосування в назві.
 
 ## 6. Відомі обмеження і технічний борг
@@ -256,7 +259,7 @@ LLM на M2 не потрібна і не викликалася: усі фак�
 
 1. Зібрати рішення й прогнати тести (очікується 328 зелених).
 2. Переконатися, що контейнер з базою працює; `aspire run` → сайт на `http://localhost:5290`.
-3. **M3 за планом виконання** — [docs/plans/m3-implementation.md](plans/m3-implementation.md) (етапи A–H, ворота, практика); дизайн — [docs/plans/m3-speech-analysis.md](plans/m3-speech-analysis.md). Лише локально. **A, B, C зроблено 2026-10-31; наступний — етап D** (міграція 0009 і `AnalysisStore`), далі E (`Rada.Analysis`: пакети `Microsoft.Extensions.AI` і `OllamaSharp` — мережа, сказати користувачеві) і F (`analyze`, перший прогін 5599). Перед прогонами — перевірити, що `qwen3:8b` цілком у VRAM (`/api/ps`).
+3. **M3 за планом виконання** — [docs/plans/m3-implementation.md](plans/m3-implementation.md) (етапи A–H, ворота, практика); дизайн — [docs/plans/m3-speech-analysis.md](plans/m3-speech-analysis.md). Лише локально. **A, B, C зроблено 2026-10-31; D, E, F — 2026-11-01.** Далі: цитати v1 (застереження етапу A, розділ «M3» нижче), етап G (сторінки, API, сайт за прапорцем), етап H (набір M3 на ніч). Перед прогонами — перевірити, що `qwen3:8b` цілком у VRAM (`/api/ps`; `analyze` сам попереджає після першої відповіді).
 4. Дочекатися розмітки еталонів від користувача; паралельно можна йти далі.
 
 Візуальна перевірка сайту зроблена 2026-10-25 (§3).
