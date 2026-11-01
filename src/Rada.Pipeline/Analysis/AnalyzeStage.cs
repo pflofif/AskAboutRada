@@ -59,6 +59,7 @@ public sealed partial class AnalyzeStage(AnalysisStore store, IChatClient chat, 
             ["speeches"] = items.Count - tooLong,
             ["speeches_too_long"] = tooLong,
             ["calls_planned"] = queue.Count,
+            ["dry_run"] = request.DryRun,
         };
         LogPlanned(logger, items.Count - tooLong, tooLong, request.Runs, queue.Count, (queue.Count * SecondsPerCall + 59) / 60);
         if (request.DryRun)
@@ -82,6 +83,7 @@ public sealed partial class AnalyzeStage(AnalysisStore store, IChatClient chat, 
                 break;
             }
 
+            KeepAwake.Ping();
             var call = await analyzer.AnalyzeAsync(speech.Message, speech.Paragraphs.Count, runNo, cancellationToken);
             await store.WriteRunAsync(configuration, new AnalysisRun(
                 speech.Item.SpeechId, speech.InputHash, speech.Item.TextHash, runNo, call.Status, call.Attempts,
