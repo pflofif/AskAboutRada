@@ -43,7 +43,10 @@ public enum ArgumentPolarity
     [JsonStringEnumMemberName("neutral")] Neutral,
 }
 
-/// <summary>JSON of the model's output: snake_case, Cyrillic as is.</summary>
+/// <summary>
+/// JSON of the model's output: snake_case, Cyrillic as is. A missing or null field the types require is an error,
+/// not a null: such an output goes back to the model like any other invalid one.
+/// </summary>
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 [JsonSerializable(typeof(SpeechAnalysisOutput))]
 public sealed partial class AnalysisJson : JsonSerializerContext
@@ -52,6 +55,8 @@ public sealed partial class AnalysisJson : JsonSerializerContext
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
     });
 }
 

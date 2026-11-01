@@ -1,0 +1,87 @@
+{
+  "type": "object",
+  "properties": {
+    "arguments": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "polarity": {
+            "type": "string",
+            "enum": [
+              "pro",
+              "con",
+              "neutral"
+            ]
+          },
+          "quote": {
+            "type": "object",
+            "properties": {
+              "paragraph": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "paragraph",
+              "text"
+            ]
+          }
+        },
+        "required": [
+          "claim",
+          "polarity",
+          "quote"
+        ]
+      }
+    },
+    "stance": {
+      "type": "object",
+      "properties": {
+        "rationale": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "bill",
+            "procedure",
+            "other_bill"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "pro",
+            "con",
+            "conditional",
+            "neutral",
+            "unclear"
+          ]
+        }
+      },
+      "required": [
+        "rationale",
+        "evidence",
+        "target",
+        "label"
+      ]
+    }
+  },
+  "required": [
+    "arguments",
+    "stance"
+  ]
+}
