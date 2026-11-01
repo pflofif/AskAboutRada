@@ -31,7 +31,7 @@ public sealed partial class AnalyzeStage(AnalysisStore store, IChatClient chat, 
     public async Task<IReadOnlyDictionary<string, object>> RunAsync(AnalyzeRequest request, CancellationToken cancellationToken)
     {
         var prompt = PromptCatalog.SpeechAnalysisV1;
-        var configuration = new AnalysisConfiguration("ollama:" + request.Model, prompt.Version, prompt.Hash, request.Settings.Json, request.Settings.Hash);
+        var configuration = AnalysisConfigurations.Ollama(request.Model, request.Settings, prompt);
         var items = await store.ReadItemsAsync(request.Families, AnalysisScope.SpeechTypes, AnalysisScope.MinWords, cancellationToken);
         var factions = await store.ReadFactionNamesAsync(cancellationToken);
         var planned = await store.ReadFinishedAsync(configuration, cancellationToken);

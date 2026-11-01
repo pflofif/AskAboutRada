@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Npgsql;
 using Rada.Core.Bills;
 using Rada.Core.Factions;
@@ -170,7 +171,8 @@ public sealed class PagesStore(NpgsqlDataSource dataSource)
         await using var command = Sql.Command(connection, """
             SELECT s.speech_id, s.debate_date, s.question_id, q.title, d.family_key, d.number, d.stage, s.speech_type, s.amendment_no, s.words,
                    s.person_id, p.full_name, s.segment_ids, s.utterance_ids,
-                   (SELECT min(u.started_at) FROM utterances u WHERE u.utterance_id = ANY(s.utterance_ids))
+                   (SELECT min(u.started_at) FROM utterances u WHERE u.utterance_id = ANY(s.utterance_ids)),
+                   (SELECT a.payload::text FROM speech_analysis_pages a WHERE a.speech_id = s.speech_id)
             FROM speeches s
             JOIN debates d USING (question_id, debate_date)
             JOIN agenda_questions q USING (question_id)
@@ -188,6 +190,7 @@ public sealed class PagesStore(NpgsqlDataSource dataSource)
         var (amendmentNo, words, personId, name) = (reader.GetInt32(8), reader.GetInt32(9), reader.GetString(10), reader.GetString(11));
         var (segmentIds, utteranceIds) = (reader.GetFieldValue<string[]>(12), reader.GetFieldValue<string[]>(13));
         DateTime? at = reader.IsDBNull(14) ? null : reader.GetDateTime(14);
+        var analysis = reader.IsDBNull(15) ? null : JsonSerializer.Deserialize(reader.GetString(15), PagesJson.Compact.SpeechAnalysisPage);
         await reader.CloseAsync();
 
         var paragraphs = new List<SpeechParagraph>();
@@ -224,7 +227,7 @@ public sealed class PagesStore(NpgsqlDataSource dataSource)
         var speaker = await SpeakerAsync(connection, personId, name, date, at, cancellationToken);
         var factions = await FactionsAsync(connection, cancellationToken);
         return new SpeechText(speechId, date, questionId, questionTitle, familyKey, number, stage, speechType, amendmentNo > 0 ? amendmentNo : null, words,
-            speaker, sittings, paragraphs, PageBuilder.FactionList(speaker.FactionCode is { } code ? [code] : [], factions), Sources.ParlaMint);
+            speaker, sittings, paragraphs, PageBuilder.FactionList(speaker.FactionCode is { } code ? [code] : [], factions), Sources.ParlaMint, analysis);
     }
 
     /// <summary>What the pages were built from and what they cover.</summary>

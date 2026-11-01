@@ -8,6 +8,7 @@ using Rada.Core.Factions;
 using Rada.Core.OpenData;
 using Rada.Core.Pages;
 using Rada.Core.Votes;
+using Rada.Data.Analysis;
 
 namespace Rada.Data.Pages;
 
@@ -71,7 +72,9 @@ public sealed class MaterializeStore(NpgsqlDataSource dataSource)
     /// With all families, faction tallies come from <c>vote_faction_tallies</c> (refresh it first);
     /// for some, they are computed on the fly.
     /// </summary>
-    public async Task<PageSources> ReadSourcesAsync(IReadOnlyList<string>? families, PageProvenance provenance, CancellationToken cancellationToken)
+    /// <param name="analysis">The configuration whose analyses of speeches the pages show; none when <c>null</c>.</param>
+    public async Task<PageSources> ReadSourcesAsync(
+        IReadOnlyList<string>? families, PageProvenance provenance, AnalysisConfiguration? analysis, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         object filter = families is null ? DBNull.Value : families.ToArray();
@@ -157,7 +160,54 @@ public sealed class MaterializeStore(NpgsqlDataSource dataSource)
         var factions = await ReadAsync(connection, "SELECT code, name, kind FROM rada_factions",
             r => new Faction(r.GetInt16(0), r.GetString(1), Enum.Parse<FactionKind>(r.GetString(2), ignoreCase: true)), cancellationToken);
 
-        return new PageSources(bills, passings, debates, sittings, votes, tallies, speeches, ownVotes, links, deputies, memberships, factions, provenance);
+        var analyses = analysis is null ? [] : await ReadAnalysesAsync(connection, filter, analysis, cancellationToken);
+
+        return new PageSources(bills, passings, debates, sittings, votes, tallies, speeches, ownVotes, links, deputies, memberships, factions, analyses, provenance);
+    }
+
+    /// <summary>
+    /// The stance of each speech under the configuration, with the arguments of its representative run, and the speeches
+    /// whose every run was invalid. A stance counts only while the speech text is the one the run read.
+    /// </summary>
+    private static async Task<List<SpeechAnalysisRow>> ReadAnalysesAsync(
+        NpgsqlConnection connection, object? filter, AnalysisConfiguration analysis, CancellationToken cancellationToken)
+    {
+        object?[] parameters = [filter, analysis.Model, analysis.PromptHash, analysis.SettingsHash];
+        const string Stances = $"""
+            FROM stances st
+            JOIN analysis_runs r USING (run_id)
+            JOIN speeches s ON s.speech_id = st.speech_id AND s.text_hash = r.text_hash
+            JOIN debates d USING (question_id, debate_date)
+            WHERE {BillDebates} AND st.model = $2 AND st.prompt_hash = $3 AND st.settings_hash = $4
+            """;
+
+        var arguments = (await ReadAsync(connection, $"""
+            SELECT st.speech_id, a.claim, a.polarity, a.segment_id, a.quote, a.char_start, a.char_end, a.verification
+            {Stances.Replace("FROM stances st", "FROM stances st JOIN arguments a USING (run_id)", StringComparison.Ordinal)}
+            ORDER BY st.speech_id, a.ord
+            """, r => (SpeechId: r.GetString(0), Row: new AnalysisArgumentRow(r.GetString(1), r.GetString(2), Text(r, 3), Text(r, 4), Int(r, 5), Int(r, 6), r.GetString(7))),
+            cancellationToken, parameters)).ToLookup(a => a.SpeechId, a => a.Row, StringComparer.Ordinal);
+
+        var rows = await ReadAsync(connection, $"""
+            SELECT st.speech_id, st.label, st.target, st.rationale, st.agreement_runs, st.total_runs,
+                   ARRAY(SELECT jsonb_array_elements_text(r.output->'stance'->'evidence')), r.model, r.prompt_version, r.created_at
+            {Stances}
+            """, r => new SpeechAnalysisRow(r.GetString(0), "ok", r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt16(4), r.GetInt16(5),
+                r.GetFieldValue<string[]>(6), r.GetString(7), r.GetString(8), r.GetFieldValue<DateTimeOffset>(9), [.. arguments[r.GetString(0)]]),
+            cancellationToken, parameters);
+
+        rows.AddRange(await ReadAsync(connection, $"""
+            SELECT DISTINCT ON (s.speech_id) s.speech_id, r.model, r.prompt_version, r.created_at
+            FROM analysis_runs r
+            JOIN speeches s ON s.speech_id = r.speech_id AND s.text_hash = r.text_hash
+            JOIN debates d USING (question_id, debate_date)
+            WHERE {BillDebates} AND r.model = $2 AND r.prompt_hash = $3 AND r.settings_hash = $4 AND r.status = 'invalid'
+              AND NOT EXISTS (SELECT 1 FROM stances st
+                              WHERE st.speech_id = s.speech_id AND st.model = $2 AND st.prompt_hash = $3 AND st.settings_hash = $4)
+            ORDER BY s.speech_id, r.created_at DESC
+            """, r => new SpeechAnalysisRow(r.GetString(0), "invalid", null, null, null, 0, 0, [], r.GetString(1), r.GetString(2),
+                r.GetFieldValue<DateTimeOffset>(3), []), cancellationToken, parameters));
+        return rows;
     }
 
     /// <summary>The latest snapshot version of each source.</summary>
@@ -227,6 +277,30 @@ public sealed class MaterializeStore(NpgsqlDataSource dataSource)
 
         await transaction.CommitAsync(cancellationToken);
         return sizes.Summary();
+    }
+
+    /// <summary>Replaces the analysis of every speech the API serves, in one transaction.</summary>
+    public async Task<int> WriteSpeechAnalysesAsync(IEnumerable<(string SpeechId, SpeechAnalysisPage Page)> analyses, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await Sql.ExecuteAsync(connection, "DELETE FROM speech_analysis_pages", cancellationToken);
+        var count = 0;
+        await using (var importer = await connection.BeginBinaryImportAsync("COPY speech_analysis_pages (speech_id, payload) FROM STDIN (FORMAT BINARY)", cancellationToken))
+        {
+            foreach (var (speechId, page) in analyses)
+            {
+                await importer.StartRowAsync(cancellationToken);
+                await importer.WriteAsync(speechId, NpgsqlDbType.Text, cancellationToken);
+                await importer.WriteAsync(JsonSerializer.Serialize(page, PagesJson.Compact.SpeechAnalysisPage), NpgsqlDbType.Json, cancellationToken);
+                count++;
+            }
+
+            await importer.CompleteAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return count;
     }
 
     /// <summary>Replaces every deputy page in one transaction.</summary>

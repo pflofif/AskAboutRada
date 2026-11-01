@@ -114,6 +114,36 @@ public class PageBuilderTests
         Assert.Equal("against", Assert.Single(bill.Speeches[1].OwnVotes).Choice);
     }
 
+    [Fact]
+    public void Speech_carries_the_model_analysis_with_only_the_verified_quotes()
+    {
+        var speeches = Builder().BuildBill("5599").Page.Stages[0].Speeches;
+
+        var analysis = speeches.Single(s => s.SpeechId == "s-boyko").Analysis!;
+        Assert.Equal(("ok", Sources.SpeechLlm, "ollama:qwen3:8b", "1.0.0"), (analysis.Status, analysis.Source, analysis.Model, analysis.PromptVersion));
+        var stance = analysis.Stance!;
+        Assert.Equal(("con", "bill", 2, 3), (stance.Label, stance.Target, stance.AgreementRuns, stance.TotalRuns));
+        Assert.Equal(["s-boyko.p1"], stance.EvidenceSegmentIds);
+        Assert.Equal(["exact", "snapped"], analysis.Arguments.Select(a => a.Verification));
+        Assert.Equal(new QuoteCounts(1, 1, 1), analysis.Quotes);
+
+        var invalid = speeches.Single(s => s.SpeechId == "s-guest").Analysis!;
+        Assert.Equal(("invalid", (StancePage?)null, 0), (invalid.Status, invalid.Stance, invalid.Arguments.Count));
+        Assert.Null(speeches.Single(s => s.SpeechId == "s-malyuska").Analysis);
+    }
+
+    [Fact]
+    public void Speech_pages_get_the_analyses_the_bill_pages_show()
+    {
+        var builder = Builder();
+
+        var analyses = builder.SpeechAnalyses().ToList();
+
+        Assert.Equal(["s-boyko", "s-guest"], analyses.Select(a => a.SpeechId).Order(StringComparer.Ordinal));
+        Assert.Equal(builder.BuildBill("5599").Page.Stages[0].Speeches.Single(s => s.SpeechId == "s-boyko").Analysis!.Stance!.Label,
+            analyses.Single(a => a.SpeechId == "s-boyko").Page.Stance!.Label);
+    }
+
     private static readonly DeputyVotes EmptyVotes = new([], new FactionAgreement(new Ratio(0, 0), new Ratio(0, 0), FactionMajority.Rule), [], Sources.Vote);
 
     private static PageBuilder Builder(string excerptSource = "Шановні колеги!") => new(new PageSources(
@@ -182,6 +212,18 @@ public class PageBuilderTests
             new Faction(1, "Фракція політичної партії \"СЛУГА НАРОДУ\"", FactionKind.Faction),
             new Faction(2, "Фракція політичної партії \"ОПОЗИЦІЙНА ПЛАТФОРМА-ЗА ЖИТТЯ\"", FactionKind.Faction),
             new Faction(9, "Депутатська група \"Платформа за життя та мир\" у Верховній Раді України", FactionKind.Group),
+        ],
+        Analyses:
+        [
+            // p7 is not a paragraph of the speech: it is left out of the evidence.
+            new SpeechAnalysisRow("s-boyko", "ok", "con", "bill", "Закликає не підтримувати.", 2, 3, ["p1", "p7"], "ollama:qwen3:8b", "1.0.0",
+                DateTimeOffset.UnixEpoch,
+            [
+                new AnalysisArgumentRow("Закон вибірковий.", "con", "s-boyko.p1", "цей законопроект", 16, 32, "exact"),
+                new AnalysisArgumentRow("Закон не про олігархів.", "con", "s-boyko.p1", "не про олігархів", 33, 49, "snapped"),
+                new AnalysisArgumentRow("Вигадане.", "con", null, null, null, null, "rejected"),
+            ]),
+            new SpeechAnalysisRow("s-guest", "invalid", null, null, null, 0, 0, [], "ollama:qwen3:8b", "1.0.0", DateTimeOffset.UnixEpoch, []),
         ],
         Provenance));
 

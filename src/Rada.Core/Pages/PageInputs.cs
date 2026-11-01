@@ -75,6 +75,27 @@ public sealed record PersonLinkRow(string PersonId, int RadaId, string Method);
 /// <param name="PortalId">The profile id; a deputy who changed surname has one profile and two roll-call ids.</param>
 public sealed record DeputyInfo(int RadaId, string FullName, int? PortalId, DateOnly? MandateBegin, DateOnly? MandateEnd, string? ProfileUrl);
 
+/// <summary>The stored analysis of a speech under the configuration the pages show (verify-quotes).</summary>
+/// <param name="Label">Null when <paramref name="Status"/> is invalid.</param>
+/// <param name="Evidence">The paragraphs the representative run based the stance on, as cited: p1, p2, …</param>
+/// <param name="Arguments">The arguments of the representative run, rejected quotes included.</param>
+public sealed record SpeechAnalysisRow(
+    string SpeechId,
+    string Status,
+    string? Label,
+    string? Target,
+    string? Rationale,
+    int AgreementRuns,
+    int TotalRuns,
+    IReadOnlyList<string> Evidence,
+    string Model,
+    string PromptVersion,
+    DateTimeOffset AnalyzedAt,
+    IReadOnlyList<AnalysisArgumentRow> Arguments);
+
+/// <param name="Verification">exact | snapped | rejected; a rejected quote has no segment, text or offsets.</param>
+public sealed record AnalysisArgumentRow(string Claim, string Polarity, string? SegmentId, string? Quote, int? CharStart, int? CharEnd, string Verification);
+
 /// <summary>Everything the pages are built from.</summary>
 public sealed record PageSources(
     IReadOnlyList<BillRow> Bills,
@@ -89,4 +110,5 @@ public sealed record PageSources(
     IReadOnlyList<DeputyInfo> Deputies,
     IReadOnlyList<FactionMembership> Memberships,
     IReadOnlyList<Faction> Factions,
+    IReadOnlyList<SpeechAnalysisRow> Analyses,
     PageProvenance Provenance);

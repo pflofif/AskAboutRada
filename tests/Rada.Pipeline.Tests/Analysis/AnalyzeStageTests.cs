@@ -1,6 +1,8 @@
+using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Rada.Analysis;
+using Rada.Core.Pages;
 using Rada.Data.Analysis;
 using Rada.Pipeline.Analysis;
 
@@ -130,6 +132,31 @@ public sealed class AnalyzeStageTests(PostgresFixture postgres) : IAsyncLifetime
         await VerifyAsync();
 
         Assert.Equal(before, await VerdictsAsync());
+    }
+
+    [Fact]
+    public async Task Pages_show_the_analyses_of_the_configuration_they_are_built_with()
+    {
+        var stats = await AnalyzeAsync(new EchoChatClient(), runs: 1);
+        await VerifyAsync();
+        var shown = AnalysisConfigurations.Ollama("qwen3:8b", new AnalysisSettings(0), PromptCatalog.SpeechAnalysisV1);
+
+        var built = await FixturePipeline.Materialize(_database, shown).RunAsync(CancellationToken.None);
+
+        Assert.Equal(stats["speeches"], built["speech_analyses"]);
+        var page = JsonSerializer.Deserialize((string)(await ScalarAsync("SELECT payload::text FROM bill_pages WHERE family_key = '5599'"))!, PagesJson.Compact.BillPage)!;
+        var analysed = page.Stages.SelectMany(s => s.Speeches).Where(s => s.Analysis is not null).ToList();
+        Assert.Equal((int)stats["speeches"], analysed.Count);
+        Assert.All(analysed, s =>
+        {
+            Assert.Equal(("ok", "pro", 1, 1, Sources.SpeechLlm), (s.Analysis!.Status, s.Analysis.Stance!.Label, s.Analysis.Stance.AgreementRuns, s.Analysis.Stance.TotalRuns, s.Analysis.Source));
+            Assert.Equal([s.SegmentIds[0]], s.Analysis.Stance.EvidenceSegmentIds);
+        });
+        Assert.Equal((long)analysed.Count, await ScalarAsync("SELECT count(*) FROM speech_analysis_pages"));
+
+        var other = await FixturePipeline.Materialize(_database, shown with { SettingsHash = new AnalysisSettings(0.7).Hash }).RunAsync(CancellationToken.None);
+
+        Assert.Equal(0, other["speech_analyses"]);
     }
 
     private Task<IReadOnlyDictionary<string, object>> AnalyzeAsync(

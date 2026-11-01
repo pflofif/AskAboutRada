@@ -58,7 +58,8 @@ public sealed record SpeechText(
     IReadOnlyList<SittingLink> Sittings,
     IReadOnlyList<SpeechParagraph> Paragraphs,
     IReadOnlyList<FactionInfo> Factions,
-    string Source);
+    string Source,
+    SpeechAnalysisPage? Analysis);
 
 /// <param name="Text">The paragraph as said (<c>segments.text</c>): never rewritten.</param>
 /// <param name="Notes">Stage directions inside the paragraph, such as "(Шум у залі)".</param>

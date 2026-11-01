@@ -1,8 +1,9 @@
 namespace Rada.Core.Pages;
 
-// The page contract: what `materialize` stores, the API serves and the web renders (README §8 without
-// the LLM fields). Every fact carries its source: rada_data (open data registers), parlamint
-// (transcripts) or vote (roll-call results). Times are Kyiv local time without an offset.
+// The page contract: what `materialize` stores, the API serves and the web renders (README §8; of the LLM
+// fields, so far the analysis of speeches, M3). Every fact carries its source: rada_data (open data registers),
+// parlamint (transcripts) or vote (roll-call results); a conclusion of a model is speech_llm.
+// Times are Kyiv local time without an offset.
 
 /// <summary>Sources a fact can come from.</summary>
 public static class Sources
@@ -10,6 +11,9 @@ public static class Sources
     public const string RadaData = "rada_data";
     public const string ParlaMint = "parlamint";
     public const string Vote = "vote";
+
+    /// <summary>A conclusion of a language model about a speech (M3): not a fact, and labelled so.</summary>
+    public const string SpeechLlm = "speech_llm";
 }
 
 /// <summary>A faction, a group or "Позафракційні"; pages list the ones they mention and refer to them by code.</summary>
@@ -110,7 +114,37 @@ public sealed record SpeechPage(
     string Excerpt,
     string Alignment,
     SpeakerRef Speaker,
-    IReadOnlyList<OwnVote> OwnVotes);
+    IReadOnlyList<OwnVote> OwnVotes,
+    SpeechAnalysisPage? Analysis);
+
+/// <summary>
+/// What a local language model read in the speech (M3), under the configuration the pages show. A conclusion of a model,
+/// not a fact: the site shows it only when asked to, with that label. Only arguments whose quote was found in the
+/// transcript are listed, and each quote is the transcript's own text.
+/// </summary>
+/// <param name="Status">ok; invalid when the model gave no valid output.</param>
+/// <param name="Quotes">The quotes of the representative run: found as written, found nearly so, rejected.</param>
+public sealed record SpeechAnalysisPage(
+    string Status,
+    StancePage? Stance,
+    IReadOnlyList<ArgumentPage> Arguments,
+    QuoteCounts Quotes,
+    string Model,
+    string PromptVersion,
+    DateTimeOffset AnalyzedAt,
+    string Source);
+
+/// <param name="Label">pro | con | conditional | neutral | unclear, about the subject of the debate (in a cancellation, the law itself).</param>
+/// <param name="Target">bill (about the subject) | procedure | other_bill; a speech not about the subject has no stance on it, so its label is unclear.</param>
+/// <param name="AgreementRuns">Runs that gave this label, of <paramref name="TotalRuns"/>.</param>
+/// <param name="EvidenceSegmentIds">The paragraphs the stance is based on.</param>
+public sealed record StancePage(string Label, string Target, string Rationale, int AgreementRuns, int TotalRuns, IReadOnlyList<string> EvidenceSegmentIds);
+
+/// <param name="Quote">The transcript's text: <c>segments.text</c> from <paramref name="CharStart"/> to <paramref name="CharEnd"/>.</param>
+/// <param name="Verification">exact, or snapped when the model's quote differed slightly and was replaced with the transcript's words.</param>
+public sealed record ArgumentPage(string Claim, string Polarity, string SegmentId, string Quote, int CharStart, int CharEnd, string Verification);
+
+public sealed record QuoteCounts(int Exact, int Snapped, int Rejected);
 
 /// <param name="RadaIds">Roll-call ids; empty for guests (ministers and others who are not deputies).</param>
 /// <param name="DeputyPage">The roll-call id of the speaker's deputy page.</param>

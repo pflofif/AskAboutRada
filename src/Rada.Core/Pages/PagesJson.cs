@@ -16,6 +16,7 @@ namespace Rada.Core.Pages;
 [JsonSerializable(typeof(DeputyVoteList))]
 [JsonSerializable(typeof(SpeechText))]
 [JsonSerializable(typeof(SiteMeta))]
+[JsonSerializable(typeof(SpeechAnalysisPage))]
 public sealed partial class PagesJson : JsonSerializerContext
 {
     /// <summary>Compact output, for storage and the API.</summary>

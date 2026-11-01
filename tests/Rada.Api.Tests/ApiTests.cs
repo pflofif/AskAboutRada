@@ -135,6 +135,20 @@ public sealed class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task Speech_comes_with_the_analysis_its_bill_page_shows()
+    {
+        var bill = await GetAsync("/api/bills/5599", PagesJson.Compact.BillPage);
+        var analysed = bill.Stages.SelectMany(s => s.Speeches).First(s => s.Analysis is { Arguments.Count: > 0 });
+
+        var speech = await GetAsync($"/api/speeches/{Uri.EscapeDataString(analysed.SpeechId)}", PagesJson.Compact.SpeechText);
+
+        var analysis = speech.Analysis!;
+        Assert.Equal((Sources.SpeechLlm, "ollama:echo", analysed.Analysis!.Stance!.Label), (analysis.Source, analysis.Model, analysis.Stance!.Label));
+        var argument = analysis.Arguments[0];
+        Assert.Equal(argument.Quote, speech.Paragraphs.Single(p => p.SegmentId == argument.SegmentId).Text[argument.CharStart..argument.CharEnd]);
+    }
+
+    [Fact]
     public async Task Meta_tells_what_the_pages_were_built_from()
     {
         var meta = await GetAsync("/api/meta", PagesJson.Compact.SiteMeta);

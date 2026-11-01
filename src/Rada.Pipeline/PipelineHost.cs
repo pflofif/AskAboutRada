@@ -86,7 +86,9 @@ internal static partial class PipelineHost
             builder.Services.AddSingleton<ReportStore>();
             builder.Services.AddSingleton<QualityReportStage>();
             builder.Services.AddSingleton<MaterializeStore>();
-            builder.Services.AddSingleton<MaterializeStage>();
+            builder.Services.AddSingleton(services => new MaterializeStage(
+                services.GetRequiredService<MaterializeStore>(), services.GetRequiredService<TimeProvider>(),
+                services.GetRequiredService<ILogger<MaterializeStage>>(), AnalysisConfigurations.ForPages(builder.Configuration)));
             builder.Services.AddSingleton<GoldSampleStage>();
             builder.Services.AddSingleton<AnalysisStore>();
             builder.Services.AddSingleton<VerifyQuotesStage>();

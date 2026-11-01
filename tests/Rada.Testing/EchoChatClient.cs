@@ -2,13 +2,13 @@ using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Rada.Core.Analysis;
 
-namespace Rada.Pipeline.Tests.Analysis;
+namespace Rada.Testing;
 
 /// <summary>
 /// A stand-in for the model: one argument quoting the first six words of p1 as the model saw them, and the stance pro,
 /// or con for a seed in <see cref="ConSeeds"/>. <see cref="Fail"/> makes the given call (from 1) throw.
 /// </summary>
-internal sealed class EchoChatClient : IChatClient
+public sealed class EchoChatClient : IChatClient
 {
     public int Calls { get; private set; }
 

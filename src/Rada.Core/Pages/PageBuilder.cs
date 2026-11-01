@@ -1,3 +1,4 @@
+using Rada.Core.Analysis;
 using Rada.Core.Factions;
 using Rada.Core.OpenData;
 
@@ -11,8 +12,8 @@ public sealed record BillPageRecord(string FamilyKey, string Title, IReadOnlyLis
 public sealed record DeputyPageRecord(int RadaId, IReadOnlyList<int> RadaIds, string? PersonId, string FullName, string Names, int Speeches, DeputyPage Page);
 
 /// <summary>
-/// Builds bill family pages and deputy pages from rows read set-based (README §8 without the LLM
-/// fields). Pure: no IO, the same rows give the same pages.
+/// Builds bill family pages and deputy pages from rows read set-based (README §8; of the LLM fields, the
+/// analysis of speeches). Pure: no IO, the same rows give the same pages.
 /// </summary>
 public sealed class PageBuilder
 {
@@ -30,6 +31,8 @@ public sealed class PageBuilder
     private readonly ILookup<(long, DateOnly), SpeechRow> _speechesByDebate;
     private readonly ILookup<string, SpeechRow> _speechesByPerson;
     private readonly ILookup<string, OwnVoteRow> _ownVotes;
+    private readonly Dictionary<string, SpeechAnalysisRow> _analyses;
+    private readonly IReadOnlyList<SpeechRow> _speeches;
     private readonly ILookup<string, PersonLinkRow> _linksByPerson;
     private readonly ILookup<int, PersonLinkRow> _linksByRadaId;
     private readonly Dictionary<int, int> _pageIdByRadaId;
@@ -50,6 +53,8 @@ public sealed class PageBuilder
         _speechesByDebate = sources.Speeches.ToLookup(s => (s.QuestionId, s.Date));
         _speechesByPerson = sources.Speeches.ToLookup(s => s.PersonId, StringComparer.Ordinal);
         _ownVotes = sources.OwnVotes.ToLookup(v => v.SpeechId, StringComparer.Ordinal);
+        _analyses = sources.Analyses.ToDictionary(a => a.SpeechId, StringComparer.Ordinal);
+        _speeches = sources.Speeches;
         _linksByPerson = sources.PersonLinks.ToLookup(l => l.PersonId, StringComparer.Ordinal);
         _linksByRadaId = sources.PersonLinks.ToLookup(l => l.RadaId);
         _factions = sources.Factions.ToDictionary(f => f.Code);
@@ -244,7 +249,36 @@ public sealed class PageBuilder
             Excerpt(s.FirstParagraph),
             s.AllDirect ? "direct" : "fill",
             Speaker(s.PersonId, s.PersonName, links, deputyPage, _timeline, s.Date, s.At),
-            OwnVotes(s));
+            OwnVotes(s),
+            _analyses.TryGetValue(s.SpeechId, out var analysis) ? AnalysisPage(analysis, s.SegmentIds) : null);
+    }
+
+    /// <summary>The analysis of every speech that has one, for the speech pages of the API.</summary>
+    public IEnumerable<(string SpeechId, SpeechAnalysisPage Page)> SpeechAnalyses() =>
+        _speeches.Where(s => _analyses.ContainsKey(s.SpeechId)).Select(s => (s.SpeechId, AnalysisPage(_analyses[s.SpeechId], s.SegmentIds)));
+
+    /// <summary>
+    /// The analysis as pages show it: the cited evidence paragraphs become segment ids, and only arguments whose quote
+    /// was found in the transcript are listed.
+    /// </summary>
+    public static SpeechAnalysisPage AnalysisPage(SpeechAnalysisRow row, IReadOnlyList<string> segmentIds)
+    {
+        var stance = row is { Label: { } label, Target: { } target }
+            ? new StancePage(label, target, row.Rationale ?? "", row.AgreementRuns, row.TotalRuns,
+                [.. row.Evidence.Select(p => OutputValidator.ParagraphIndex(p, segmentIds.Count)).OfType<int>().Distinct().Select(i => segmentIds[i])])
+            : null;
+        var arguments = row.Arguments
+            .Where(a => a.Verification != "rejected")
+            .Select(a => a is { SegmentId: { } segment, Quote: { } quote, CharStart: { } start, CharEnd: { } end }
+                ? new ArgumentPage(a.Claim, a.Polarity, segment, quote, start, end, a.Verification)
+                : null)
+            .OfType<ArgumentPage>()
+            .ToList();
+        var counts = new QuoteCounts(
+            row.Arguments.Count(a => a.Verification == "exact"),
+            row.Arguments.Count(a => a.Verification == "snapped"),
+            row.Arguments.Count(a => a.Verification == "rejected"));
+        return new SpeechAnalysisPage(row.Status, stance, arguments, counts, row.Model, row.PromptVersion, row.AnalyzedAt, Sources.SpeechLlm);
     }
 
     private List<OwnVote> OwnVotes(SpeechRow s) =>
