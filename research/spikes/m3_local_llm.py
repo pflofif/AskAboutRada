@@ -2,8 +2,8 @@
 
 For a sample of speeches exported from the database (JSON, see m3_sample.sql) it:
   1. masks the speaker's own name and faction names (map back to the original offsets);
-  2. asks a local Ollama model for stance + up to 3 arguments with verbatim quotes (prompt drafts 1 to 6;
-     prompt v1 is draft 6: draft 1 with the claim, procedure and irony edits),
+  2. asks a local Ollama model for stance + up to 3 arguments with verbatim quotes (prompt drafts 1 to 7;
+     prompt v1 is draft 6: draft 1 with the claim, procedure and irony edits; draft 7 adds the quote edit),
      with a JSON schema as structured output and one repair attempt on invalid output;
   3. verifies every quote as README §7.8: exact / snapped (word-level Smith-Waterman >= 0.90,
      length ratio 0.8-1.25) / rejected;
@@ -12,7 +12,7 @@ For a sample of speeches exported from the database (JSON, see m3_sample.sql) it
 Standard library only: Ollama over HTTP on localhost.
 
 Usage: python -I -X utf8 research/spikes/m3_local_llm.py sample.json out.jsonl
-         [--prompt draft1|…|draft6] [--model qwen3:8b] [--runs 1] [--temperature 0] [--think]
+         [--prompt draft1|…|draft7] [--model qwen3:8b] [--runs 1] [--temperature 0] [--think]
          [--limit N] [--group family-5599] [--ids ids.txt]
        python -I -X utf8 research/spikes/m3_local_llm.py --summary out.jsonl
 """
@@ -135,12 +135,19 @@ EDITS = {
                "   Іронію, сарказм і риторичні пропозиції не переказуй як справжні вимоги: передай, що промовець "
                "насправді стверджує.\n"
                "   Якщо аргументів по суті немає (подяка, процедура, запитання) — поверни порожній список.")],
+    # 5. After edit 1 the model trims quotes to fit the claim: words left out inside, so short quotes miss the
+    #    0.90 similarity (not_found 2 -> 9 on the 92 speeches).
+    "quote": [("   - quote.text: ДОСЛІВНИЙ фрагмент цього абзацу від 4 до 40 слів — скопіюй символ у символ, без змін, "
+               "перекладу, скорочень і без «…» всередині.",
+               "   - quote.text: ДОСЛІВНИЙ суцільний фрагмент цього абзацу від 4 до 40 слів — скопіюй символ у символ, "
+               "не пропускаючи слів усередині, і не підганяй його під claim; без змін, перекладу, скорочень і без «…» всередині.")],
 }
 DRAFTS = {
     "draft3": ["claim"],
     "draft4": ["claim", "procedure"],
     "draft5": ["claim", "procedure", "cancel"],
     "draft6": ["claim", "procedure", "irony"],
+    "draft7": ["claim", "procedure", "irony", "quote"],
 }
 
 
