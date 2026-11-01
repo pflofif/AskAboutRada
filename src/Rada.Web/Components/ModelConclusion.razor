@@ -1,0 +1,35 @@
+@* What a language model read in a speech, marked as its conclusion: the stance, and the arguments with quotes from the transcript. *@
+@if (Analysis is { Stance: { } stance } analysis)
+{
+    <div class="model">
+        <p class="stance">
+            <span class="badge" title="@Labels.ModelNote(analysis)">висновок моделі</span>
+            <span class="label @stance.Label">@Labels.Stance(stance.Label, stance.Target)</span>@(AboutTheLaw && stance.Target == "bill" ? " щодо закону" : "")
+            <span class="agreement" title="Прогонів моделі з цією міткою з усіх прогонів">@stance.AgreementRuns/@stance.TotalRuns</span>
+        </p>
+        @if (ShowRationale && stance.Rationale.Length > 0)
+        {
+            <p class="rationale">@stance.Rationale</p>
+        }
+        @if (analysis.Arguments.Count > 0)
+        {
+            <ul class="arguments">
+                @foreach (var argument in analysis.Arguments)
+                {
+                    <li>@argument.Claim <a class="quote" href="@($"{Links.Speech(SpeechId)}#{argument.SegmentId}")">«@argument.Quote»</a></li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public SpeechAnalysisPage? Analysis { get; set; }
+
+    [Parameter, EditorRequired] public string SpeechId { get; set; } = "";
+
+    /// <summary>A debate on a resolution cancelling the adoption of a law: the stance is about the law itself.</summary>
+    [Parameter] public bool AboutTheLaw { get; set; }
+
+    [Parameter] public bool ShowRationale { get; set; }
+}

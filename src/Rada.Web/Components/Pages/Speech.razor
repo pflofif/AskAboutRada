@@ -1,6 +1,7 @@
 @page "/speeches/{SpeechId}"
 @inject RadaApiClient Api
 @inject NavigationManager Navigation
+@inject SiteOptions Site
 
 @if (_speech is not null)
 {
@@ -27,11 +28,26 @@
             }
         </p>
 
+        @if (Site.ShowModelConclusions)
+        {
+            <ModelConclusion Analysis="_speech.Analysis" SpeechId="@_speech.SpeechId" AboutTheLaw="@(_speech.Stage == "CANCEL")" ShowRationale="true" />
+        }
+
         <div class="paragraphs">
             @foreach (var p in _speech.Paragraphs)
             {
                 <p id="@p.SegmentId" lang="@(p.Lang == "ru" ? "ru" : "uk")">
-                    @p.Text
+                    @foreach (var piece in Marks.Split(p.Text, Quotes(p.SegmentId)))
+                    {
+                        if (piece.Marked)
+                        {
+                            <mark>@piece.Text</mark>
+                        }
+                        else
+                        {
+                            <text>@piece.Text</text>
+                        }
+                    }
                     @foreach (var note in p.Notes)
                     {
                         <span class="stage-note">@note</span>
@@ -42,7 +58,7 @@
         </div>
         <p class="note">
             Текст — дослівно зі стенограми (корпус ParlaMint-UA 4.0.1); ремарки зали винесено окремо, як їх розмічено в корпусі.
-            Абзаци мають ідентифікатори ParlaMint (¶), на які посилатимуться цитати.
+            Абзаци мають ідентифікатори ParlaMint (¶), на які посилаються цитати.
         </p>
     </article>
 }
@@ -66,6 +82,12 @@
 
         _factions = _speech.Factions.ToDictionary(f => f.Code, f => f.ShortName);
     }
+
+    /// <summary>Where the model's verified quotes are in a paragraph; none unless the site shows conclusions of the model.</summary>
+    private IEnumerable<(int Start, int End)> Quotes(string segmentId) =>
+        Site.ShowModelConclusions && _speech?.Analysis is { } analysis
+            ? analysis.Arguments.Where(a => a.SegmentId == segmentId).Select(a => (a.CharStart, a.CharEnd))
+            : [];
 
     private string SpeakerFaction(SpeakerRef speaker) =>
         speaker.RadaIds.Count == 0 ? "гість"

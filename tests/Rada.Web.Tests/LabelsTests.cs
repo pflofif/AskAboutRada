@@ -2,6 +2,7 @@ extern alias web;
 
 using Labels = web::Rada.Web.Labels;
 using Links = web::Rada.Web.Links;
+using Marks = web::Rada.Web.Marks;
 
 namespace Rada.Web.Tests;
 
@@ -26,4 +27,27 @@ public class LabelsTests
     [Fact]
     public void Unknown_codes_are_shown_as_they_are() =>
         Assert.Equal(("NEW", "something"), (Labels.Stage("NEW"), Labels.VoteKind("something")));
+
+    [Theory]
+    [InlineData("pro", "bill", "за")]
+    [InlineData("con", "bill", "проти")]
+    [InlineData("unclear", "procedure", "про процедуру")]
+    [InlineData("pro", "other_bill", "про інше")]
+    public void Stance_of_a_speech_not_about_the_subject_names_what_it_is_about(string label, string target, string expected) =>
+        Assert.Equal(expected, Labels.Stance(label, target));
+
+    [Fact]
+    public void Quotes_split_a_paragraph_without_changing_a_character()
+    {
+        const string Text = "Шановні колеги, цей закон обмежить вплив олігархів.";
+
+        var pieces = Marks.Split(Text, [(16, 25), (20, 34), (41, 1000)]);
+
+        Assert.Equal(Text, string.Concat(pieces.Select(p => p.Text)));
+        Assert.Equal(["цей закон обмежить", "олігархів."], pieces.Where(p => p.Marked).Select(p => p.Text));
+    }
+
+    [Fact]
+    public void Paragraph_without_quotes_is_one_piece() =>
+        Assert.Equal("Дякую.", Assert.Single(Marks.Split("Дякую.", [])).Text);
 }

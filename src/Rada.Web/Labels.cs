@@ -1,4 +1,5 @@
 using System.Globalization;
+using Rada.Core.Pages;
 
 namespace Rada.Web;
 
@@ -87,6 +88,26 @@ public static class Labels
         false => "✘ не прийнято",
         null => "",
     };
+
+    /// <summary>A speech's stance as a model read it; a speech not about the subject has none on it.</summary>
+    public static string Stance(string label, string target) => target switch
+    {
+        "procedure" => "про процедуру",
+        "other_bill" => "про інше",
+        _ => label switch
+        {
+            "pro" => "за",
+            "con" => "проти",
+            "conditional" => "за умови",
+            "neutral" => "нейтрально",
+            "unclear" => "неясно",
+            _ => label,
+        },
+    };
+
+    /// <summary>The model and prompt behind a conclusion, without the provider prefix, and a reminder that its quality is not measured yet.</summary>
+    public static string ModelNote(SpeechAnalysisPage analysis) =>
+        $"{analysis.Model[(analysis.Model.IndexOf(':', StringComparison.Ordinal) + 1)..]} · промпт {analysis.PromptVersion} · якість ще не виміряно";
 
     public static string Date(DateOnly date) => date.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
 

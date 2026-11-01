@@ -28,7 +28,7 @@ public sealed class SiteFixture : IAsyncLifetime
     {
         await _postgres.InitializeAsync();
         _database = await _postgres.CreateMigratedDatabaseAsync();
-        await FixturePipeline.RunAsync(_database, _review);
+        await FixturePipeline.RunAsync(_database, _review, analyse: true);
 
         Api = new WebApplicationFactory<ApiProgram>()
             .WithWebHostBuilder(host => host.UseSetting("ConnectionStrings:rada", _database.ConnectionString));

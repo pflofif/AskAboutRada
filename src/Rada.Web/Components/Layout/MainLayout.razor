@@ -1,4 +1,5 @@
 @inherits LayoutComponentBase
+@inject SiteOptions Site
 
 <header class="site">
     <div class="wrap">
@@ -19,6 +20,9 @@
     <div class="wrap">
         Стенограми: корпус <a href="http://hdl.handle.net/11356/1900">ParlaMint-UA 4.0.1</a> (CLARIN.SI, CC BY 4.0).
         Голосування, депутати, законопроєкти: <a href="https://data.rada.gov.ua/open/data">відкриті дані Верховної Ради України</a>.
-        Лише факти з даних, без висновків моделей. <a href="/about">Як це зроблено</a>.
+        @(Site.ShowModelConclusions
+            ? "Факти — з даних; висновки мовної моделі позначено окремо, їхню точність ще не виміряно."
+            : "Лише факти з даних, без висновків моделей.")
+        <a href="/about">Як це зроблено</a>.
     </div>
 </footer>

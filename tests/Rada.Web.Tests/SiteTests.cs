@@ -145,6 +145,41 @@ public sealed class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
     }
 
     [Fact]
+    public async Task Conclusions_of_the_model_stay_hidden_unless_the_site_is_asked_to_show_them()
+    {
+        var speech = await AnalysedSpeechAsync();
+
+        var bill = await PageAsync("/bills/5599");
+        var page = await PageAsync($"/speeches/{Uri.EscapeDataString(speech.SpeechId)}");
+
+        Assert.DoesNotContain("висновок моделі", bill, StringComparison.Ordinal);
+        Assert.DoesNotContain("висновок моделі", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("<mark>", page, StringComparison.Ordinal);
+        Assert.Contains("Лише факти з даних, без висновків моделей.", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Shown_conclusions_of_the_model_are_labelled_and_quote_the_transcript()
+    {
+        var speech = await AnalysedSpeechAsync();
+        var argument = speech.Analysis!.Arguments[0];
+        using var shown = site.Web.WithWebHostBuilder(host => host.UseSetting("Site:ShowModelConclusions", "true"));
+        using var client = shown.CreateClient();
+
+        var bill = await client.GetStringAsync(new Uri("/bills/5599", UriKind.Relative));
+        var page = await client.GetStringAsync(new Uri($"/speeches/{Uri.EscapeDataString(speech.SpeechId)}", UriKind.Relative));
+
+        Assert.Contains("висновок моделі", bill, StringComparison.Ordinal);
+        Assert.Contains("echo · промпт 1.0.0 · якість ще не виміряно", bill, StringComparison.Ordinal);
+        Assert.Contains("<span class=\"label pro\">за</span>", bill, StringComparison.Ordinal);
+        Assert.Contains("1/1", bill, StringComparison.Ordinal);
+        Assert.Contains($"<mark>{System.Net.WebUtility.HtmlEncode(argument.Quote)}</mark>", page, StringComparison.Ordinal);
+        Assert.Contains(System.Net.WebUtility.HtmlEncode(speech.Analysis.Stance!.Rationale), page, StringComparison.Ordinal);
+        Assert.Contains("висновки мовної моделі позначено окремо", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("без висновків моделей", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Search_finds_a_deputy_by_an_earlier_name()
     {
         var html = await PageAsync($"/?q={Uri.EscapeDataString("Рябуха")}");
@@ -181,6 +216,15 @@ public sealed class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains("--ink:", css, StringComparison.Ordinal);
+    }
+
+    /// <summary>A speech of 5599 with a verified quote, as the API gives it in full.</summary>
+    private async Task<SpeechText> AnalysedSpeechAsync()
+    {
+        using var api = site.Api.CreateClient();
+        var bill = JsonSerializer.Deserialize(await api.GetStringAsync(new Uri("/api/bills/5599", UriKind.Relative)), PagesJson.Compact.BillPage)!;
+        var speech = bill.Stages.SelectMany(s => s.Speeches).First(s => s.Analysis is { Arguments.Count: > 0 });
+        return JsonSerializer.Deserialize(await api.GetStringAsync(new Uri($"/api/speeches/{Uri.EscapeDataString(speech.SpeechId)}", UriKind.Relative)), PagesJson.Compact.SpeechText)!;
     }
 
     private async Task<string> PageAsync(string path)

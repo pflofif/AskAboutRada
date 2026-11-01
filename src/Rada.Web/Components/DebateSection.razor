@@ -77,6 +77,10 @@
                         <span class="words">@Labels.Count(speech.Words, "слово", "слова", "слів")</span>
                     </p>
                     <blockquote>@speech.Excerpt</blockquote>
+                    @if (Site.ShowModelConclusions)
+                    {
+                        <ModelConclusion Analysis="speech.Analysis" SpeechId="@speech.SpeechId" AboutTheLaw="@(Stage.Stage == "CANCEL")" />
+                    }
                     <p class="meta">
                         <a href="@Links.Speech(speech.SpeechId)">Повний текст</a>
                         @foreach (var own in speech.OwnVotes)
@@ -95,6 +99,8 @@
 </section>
 
 @code {
+    [Inject] private SiteOptions Site { get; set; } = null!;
+
     [Parameter, EditorRequired] public StagePage Stage { get; set; } = null!;
 
     [Parameter, EditorRequired] public string FamilyKey { get; set; } = "";

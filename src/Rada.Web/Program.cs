@@ -20,6 +20,7 @@ builder.Services.AddRazorComponents();
 // Razor components take the HtmlEncoder service as registered, so WebEncoderOptions would not reach them.
 builder.Services.AddSingleton(HtmlEncoder.Create(UnicodeRanges.All));
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton(new SiteOptions(builder.Configuration.GetValue("Site:ShowModelConclusions", false)));
 builder.Services.AddHttpClient<RadaApiClient>(http =>
     http.BaseAddress = new Uri(builder.Configuration["Api:BaseUrl"] ?? throw new InvalidOperationException("Api:BaseUrl is not set.")));
 
