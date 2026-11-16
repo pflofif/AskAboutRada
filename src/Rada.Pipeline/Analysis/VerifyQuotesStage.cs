@@ -60,7 +60,7 @@ public sealed partial class VerifyQuotesStage(AnalysisStore store, ILogger<Verif
 
             await store.ReplaceVerdictsAsync(configuration, stances, arguments, cancellationToken);
 
-            var rejected = arguments.Count(a => a.Check.Verification == QuoteVerification.Rejected);
+            var rejected = arguments.Count(a => a.Check is RejectedQuote);
             var detached = runsByInput.Where(r => !verifiedInputs.Contains(r.Key)).Sum(r => r.Value.Count);
             stats[name] = new Dictionary<string, object>
             {
@@ -71,7 +71,7 @@ public sealed partial class VerifyQuotesStage(AnalysisStore store, ILogger<Verif
                 ["targets"] = Counts(stances.Select(s => DbCodes.Of(s.Result.Target))),
                 ["arguments"] = arguments.Count,
                 ["quotes"] = Counts(arguments.Select(a => DbCodes.Of(a.Check.Verification))),
-                ["rejected_reasons"] = Counts(arguments.Where(a => a.Check.Reason is not null).Select(a => a.Check.Reason!)),
+                ["rejected_reasons"] = Counts(arguments.Select(a => a.Check).OfType<RejectedQuote>().Select(r => r.Reason)),
                 ["rejected_share"] = arguments.Count == 0 ? 0 : Math.Round((double)rejected / arguments.Count, 4),
             };
             LogVerified(logger, name, stances.Count, arguments.Count, rejected, arguments.Count == 0 ? 0 : (double)rejected / arguments.Count, detached);

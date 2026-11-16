@@ -132,6 +132,30 @@ public sealed class AnalysisStoreTests(PostgresFixture postgres) : IAsyncLifetim
     }
 
     [Fact]
+    public async Task Each_kind_of_quote_check_fills_its_own_columns_and_leaves_the_rest_null()
+    {
+        var item = (await QueueAsync(["5599"]))[0];
+        var runId = await _store.WriteRunAsync(Sampled, Run(item, "input-a", 1, AnalysisRunStatus.Ok), CancellationToken.None);
+        var argument = Output.Arguments[0];
+        var segmentId = item.Paragraphs[0].SegmentId;
+
+        await _store.ReplaceVerdictsAsync(Sampled, [Stance(item, "input-a", runId)],
+        [
+            new ArgumentRow(runId, 0, item.SpeechId, argument, new ExactQuote(0, "шановні колеги", 0, 14, "relocated,trimmed"), segmentId),
+            new ArgumentRow(runId, 1, item.SpeechId, argument, new SnappedQuote(0, "шановні колеги", 0, 14, 0.923), segmentId),
+            new ArgumentRow(runId, 2, item.SpeechId, argument, new RejectedQuote("ellipsis"), null),
+        ], CancellationToken.None);
+
+        // concat() writes a null as an empty string: verification|quote|char_start|char_end|similarity|note|reason.
+        Assert.Equal(
+            ["exact|шановні колеги|0|14|1|relocated,trimmed|", "snapped|шановні колеги|0|14|0.923||", "rejected||||||ellipsis"],
+            (string[])(await ScalarAsync($"""
+                SELECT array_agg(concat(verification, '|', quote, '|', char_start, '|', char_end, '|', similarity, '|', note, '|', reason) ORDER BY ord)
+                FROM arguments WHERE run_id = {runId}
+                """))!);
+    }
+
+    [Fact]
     public async Task Rebuilding_debates_keeps_the_analyses_and_gives_the_speeches_the_same_input()
     {
         var factions = await _store.ReadFactionNamesAsync(CancellationToken.None);
@@ -183,7 +207,7 @@ public sealed class AnalysisStoreTests(PostgresFixture postgres) : IAsyncLifetim
         ArgumentRow Row(int ord, ArgumentOutput argument)
         {
             var check = QuoteVerifier.Verify(argument.Quote.Paragraph, argument.Quote.Text, paragraphs);
-            return new ArgumentRow(runId, ord, item.SpeechId, argument, check, check.Paragraph is { } p ? paragraphs[p].SegmentId : null);
+            return new ArgumentRow(runId, ord, item.SpeechId, argument, check, check is KeptQuote kept ? paragraphs[kept.Paragraph].SegmentId : null);
         }
     }
 

@@ -37,9 +37,10 @@ public class SpeechVerdictsTests
         ])!;
 
         var (masked, relocated, invented) = (verdict.Arguments[0], verdict.Arguments[1], verdict.Arguments[2]);
-        Assert.Equal((QuoteVerification.Exact, "s.p1", "фракція \"Голос\" підтримає цей законопроект"), (masked.Check.Verification, masked.SegmentId, masked.Check.Quote));
-        Assert.Equal((QuoteVerification.Exact, "s.p2", "relocated"), (relocated.Check.Verification, relocated.SegmentId, relocated.Check.Note));
-        Assert.Equal((QuoteVerification.Rejected, (string?)null), (invented.Check.Verification, invented.SegmentId));
+        Assert.Equal(("s.p1", "фракція \"Голос\" підтримає цей законопроект"), (masked.SegmentId, Assert.IsType<ExactQuote>(masked.Check).Quote));
+        Assert.Equal(("s.p2", "relocated"), (relocated.SegmentId, Assert.IsType<ExactQuote>(relocated.Check).Note));
+        Assert.Equal(new RejectedQuote("not_found"), invented.Check);
+        Assert.Null(invented.SegmentId);
     }
 
     [Fact]

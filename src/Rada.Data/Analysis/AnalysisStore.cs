@@ -237,9 +237,14 @@ public sealed class AnalysisStore(NpgsqlDataSource dataSource)
             ["run_id", "ord", "speech_id", "claim", "polarity", "paragraph", "quote_model", "segment_id", "quote", "char_start", "char_end",
              "verification", "reason", "note", "similarity"],
             arguments,
-            a => [a.RunId, (short)a.Ord, a.SpeechId, a.Argument.Claim, DbCodes.Of(a.Argument.Polarity), a.Argument.Quote.Paragraph, a.Argument.Quote.Text,
-                  a.SegmentId, a.Check.Quote, a.Check.CharStart, a.Check.CharEnd, DbCodes.Of(a.Check.Verification), a.Check.Reason, a.Check.Note,
-                  (float?)a.Check.Similarity],
+            a =>
+            {
+                // A kept quote fills the span columns, a rejection only the reason; the rest stay null.
+                var kept = a.Check as KeptQuote;
+                return [a.RunId, (short)a.Ord, a.SpeechId, a.Argument.Claim, DbCodes.Of(a.Argument.Polarity), a.Argument.Quote.Paragraph, a.Argument.Quote.Text,
+                        a.SegmentId, kept?.Quote, kept?.CharStart, kept?.CharEnd, DbCodes.Of(a.Check.Verification), (a.Check as RejectedQuote)?.Reason,
+                        (a.Check as ExactQuote)?.Note, (float?)kept?.Similarity];
+            },
             cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);

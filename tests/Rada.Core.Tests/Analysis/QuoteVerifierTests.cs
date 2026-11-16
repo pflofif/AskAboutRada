@@ -22,11 +22,11 @@ public partial class QuoteVerifierTests
     [Fact]
     public void Exact_quote_is_verified_with_its_offsets()
     {
-        var check = QuoteVerifier.Verify("p1", "законопроект 5599 щодо олігархів", Speech(Reporter));
+        var check = Assert.IsType<ExactQuote>(QuoteVerifier.Verify("p1", "законопроект 5599 щодо олігархів", Speech(Reporter)));
 
-        Assert.Equal(QuoteVerification.Exact, check.Verification);
         Assert.Equal("законопроект 5599 щодо олігархів", check.Quote);
-        Assert.Equal(check.Quote, Reporter[check.CharStart!.Value..check.CharEnd!.Value]);
+        Assert.Equal(check.Quote, Reporter[check.CharStart..check.CharEnd]);
+        Assert.Equal((0, 1.0, (string?)null), (check.Paragraph, check.Similarity, check.Note));
     }
 
     [Fact]
@@ -43,20 +43,20 @@ public partial class QuoteVerifierTests
         // The v1 failure: the text is from the 2021-07-13 session, the citation points to 2021-07-01.
         var check = QuoteVerifier.Verify("p1", "боротися з олігархічними капіталами", Speech(Reporter));
 
-        Assert.Equal(("not_found", QuoteVerification.Rejected), (check.Reason, check.Verification));
+        Assert.Equal(new RejectedQuote("not_found"), check);
     }
 
     [Fact]
     public void Paragraph_the_speech_does_not_have_is_rejected()
     {
-        Assert.Equal("no_paragraph", QuoteVerifier.Verify("p2", "законопроект 5599 щодо олігархів", Speech(Reporter)).Reason);
-        Assert.Equal("no_paragraph", QuoteVerifier.Verify("u102.p1", "законопроект 5599 щодо олігархів", Speech(Reporter)).Reason);
+        Assert.Equal(new RejectedQuote("no_paragraph"), QuoteVerifier.Verify("p2", "законопроект 5599 щодо олігархів", Speech(Reporter)));
+        Assert.Equal(new RejectedQuote("no_paragraph"), QuoteVerifier.Verify("u102.p1", "законопроект 5599 щодо олігархів", Speech(Reporter)));
     }
 
     [Fact]
     public void Fabricated_quote_is_rejected()
     {
-        Assert.Equal("not_found", QuoteVerifier.Verify("p1", "абсолютно вигадана цитата яку модель придумала", Speech(Reporter)).Reason);
+        Assert.Equal(new RejectedQuote("not_found"), QuoteVerifier.Verify("p1", "абсолютно вигадана цитата яку модель придумала", Speech(Reporter)));
     }
 
     [Fact]
@@ -73,7 +73,15 @@ public partial class QuoteVerifierTests
     [Fact]
     public void Speech_without_paragraphs_rejects_every_quote()
     {
-        Assert.Equal("no_paragraph", QuoteVerifier.Verify("p1", "законопроект 5599 щодо олігархів", []).Reason);
+        Assert.Equal(new RejectedQuote("no_paragraph"), QuoteVerifier.Verify("p1", "законопроект 5599 щодо олігархів", []));
+    }
+
+    [Fact]
+    public void Each_kind_of_check_names_its_verification()
+    {
+        QuoteCheck[] checks = [new ExactQuote(0, "текст цитати", 0, 12, null), new SnappedQuote(0, "текст цитати", 0, 12, 0.92), new RejectedQuote("not_found")];
+
+        Assert.Equal([QuoteVerification.Exact, QuoteVerification.Snapped, QuoteVerification.Rejected], checks.Select(c => c.Verification));
     }
 
     // ── Limits ────────────────────────────────────────────────────────────────
@@ -85,7 +93,7 @@ public partial class QuoteVerifierTests
     [InlineData("пропонується президентський … щодо олігархів", "ellipsis")]
     public void Unusable_quote_is_rejected_with_a_reason(string quote, string reason)
     {
-        Assert.Equal(reason, QuoteVerifier.Verify("p1", quote, Speech(Reporter)).Reason);
+        Assert.Equal(new RejectedQuote(reason), QuoteVerifier.Verify("p1", quote, Speech(Reporter)));
     }
 
     [Fact]
@@ -94,10 +102,10 @@ public partial class QuoteVerifierTests
         var sentence = "Це речення з кількох слів про законопроект і про його мету. ";
         var paragraph = string.Concat(Enumerable.Repeat(sentence, 8)).Trim();
 
-        var check = QuoteVerifier.Verify("p1", paragraph, Speech(paragraph));
+        var check = Assert.IsType<ExactQuote>(QuoteVerifier.Verify("p1", paragraph, Speech(paragraph)));
 
-        Assert.Equal((QuoteVerification.Exact, "trimmed"), (check.Verification, check.Note));
-        Assert.True(check.Quote!.Length <= QuoteVerifier.MaxLength);
+        Assert.Equal("trimmed", check.Note);
+        Assert.True(check.Quote.Length <= QuoteVerifier.MaxLength);
         Assert.EndsWith("мету.", check.Quote, StringComparison.Ordinal);
         Assert.StartsWith(check.Quote, paragraph, StringComparison.Ordinal);
     }
@@ -107,15 +115,15 @@ public partial class QuoteVerifierTests
     {
         var paragraph = string.Join(' ', Enumerable.Repeat("слово", 80));
 
-        Assert.Equal("too_long", QuoteVerifier.Verify("p1", paragraph, Speech(paragraph)).Reason);
+        Assert.Equal(new RejectedQuote("too_long"), QuoteVerifier.Verify("p1", paragraph, Speech(paragraph)));
     }
 
     [Fact]
     public void Quote_found_verbatim_in_another_paragraph_of_the_speech_is_kept_there()
     {
-        var check = QuoteVerifier.Verify("p1", "боротися з олігархічними капіталами", Speech(Reporter, OtherSession));
+        var check = Assert.IsType<ExactQuote>(QuoteVerifier.Verify("p1", "боротися з олігархічними капіталами", Speech(Reporter, OtherSession)));
 
-        Assert.Equal((QuoteVerification.Exact, "relocated", 1), (check.Verification, check.Note, check.Paragraph));
+        Assert.Equal(("relocated", 1), (check.Note, check.Paragraph));
     }
 
     [Fact]
@@ -125,11 +133,10 @@ public partial class QuoteVerifierTests
         var mask = SpeakerMask.Create([], ["Батьківщина"]);
         var paragraph = new SpeechParagraph("s.p1", original, mask.Mask(original));
 
-        var check = QuoteVerifier.Verify("p1", "Фракція [ФРАКЦІЯ] за прийняття Закону", [paragraph]);
+        var check = Assert.IsType<ExactQuote>(QuoteVerifier.Verify("p1", "Фракція [ФРАКЦІЯ] за прийняття Закону", [paragraph]));
 
-        Assert.Equal(QuoteVerification.Exact, check.Verification);
         Assert.Equal("Фракція \"Батьківщина\" за прийняття Закону", check.Quote);
-        Assert.Equal(check.Quote, original[check.CharStart!.Value..check.CharEnd!.Value]);
+        Assert.Equal(check.Quote, original[check.CharStart..check.CharEnd]);
     }
 
     // ── Synthetic distortions on real paragraphs ─────────────────────────────
@@ -148,10 +155,11 @@ public partial class QuoteVerifierTests
             var quote = Distort(paragraph[start..end], distortion);
             var check = QuoteVerifier.Verify("p1", quote, Speech(paragraph));
 
-            Assert.True(check.Verification == QuoteVerification.Exact, $"{distortion}: «{quote}» → {check.Reason}");
+            Assert.True(check is ExactQuote, $"{distortion}: «{quote}» → {check}");
+            var exact = (ExactQuote)check;
             // The original words, without the punctuation at the quote's edges.
-            Assert.Equal(Words(paragraph[start..end]), Words(check.Quote!));
-            Assert.Equal(check.Quote, paragraph[check.CharStart!.Value..check.CharEnd!.Value]);
+            Assert.Equal(Words(paragraph[start..end]), Words(exact.Quote));
+            Assert.Equal(exact.Quote, paragraph[exact.CharStart..exact.CharEnd]);
         }
     }
 
@@ -165,9 +173,11 @@ public partial class QuoteVerifierTests
 
             var check = QuoteVerifier.Verify("p1", quote, Speech(paragraph));
 
-            Assert.True(check.Verification == QuoteVerification.Snapped, $"«{quote}» → {check.Verification} {check.Reason}");
-            Assert.Equal(Words(paragraph[start..end]), Words(check.Quote!));
-            Assert.Equal(check.Quote, paragraph[check.CharStart!.Value..check.CharEnd!.Value]);
+            Assert.True(check is SnappedQuote, $"«{quote}» → {check}");
+            var snapped = (SnappedQuote)check;
+            Assert.Equal(Words(paragraph[start..end]), Words(snapped.Quote));
+            Assert.Equal(snapped.Quote, paragraph[snapped.CharStart..snapped.CharEnd]);
+            Assert.InRange(snapped.Similarity, QuoteVerifier.MinSimilarity, 1.0);
         }
     }
 
@@ -180,7 +190,7 @@ public partial class QuoteVerifierTests
             tokens[2] = "щосьзовсіміньше";
             tokens[5] = "якесьслівце";
 
-            Assert.Equal(QuoteVerification.Rejected, QuoteVerifier.Verify("p1", string.Join(' ', tokens), Speech(paragraph)).Verification);
+            Assert.IsType<RejectedQuote>(QuoteVerifier.Verify("p1", string.Join(' ', tokens), Speech(paragraph)));
         }
     }
 
@@ -204,8 +214,8 @@ public partial class QuoteVerifierTests
 
         var passed = sentences
             .SelectMany(s => Enumerable.Range(1, speech.Length).Select(n => (s, Check: QuoteVerifier.Verify($"p{n}", s, speech))))
-            .Where(x => x.Check.Verification != QuoteVerification.Rejected)
-            .Select(x => $"{x.s} → {x.Check.Quote}")
+            .Where(x => x.Check is KeptQuote)
+            .Select(x => $"{x.s} → {x.Check}")
             .ToList();
 
         Assert.Empty(passed);

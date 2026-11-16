@@ -24,7 +24,7 @@ public static class SpeechVerdicts
             .SelectMany(r => r.Output.Arguments.Select((argument, ord) => Verify(r.RunNo, ord, argument, paragraphs)))
             .ToList();
         var stance = StanceTally.Tally([.. runs.Select(r => new StanceRun(r.RunNo, r.Output.Stance.Label, r.Output.Stance.Target,
-            arguments.Count(a => a.RunNo == r.RunNo && a.Check.Verification != QuoteVerification.Rejected)))]);
+            arguments.Count(a => a.RunNo == r.RunNo && a.Check is KeptQuote)))]);
         return stance is null
             ? null
             : new SpeechVerdict(stance, runs.First(r => r.RunNo == stance.RepresentativeRunNo).Output.Stance.Rationale, arguments);
@@ -33,6 +33,6 @@ public static class SpeechVerdicts
     private static VerifiedArgument Verify(int runNo, int ord, ArgumentOutput argument, IReadOnlyList<SpeechParagraph> paragraphs)
     {
         var check = QuoteVerifier.Verify(argument.Quote.Paragraph, argument.Quote.Text, paragraphs);
-        return new VerifiedArgument(runNo, ord, argument, check, check.Paragraph is { } index ? paragraphs[index].SegmentId : null);
+        return new VerifiedArgument(runNo, ord, argument, check, check is KeptQuote kept ? paragraphs[kept.Paragraph].SegmentId : null);
     }
 }
