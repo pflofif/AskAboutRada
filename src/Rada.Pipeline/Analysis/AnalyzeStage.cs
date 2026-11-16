@@ -85,31 +85,39 @@ public sealed partial class AnalyzeStage(AnalysisStore store, IChatClient chat, 
 
             KeepAwake.Ping();
             var call = await analyzer.AnalyzeAsync(speech.Message, speech.Paragraphs.Count, runNo, cancellationToken);
+            (string? Output, string? RawOutput, string? Error) row = call switch
+            {
+                AnalysisOk ok => (JsonSerializer.Serialize(ok.Output, AnalysisJson.Compact.SpeechAnalysisOutput), null, null),
+                AnalysisInvalid invalid => (null, invalid.RawOutput, invalid.Error),
+                AnalysisFailed failed => (null, failed.RawOutput, failed.Error),
+            };
             await store.WriteRunAsync(configuration, new AnalysisRun(
                 speech.Item.SpeechId, speech.InputHash, speech.Item.TextHash, runNo, call.Status, call.Attempts,
-                call.Output is null ? null : JsonSerializer.Serialize(call.Output, AnalysisJson.Compact.SpeechAnalysisOutput),
-                call.RawOutput, call.Error, call.TokensIn, call.TokensOut, call.LatencyMs), cancellationToken);
+                row.Output, row.RawOutput, row.Error, call.TokensIn, call.TokensOut, call.LatencyMs), cancellationToken);
 
             calls++;
             counts[call.Status] = counts.GetValueOrDefault(call.Status) + 1;
-            repaired += call is { Status: AnalysisRunStatus.Ok, Attempts: > 1 } ? 1 : 0;
+            repaired += call is AnalysisOk { Attempts: > 1 } ? 1 : 0;
             tokensIn += call.TokensIn ?? 0;
             tokensOut += call.TokensOut ?? 0;
             milliseconds += call.LatencyMs;
             var status = DbCodes.Of(call.Status);
             LogCall(logger, calls, queue.Count, speech.Item.SpeechId, runNo, status, call.Attempts, call.LatencyMs / 1000.0);
 
-            if (!vramChecked && call.Status == AnalysisRunStatus.Ok)
+            if (!vramChecked && call is AnalysisOk)
             {
                 vramChecked = true;
                 await WarnIfPartlyOnCpuAsync(request.Model, cancellationToken);
             }
 
-            consecutiveErrors = call.Status == AnalysisRunStatus.Error ? consecutiveErrors + 1 : 0;
-            if (consecutiveErrors == MaxConsecutiveErrors)
+            if (call is not AnalysisFailed failure)
+            {
+                consecutiveErrors = 0;
+            }
+            else if (++consecutiveErrors == MaxConsecutiveErrors)
             {
                 throw new InvalidOperationException(
-                    $"{MaxConsecutiveErrors} calls in a row failed, the last with: {call.Error} Is Ollama running, and is {request.Model} pulled? " +
+                    $"{MaxConsecutiveErrors} calls in a row failed, the last with: {failure.Error} Is Ollama running, and is {request.Model} pulled? " +
                     "The calls made so far are recorded; the next run goes on from there.");
             }
         }

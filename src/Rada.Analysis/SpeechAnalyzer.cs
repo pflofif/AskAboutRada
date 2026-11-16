@@ -5,13 +5,34 @@ using Rada.Core.Analysis;
 
 namespace Rada.Analysis;
 
-/// <summary>What one call of the model gave: an output, or why there is none.</summary>
+/// <summary>
+/// What one call of the model gave: an output (<see cref="AnalysisOk"/>), an answer that failed the checks after the
+/// repair (<see cref="AnalysisInvalid"/>), or a request that failed (<see cref="AnalysisFailed"/>). Closed, so a switch
+/// that handles these needs no default arm, and a new kind breaks the build until it is handled.
+/// </summary>
 /// <param name="Attempts">2 after the repair attempt.</param>
-/// <param name="RawOutput">The last answer as returned; kept unless it was valid.</param>
-/// <param name="Error">The checks an invalid output failed, or why the call failed.</param>
-public sealed record AnalysisCall(
-    AnalysisRunStatus Status, int Attempts, SpeechAnalysisOutput? Output, string? RawOutput, string? Error,
-    int? TokensIn, int? TokensOut, int LatencyMs);
+public closed record AnalysisCall(int Attempts, int? TokensIn, int? TokensOut, int LatencyMs)
+{
+    public AnalysisRunStatus Status => this switch
+    {
+        AnalysisOk => AnalysisRunStatus.Ok,
+        AnalysisInvalid => AnalysisRunStatus.Invalid,
+        AnalysisFailed => AnalysisRunStatus.Error,
+    };
+}
+
+public sealed record AnalysisOk(SpeechAnalysisOutput Output, int Attempts, int? TokensIn, int? TokensOut, int LatencyMs)
+    : AnalysisCall(Attempts, TokensIn, TokensOut, LatencyMs);
+
+/// <param name="RawOutput">The last answer as returned.</param>
+/// <param name="Error">The checks it failed.</param>
+public sealed record AnalysisInvalid(string RawOutput, string Error, int Attempts, int? TokensIn, int? TokensOut, int LatencyMs)
+    : AnalysisCall(Attempts, TokensIn, TokensOut, LatencyMs);
+
+/// <param name="RawOutput">The answer the failed request was to repair; null when the first request failed.</param>
+/// <param name="Error">Why the request failed.</param>
+public sealed record AnalysisFailed(string? RawOutput, string Error, int Attempts, int? TokensIn, int? TokensOut, int LatencyMs)
+    : AnalysisCall(Attempts, TokensIn, TokensOut, LatencyMs);
 
 /// <summary>
 /// One call of the model for one speech (design M3 §6–7): the prompt, the output schema and the settings. An invalid
@@ -28,8 +49,8 @@ public sealed class SpeechAnalyzer(IChatClient client, SpeechPrompt prompt, Anal
         var options = Options(userMessage, runNo);
         var started = Stopwatch.GetTimestamp();
         int? tokensIn = null, tokensOut = null;
-        string? raw = null, error = null;
-        for (var attempt = 1; attempt <= MaxAttempts; attempt++)
+        string? raw = null;
+        for (var attempt = 1; ; attempt++)
         {
             ChatResponse response;
             try
@@ -38,7 +59,7 @@ public sealed class SpeechAnalyzer(IChatClient client, SpeechPrompt prompt, Anal
             }
             catch (Exception e) when ((e is HttpRequestException or TaskCanceledException or JsonException) && !cancellationToken.IsCancellationRequested)
             {
-                return new AnalysisCall(AnalysisRunStatus.Error, attempt, null, raw, e.Message, tokensIn, tokensOut, Elapsed(started));
+                return new AnalysisFailed(raw, e.Message, attempt, tokensIn, tokensOut, Elapsed(started));
             }
 
             tokensIn = Add(tokensIn, response.Usage?.InputTokenCount);
@@ -47,15 +68,18 @@ public sealed class SpeechAnalyzer(IChatClient client, SpeechPrompt prompt, Anal
             var (output, errors) = Check(raw, paragraphCount);
             if (output is not null && errors.Count == 0)
             {
-                return new AnalysisCall(AnalysisRunStatus.Ok, attempt, output, null, null, tokensIn, tokensOut, Elapsed(started));
+                return new AnalysisOk(output, attempt, tokensIn, tokensOut, Elapsed(started));
             }
 
-            error = string.Join("; ", errors);
+            var error = string.Join("; ", errors);
+            if (attempt == MaxAttempts)
+            {
+                return new AnalysisInvalid(raw, error, attempt, tokensIn, tokensOut, Elapsed(started));
+            }
+
             messages.Add(new ChatMessage(ChatRole.Assistant, raw));
             messages.Add(new ChatMessage(ChatRole.User, $"Відповідь не пройшла перевірку: {error}. Поверни виправлений JSON за схемою."));
         }
-
-        return new AnalysisCall(AnalysisRunStatus.Invalid, MaxAttempts, null, raw, error, tokensIn, tokensOut, Elapsed(started));
     }
 
     /// <summary>

@@ -23,10 +23,10 @@ public class SpeechAnalyzerTests
     {
         var client = new FakeChatClient(FakeChatClient.Answer(Valid));
 
-        var call = await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None);
+        var call = Assert.IsType<AnalysisOk>(await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None));
 
-        Assert.Equal((AnalysisRunStatus.Ok, 1, (string?)null, (string?)null), (call.Status, call.Attempts, call.RawOutput, call.Error));
-        Assert.Equal(StanceLabel.Pro, call.Output!.Stance.Label);
+        Assert.Equal(1, call.Attempts);
+        Assert.Equal(StanceLabel.Pro, call.Output.Stance.Label);
         Assert.Equal((2000, 500), (call.TokensIn, call.TokensOut));
         Assert.Single(client.Calls);
     }
@@ -36,9 +36,9 @@ public class SpeechAnalyzerTests
     {
         var client = new FakeChatClient(FakeChatClient.Answer(CitesMissingParagraph), FakeChatClient.Answer(Valid));
 
-        var call = await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None);
+        var call = Assert.IsType<AnalysisOk>(await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None));
 
-        Assert.Equal((AnalysisRunStatus.Ok, 2), (call.Status, call.Attempts));
+        Assert.Equal(2, call.Attempts);
         Assert.Equal((4000, 1000), (call.TokensIn, call.TokensOut));
         var repair = client.Calls[1].Messages;
         Assert.Equal([ChatRole.System, ChatRole.User, ChatRole.Assistant, ChatRole.User], repair.Select(m => m.Role));
@@ -51,11 +51,12 @@ public class SpeechAnalyzerTests
     {
         var client = new FakeChatClient(FakeChatClient.Answer(CitesMissingParagraph), FakeChatClient.Answer(CitesMissingParagraph + " "));
 
-        var call = await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None);
+        var call = Assert.IsType<AnalysisInvalid>(await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None));
 
-        Assert.Equal((AnalysisRunStatus.Invalid, 2, (SpeechAnalysisOutput?)null), (call.Status, call.Attempts, call.Output));
+        Assert.Equal(2, call.Attempts);
         Assert.Equal(CitesMissingParagraph + " ", call.RawOutput);
         Assert.Equal("arguments[0].quote.paragraph: абзацу p9 немає", call.Error);
+        Assert.Equal(2, client.Calls.Count);
     }
 
     [Theory]
@@ -67,9 +68,8 @@ public class SpeechAnalyzerTests
     {
         var client = new FakeChatClient(FakeChatClient.Answer(answer), FakeChatClient.Answer(answer));
 
-        var call = await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None);
+        var call = Assert.IsType<AnalysisInvalid>(await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None));
 
-        Assert.Equal(AnalysisRunStatus.Invalid, call.Status);
         Assert.StartsWith("не відповідає схемі: ", call.Error, StringComparison.Ordinal);
     }
 
@@ -79,11 +79,31 @@ public class SpeechAnalyzerTests
         var refused = new FakeChatClient(FakeChatClient.Fail(new HttpRequestException("Connection refused")));
         var timedOut = new FakeChatClient(FakeChatClient.Fail(new TaskCanceledException("The request timed out.")));
 
-        var first = await Analyzer(refused).AnalyzeAsync(Message, 2, 1, CancellationToken.None);
-        var second = await Analyzer(timedOut).AnalyzeAsync(Message, 2, 1, CancellationToken.None);
+        var first = Assert.IsType<AnalysisFailed>(await Analyzer(refused).AnalyzeAsync(Message, 2, 1, CancellationToken.None));
+        var second = Assert.IsType<AnalysisFailed>(await Analyzer(timedOut).AnalyzeAsync(Message, 2, 1, CancellationToken.None));
 
-        Assert.Equal((AnalysisRunStatus.Error, 1, "Connection refused"), (first.Status, first.Attempts, first.Error));
-        Assert.Equal((AnalysisRunStatus.Error, "The request timed out."), (second.Status, second.Error));
+        Assert.Equal((1, "Connection refused", (string?)null), (first.Attempts, first.Error, first.RawOutput));
+        Assert.Equal("The request timed out.", second.Error);
+    }
+
+    [Fact]
+    public async Task Failed_repair_keeps_the_answer_it_was_to_repair()
+    {
+        var client = new FakeChatClient(FakeChatClient.Answer(CitesMissingParagraph), FakeChatClient.Fail(new HttpRequestException("Connection reset")));
+
+        var call = Assert.IsType<AnalysisFailed>(await Analyzer(client).AnalyzeAsync(Message, 2, 1, CancellationToken.None));
+
+        Assert.Equal((2, "Connection reset", CitesMissingParagraph), (call.Attempts, call.Error, call.RawOutput));
+        Assert.Equal((2000, 500), (call.TokensIn, call.TokensOut));
+    }
+
+    [Fact]
+    public void Each_kind_of_call_names_its_status()
+    {
+        var output = JsonSerializer.Deserialize(Valid, AnalysisJson.Compact.SpeechAnalysisOutput)!;
+        AnalysisCall[] calls = [new AnalysisOk(output, 1, 2000, 500, 30_000), new AnalysisInvalid("{", "порожня відповідь", 2, 4000, 1000, 60_000), new AnalysisFailed(null, "timeout", 1, null, null, 300_000)];
+
+        Assert.Equal([AnalysisRunStatus.Ok, AnalysisRunStatus.Invalid, AnalysisRunStatus.Error], calls.Select(c => c.Status));
     }
 
     [Fact]

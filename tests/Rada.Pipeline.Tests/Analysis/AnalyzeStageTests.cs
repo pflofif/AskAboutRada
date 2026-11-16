@@ -101,6 +101,22 @@ public sealed class AnalyzeStageTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Invalid_answer_is_recorded_with_what_the_model_said_and_why_and_a_repaired_one_as_ok()
+    {
+        // The first speech answers garbled twice, the second once and then after the repair as asked.
+        var model = new EchoChatClient { Garble = n => n is 1 or 2 or 3 };
+
+        var stats = await AnalyzeAsync(model, runs: 1);
+
+        Assert.Equal((1, 1, (int)stats["speeches"] - 1), ((int)stats["invalid"], (int)stats["ok_after_repair"], (int)stats["ok"]));
+        Assert.Equal((EchoChatClient.Garbled, (short)2), await RowAsync<string, short>("SELECT raw_output, attempts FROM analysis_runs WHERE status = 'invalid'"));
+        Assert.StartsWith("не відповідає схемі: ", (string?)await ScalarAsync("SELECT error FROM analysis_runs WHERE status = 'invalid'"), StringComparison.Ordinal);
+        Assert.Equal(0L, await ScalarAsync("SELECT count(*) FROM analysis_runs WHERE status = 'invalid' AND output IS NOT NULL"));
+        Assert.Equal(0L, await ScalarAsync("SELECT count(*) FROM analysis_runs WHERE status = 'ok' AND (output IS NULL OR raw_output IS NOT NULL OR error IS NOT NULL)"));
+        Assert.Equal(1L, await ScalarAsync("SELECT count(*) FROM analysis_runs WHERE status = 'ok' AND attempts = 2"));
+    }
+
+    [Fact]
     public async Task Calls_failing_in_a_row_stop_the_run()
     {
         var model = new EchoChatClient { Fail = _ => new HttpRequestException("Connection refused") };
@@ -176,5 +192,13 @@ public sealed class AnalyzeStageTests(PostgresFixture postgres) : IAsyncLifetime
     {
         await using var command = _database.CreateCommand(sql);
         return await command.ExecuteScalarAsync();
+    }
+
+    private async Task<(T1, T2)> RowAsync<T1, T2>(string sql)
+    {
+        await using var command = _database.CreateCommand(sql);
+        await using var reader = await command.ExecuteReaderAsync();
+        Assert.True(await reader.ReadAsync());
+        return (reader.GetFieldValue<T1>(0), reader.GetFieldValue<T2>(1));
     }
 }
