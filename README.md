@@ -730,7 +730,7 @@ AskAboutRada/
 
 | Призначення | Технологія |
 |---|---|
-| Мова і платформа | C#, .NET 10 |
+| Мова і платформа | C# 15, .NET 11 |
 | Локальна оркестрація | Aspire 13: AppHost, дашборд, OpenTelemetry |
 | База даних | PostgreSQL 18 + pgvector + pg_trgm (образ `pgvector/pgvector:pg18`) |
 | Доступ до бази | Npgsql (+ Pgvector), Dapper для читання, бінарний `COPY` для масового завантаження; SQL-міграції |
@@ -794,7 +794,7 @@ dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out shots home=
 
 ### Передумови
 
-- .NET 10 SDK і Aspire CLI;
+- .NET 11 SDK і Aspire CLI;
 - Docker Desktop або Podman;
 - uv (для `eval/`);
 - ключ API хмарного провайдера LLM (не потрібен, якщо використовувати лише локальні моделі);

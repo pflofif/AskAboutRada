@@ -16,7 +16,7 @@ public sealed class OllamaChatClient(HttpClient http, string model) : IChatClien
     /// <summary>Ollama's <c>num_ctx</c>: the context window, prompt and answer together.</summary>
     public const string ContextSizeKey = "num_ctx";
 
-    private static readonly JsonElement AnyJson = JsonDocument.Parse("\"json\"").RootElement.Clone();
+    private static readonly JsonElement AnyJson = JsonElement.Parse("\"json\"");
 
     private readonly ChatClientMetadata _metadata = new("ollama", http.BaseAddress, model);
 

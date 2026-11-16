@@ -96,7 +96,8 @@ public sealed partial class AnalyzeStage(AnalysisStore store, IChatClient chat, 
             tokensIn += call.TokensIn ?? 0;
             tokensOut += call.TokensOut ?? 0;
             milliseconds += call.LatencyMs;
-            LogCall(logger, calls, queue.Count, speech.Item.SpeechId, runNo, DbCodes.Of(call.Status), call.Attempts, call.LatencyMs / 1000.0);
+            var status = DbCodes.Of(call.Status);
+            LogCall(logger, calls, queue.Count, speech.Item.SpeechId, runNo, status, call.Attempts, call.LatencyMs / 1000.0);
 
             if (!vramChecked && call.Status == AnalysisRunStatus.Ok)
             {

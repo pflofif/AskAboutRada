@@ -43,9 +43,10 @@ public sealed partial class IngestRadaStage(
             await store.WriteDeputiesAsync(roster, deputyFiles, cancellationToken);
             await ReviewCsv.WriteAsync(reviewDirectory, "deputy_id_issues.csv", ["rada_id", "id_name", "portal_id", "profile_name", "resolution"],
                 issues.Select(i => (IReadOnlyList<object?>)[i.RadaId, i.IdName, i.PortalId, i.ProfileName, i.Resolution]), cancellationToken);
-            LogDeputies(logger, roster.Count, roster.Count(r => r.Profile is null), issues.Count);
+            var withoutProfile = roster.Count(r => r.Profile is null);
+            LogDeputies(logger, roster.Count, withoutProfile, issues.Count);
             stats["roll_call_ids"] = roster.Count;
-            stats["roll_call_ids_without_profile"] = roster.Count(r => r.Profile is null);
+            stats["roll_call_ids_without_profile"] = withoutProfile;
             stats["deputy_id_issues"] = issues.Count;
         }
 
@@ -69,7 +70,8 @@ public sealed partial class IngestRadaStage(
             await store.WriteFactionMembershipsAsync(memberships, membershipFiles, cancellationToken);
             await ReviewCsv.WriteAsync(reviewDirectory, "faction_membership_issues.csv", ["full_name", "faction", "from", "to", "problem"],
                 issues.Select(i => (IReadOnlyList<object?>)[i.FullName, i.FactionName, i.From, i.To, i.Problem]), cancellationToken);
-            LogMemberships(logger, memberships.Count, memberships.Select(m => m.RadaId).Distinct().Count(), issues.Count);
+            var members = memberships.Select(m => m.RadaId).Distinct().Count();
+            LogMemberships(logger, memberships.Count, members, issues.Count);
             stats["faction_memberships"] = memberships.Count;
             stats["faction_membership_issues"] = issues.Count;
         }
@@ -138,7 +140,8 @@ public sealed partial class IngestRadaStage(
                 mismatches.Select(m => (IReadOnlyList<object?>)[m.RadaId, m.FullName, m.RollCallCode, m.OfficialCode, m.First, m.Last, m.Records]),
                 cancellationToken);
             var records = mismatches.Sum(m => m.Records);
-            LogMismatches(logger, records, mismatches.Select(m => m.RadaId).Distinct().Count());
+            var deputies = mismatches.Select(m => m.RadaId).Distinct().Count();
+            LogMismatches(logger, records, deputies);
             stats["faction_code_mismatched_records"] = records;
         }
 

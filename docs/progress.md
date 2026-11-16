@@ -1,6 +1,6 @@
 # Стан роботи над AskAboutRada v3
 
-> Файл передачі між сесіями. Оновлено 2026-11-01: M3 етапи D–G — таблиці аналізу (міграції 0009, 0010), проєкт `Rada.Analysis` з власним клієнтом Ollama, команди `analyze` і `verify-quotes`, перший справжній прогін 5599, аналіз на сторінках і на сайті за прапорцем. 2026-10-31 (вечір): M3 етапи A–C — промпт v1 по одній правці, прив'язка промов до поправок виправлена й перерахована на повних даних, чиста логіка аналізу в `Rada.Core/Analysis`. Раніше того ж дня: рішення користувача щодо M3 (лише локальні моделі), швидкий тест другої чернетки. 2026-10-25: візуальна перевірка сайту, стадія голосувань з назви, план M3 і замір локальної моделі.
+> Файл передачі між сесіями. Оновлено 2026-11-16: перехід на .NET 11 і C# 15 (SDK 11.0.100, пакети Microsoft 11.0.0, Aspire 13.6.5; виправлено дві нові помилки аналізаторів, CA2026 і CA1873; 390 тестів проходять, AppHost віддає сайт на повній базі). 2026-11-01: M3 етапи D–G — таблиці аналізу (міграції 0009, 0010), проєкт `Rada.Analysis` з власним клієнтом Ollama, команди `analyze` і `verify-quotes`, перший справжній прогін 5599, аналіз на сторінках і на сайті за прапорцем. 2026-10-31 (вечір): M3 етапи A–C — промпт v1 по одній правці, прив'язка промов до поправок виправлена й перерахована на повних даних, чиста логіка аналізу в `Rada.Core/Analysis`. Раніше того ж дня: рішення користувача щодо M3 (лише локальні моделі), швидкий тест другої чернетки. 2026-10-25: візуальна перевірка сайту, стадія голосувань з назви, план M3 і замір локальної моделі.
 > Дизайн і дорожня карта — у [README.md](../README.md); правила для агентів — у [AGENTS.md](../AGENTS.md); аудит v1 і мапа знань — у [docs/analysis/](analysis/); поточні цифри якості — у [docs/reports/data-quality.md](reports/data-quality.md), швидкість сторінок — у [docs/reports/web-performance.md](reports/web-performance.md).
 > Наприкінці кожної сесії оновлюйте цей файл: що зроблено, що виміряно, що далі.
 
@@ -10,7 +10,7 @@
 
 - **Мета:** проєкт для себе і для портфоліо (курсову за v1 вже здано). Жодних академічних обмежень — найкращий продукт: коректність, перевірність, вимірювана якість, гарне демо.
 - **Стек:** гібрид.
-  - Продукт: .NET 10 + Aspire 13.
+  - Продукт: .NET 11 + Aspire 13.
   - Оцінка й експерименти: окремий Python-модуль в `eval/` (з'явиться на M4).
 - **LLM (з M3), рішення 2026-10-31:** **лише локальні моделі через Ollama, $0** — це пет-проєкт, витрачати гроші користувач не хоче. Хмарного провайдера немає (абстракція `IChatClient` лишається на майбутнє). Claude у сесії Claude Code — помічник у розробці (код, налагодження промпту, аналіз помилок, прочитання невеликих вибірок як орієнтир), а не аналізатор у конвеєрі; окремі відповіді моделі вручну не правити, еталон розмічає людина.
 - **Дані:**
@@ -41,8 +41,8 @@
 | Гілка | `v3` поверх `a3ecffd` (список — `git log --oneline a3ecffd..v3`). `main` не змінювалась |
 | Тег | `v1-prototype` → `a3ecffd` (останній коміт v1) |
 | Stash | `stash@{0}`: незакомічені правки користувача з v1 (прибрані коментарі в трьох файлах). Не видаляти без згоди користувача |
-| .NET | SDK 10.0.101 (`global.json`, `rollForward: latestFeature`), рантайм ASP.NET Core 10.0.1 |
-| Aspire | пакети 13.6.4; CLI на машині — 13.1.0 |
+| .NET | SDK 11.0.100 (`global.json`, `rollForward: latestFeature`), рантайм ASP.NET Core 11.0.0; C# 15. З 2026-11-16, до того SDK 10.0.101 |
+| Aspire | пакети 13.6.5; CLI на машині — 13.6.4 |
 | Docker | працює |
 | PostgreSQL з повними даними | контейнер `postgres-1098126b` (`pgvector/pgvector:pg18`, створений AppHost), том `askaboutrada-postgres-data`, база `rada`, 2,1 ГБ. Міграції 0001–0010 (0009 — таблиці аналізу, 0010 — аналізи для сторінок промов, 2026-11-01), весь конвеєр прогнано, сторінки побудовано (з аналізами 5599 при T = 0: `Analysis__Pages__Temperature=0`) |
 | Чужі томи | `askaboutrada_postgres_data`, `askaboutrada_redis_data` лишились від docker-compose v1 — не чіпати |
@@ -68,8 +68,8 @@ dotnet run --project src/Rada.Pipeline -- report
 
 ```bash
 # з тим самим ConnectionStrings__rada
-(cd src/Rada.Api && ASPNETCORE_URLS=http://localhost:5280 dotnet bin/Release/net10.0/Rada.Api.dll)
-(cd src/Rada.Web && ASPNETCORE_URLS=http://localhost:5290 Api__BaseUrl=http://localhost:5280 dotnet bin/Release/net10.0/Rada.Web.dll)
+(cd src/Rada.Api && ASPNETCORE_URLS=http://localhost:5280 dotnet bin/Release/net11.0/Rada.Api.dll)
+(cd src/Rada.Web && ASPNETCORE_URLS=http://localhost:5290 Api__BaseUrl=http://localhost:5280 dotnet bin/Release/net11.0/Rada.Web.dll)
 dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web http://localhost:5290
 ```
 
@@ -206,7 +206,7 @@ LLM на M2 не потрібна і не викликалася: усі фак�
 - **`.gitignore`:** `/data/` прив'язано до кореня, бо на Windows git ігнорує регістр і без цього ховав `tests/**/Data/`.
 - **Тести не пишуть у дерево вихідного коду.** Каталог звітів передається в етап; тести дають тимчасовий. Ручний прогін CLI на фікстурах — лише на копії в scratchpad: інакше `data/review` з'явиться в `tests/fixtures/`.
 - **Публічний `Program` є і в `Rada.Pipeline`.** ASP.NET Core 10 через посилання на фреймворк у ServiceDefaults робить його публічним. Тому тестові проєкти посилаються на API й сайт через `extern alias` (`api::Program`, `web::Program`).
-- **Blazor (статичний SSR, .NET 10):**
+- **Blazor (статичний SSR, з .NET 10):**
   - Компонент, який сам ставить 404, отримує порожнє тіло. Тому `NavigationManager.NotFound()` + `Router NotFoundPage` + `UseStatusCodePagesWithReExecute("/not-found")`, а `NotFound.razor` пояснює, чого немає, за початковим шляхом (`IStatusCodeReExecuteFeature`).
   - Типовий `HtmlEncoder` пише кирилицю як `&#x41F;` (удвічі більший HTML), а `WebEncoderOptions` до Razor-компонентів не доходить. Тому зареєстровано `HtmlEncoder.Create(UnicodeRanges.All)`.
   - З `<base href="/">` посилання `#якір` веде на головну, тож якорі — з повним шляхом.
