@@ -2,8 +2,9 @@
 
 For a sample of speeches exported from the database (JSON, see m3_sample.sql) it:
   1. masks the speaker's own name and faction names (map back to the original offsets);
-  2. asks a local Ollama model for stance + up to 3 arguments with verbatim quotes (prompt drafts 1 to 7;
-     prompt v1 is draft 6: draft 1 with the claim, procedure and irony edits; draft 7 adds the quote edit),
+  2. asks a local Ollama model for stance + up to 3 arguments with verbatim quotes (prompt drafts 1 to 8;
+     prompt v1 is draft 6: draft 1 with the claim, procedure and irony edits; draft 7 adds the quote edit;
+     draft 8 is draft 6 with a claim edit that does not tie the claim to the quoted paragraph),
      with a JSON schema as structured output and one repair attempt on invalid output;
   3. verifies every quote as README §7.8: exact / snapped (word-level Smith-Waterman >= 0.90,
      length ratio 0.8-1.25) / rejected;
@@ -12,7 +13,7 @@ For a sample of speeches exported from the database (JSON, see m3_sample.sql) it
 Standard library only: Ollama over HTTP on localhost.
 
 Usage: python -I -X utf8 research/spikes/m3_local_llm.py sample.json out.jsonl
-         [--prompt draft1|…|draft7] [--model qwen3:8b] [--runs 1] [--temperature 0] [--think]
+         [--prompt draft1|…|draft8] [--model qwen3:8b] [--runs 1] [--temperature 0] [--think]
          [--limit N] [--group family-5599] [--ids ids.txt]
        python -I -X utf8 research/spikes/m3_local_llm.py --summary out.jsonl
 """
@@ -141,6 +142,11 @@ EDITS = {
                "перекладу, скорочень і без «…» всередині.",
                "   - quote.text: ДОСЛІВНИЙ суцільний фрагмент цього абзацу від 4 до 40 слів — скопіюй символ у символ, "
                "не пропускаючи слів усередині, і не підганяй його під claim; без змін, перекладу, скорочень і без «…» всередині.")],
+    # 6. Edit 1 without "only what the quoted paragraph says": that phrase seems to tie the quote to the claim.
+    #    The impersonal style stays.
+    "claim_free": [(CLAIM_DRAFT1,
+                    "   - claim: до 200 символів, українською, безособово — саме твердження, без слів «промовець», «депутат», "
+                    "«вважає», без оцінок; нічого не додавай;")],
 }
 DRAFTS = {
     "draft3": ["claim"],
@@ -148,6 +154,7 @@ DRAFTS = {
     "draft5": ["claim", "procedure", "cancel"],
     "draft6": ["claim", "procedure", "irony"],
     "draft7": ["claim", "procedure", "irony", "quote"],
+    "draft8": ["claim_free", "procedure", "irony"],
 }
 
 
