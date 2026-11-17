@@ -170,7 +170,7 @@ public sealed class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
         var page = await client.GetStringAsync(new Uri($"/speeches/{Uri.EscapeDataString(speech.SpeechId)}", UriKind.Relative));
 
         Assert.Contains("висновок моделі", bill, StringComparison.Ordinal);
-        Assert.Contains("echo · промпт 1.0.0 · якість ще не виміряно", bill, StringComparison.Ordinal);
+        Assert.Contains("echo · промпт 2.0.0 · якість ще не виміряно", bill, StringComparison.Ordinal);
         Assert.Contains("<span class=\"label pro\">за</span>", bill, StringComparison.Ordinal);
         Assert.Contains("1/1", bill, StringComparison.Ordinal);
         Assert.Contains($"<mark>{System.Net.WebUtility.HtmlEncode(argument.Quote)}</mark>", page, StringComparison.Ordinal);

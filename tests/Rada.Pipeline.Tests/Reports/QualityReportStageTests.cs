@@ -18,7 +18,7 @@ public sealed class QualityReportStageTests(PostgresFixture postgres) : IAsyncLi
     public async Task InitializeAsync()
     {
         _database = await postgres.CreateMigratedDatabaseAsync();
-        var stats = await FixturePipeline.RunAsync(_database, _review);
+        var stats = await FixturePipeline.RunAsync(_database, _review, analyse: true);
 
         // The report reads stage statistics from pipeline_runs, as `materialize` records them through Stages.
         var provenance = new ProvenanceStore(_database);
@@ -47,5 +47,19 @@ public sealed class QualityReportStageTests(PostgresFixture postgres) : IAsyncLi
         Assert.Contains("## Сторінки", report, StringComparison.Ordinal);
         Assert.Contains("| bill_pages | 33 |", report, StringComparison.Ordinal);
         Assert.Contains("| `faction_code_mismatches.csv` |", report, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Report_shows_the_calls_of_each_analysis_configuration()
+    {
+        var output = new FileInfo(Path.Combine(_review.FullName, "data-quality.md"));
+
+        await new QualityReportStage(new ReportStore(_database), TimeProvider.System, NullLogger<QualityReportStage>.Instance)
+            .RunAsync(output, _review, CancellationToken.None);
+
+        // The fixtures' analysis: one run of the stand-in at temperature 0 for every speech, all valid at the first try.
+        var report = await File.ReadAllTextAsync(output.FullName);
+        Assert.Contains("## Аналіз промов", report, StringComparison.Ordinal);
+        Assert.Matches(@"\| ollama:echo \| 2\.0\.0 \| 0 \| 1 \| (\d+) \| \1 \| 0 \| 0 \| 0 \| \d+ \| \d+\.\d % \|", report);
     }
 }

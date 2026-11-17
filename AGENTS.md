@@ -22,6 +22,8 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | `tools/bench-pages.cs` | Times every page through the site and the API → `docs/reports/web-performance.md` |
 | `tools/screenshots.cs` | Screenshots of site pages at phone and desktop width, light and dark, through the Edge or Chrome already installed (DevTools protocol, no packages); reports content wider than the screen |
 | `eval/gold/` | Manual gold sets; templates come from `sample-gold` |
+| `eval/review/` | A person's verdicts on the model's analysis (`export-review`), e.g. the M3 gate on 5599 |
+| `eval/reports/` | Evaluation reports of analysis configurations (`analysis-report`); a prompt change ships with a new one |
 | `docs/reports/` | Generated reports committed to git (`data-quality.md`) |
 | `research/spikes/` | One-off Python scripts that produced the numbers in README.md — not production code |
 | `data/` | Not in git: `parlamint/`, `rada/`, `manifest.json`, `review/*.csv` |
@@ -39,6 +41,11 @@ dotnet run --project src/Rada.Pipeline -- all    # every stage below, in order
 dotnet run --project src/Rada.Pipeline -- ingest-parlamint --force   # reread unchanged files too
 dotnet run --project src/Rada.Pipeline -- bill 5599 --out data/review/bill-5599.json   # one page, built from the database as it is
 dotnet run --project src/Rada.Pipeline -- sample-gold                # eval/gold templates, never overwrites
+
+# Speech analysis (M3, local Ollama, not part of `all`): calls, then the quotes checked again without calls
+dotnet run --project src/Rada.Pipeline -- analyze --set m3 --runs 3 --temperature 0.7 --dry-run
+dotnet run --project src/Rada.Pipeline -- analysis-report            # eval/reports/<date>-<commit>-<prompt>-<model>-t<T>.md, pages' configuration by default
+dotnet run --project src/Rada.Pipeline -- export-review --bills 5599 # eval/review CSV for a person to judge, never overwrites
 
 # Page speed: API and site in Release against the full database, then
 dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web http://localhost:5290

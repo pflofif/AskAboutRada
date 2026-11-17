@@ -92,6 +92,9 @@ internal static partial class PipelineHost
             builder.Services.AddSingleton<GoldSampleStage>();
             builder.Services.AddSingleton<AnalysisStore>();
             builder.Services.AddSingleton<VerifyQuotesStage>();
+            builder.Services.AddSingleton<AnalysisReviewStore>();
+            builder.Services.AddSingleton<AnalysisReviewStage>();
+            builder.Services.AddSingleton<AnalysisReportStage>();
         }
 
         using var host = builder.Build();

@@ -8,15 +8,31 @@ namespace Rada.Analysis.Tests;
 public class PromptCatalogTests
 {
     private static readonly SpeechPrompt V1 = PromptCatalog.SpeechAnalysisV1;
+    private static readonly SpeechPrompt V2 = PromptCatalog.SpeechAnalysisV2;
 
     [Fact]
     public void Prompt_v1_is_the_draft6_measured_in_the_spike()
     {
-        // research/spikes/m3_local_llm.py: sha256(SYSTEM + json.dumps(SCHEMA, ensure_ascii=False, sort_keys=True) + "user_message")[:16].
-        var spikeHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(V1.System + PythonJson(V1.Schema) + "user_message")))[..16];
-
-        Assert.Equal("a87bebad693fc232", spikeHash);
+        Assert.Equal("a87bebad693fc232", SpikeHash(V1));
         Assert.Equal("1.0.0", V1.Version);
+    }
+
+    [Fact]
+    public void Prompt_v2_is_the_draft8_measured_in_the_spike()
+    {
+        Assert.Equal("34c4d9e134be6743", SpikeHash(V2));
+        Assert.Equal("2.0.0", V2.Version);
+        Assert.Equal(V1.System.Replace(" лише те, що сказано в абзаці з цитатою,", "", StringComparison.Ordinal), V2.System);
+        Assert.True(JsonElement.DeepEquals(V1.Schema, V2.Schema));
+    }
+
+    [Fact]
+    public void Analyze_calls_with_v2_and_the_catalog_still_finds_runs_of_v1()
+    {
+        Assert.Same(V2, PromptCatalog.Current);
+        Assert.Same(V1, PromptCatalog.Find(V1.Hash));
+        Assert.Same(V2, PromptCatalog.Find(V2.Hash));
+        Assert.NotEqual(V1.Hash, V2.Hash);
     }
 
     [Fact]
@@ -80,6 +96,10 @@ public class PromptCatalogTests
         Assert.Equal("""{"temperature":0.7,"think":false,"seed":42}""", new AnalysisSettings(0.7).Json);
         Assert.Equal(3, new[] { new AnalysisSettings(0.7), new AnalysisSettings(0), new AnalysisSettings(0.7, Seed: 7) }.Select(s => s.Hash).Distinct().Count());
     }
+
+    /// <summary>research/spikes/m3_local_llm.py: sha256(SYSTEM + json.dumps(SCHEMA, ensure_ascii=False, sort_keys=True) + "user_message")[:16].</summary>
+    private static string SpikeHash(SpeechPrompt prompt) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(prompt.System + PythonJson(prompt.Schema) + "user_message")))[..16];
 
     private static IEnumerable<string> Names<T>() => typeof(T).GetProperties().Select(p => JsonNamingPolicy.SnakeCaseLower.ConvertName(p.Name)).Order();
 

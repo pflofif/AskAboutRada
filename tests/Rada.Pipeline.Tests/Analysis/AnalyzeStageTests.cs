@@ -155,7 +155,7 @@ public sealed class AnalyzeStageTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var stats = await AnalyzeAsync(new EchoChatClient(), runs: 1);
         await VerifyAsync();
-        var shown = AnalysisConfigurations.Ollama("qwen3:8b", new AnalysisSettings(0), PromptCatalog.SpeechAnalysisV1);
+        var shown = AnalysisConfigurations.Ollama("qwen3:8b", new AnalysisSettings(0), PromptCatalog.Current);
 
         var built = await FixturePipeline.Materialize(_database, shown).RunAsync(CancellationToken.None);
 

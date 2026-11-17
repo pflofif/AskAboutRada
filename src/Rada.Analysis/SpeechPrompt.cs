@@ -56,7 +56,17 @@ public static class PromptCatalog
     /// <summary>Prompt v1: draft 1 with the claim, procedure and irony edits, measured as draft6 of the spike.</summary>
     public static SpeechPrompt SpeechAnalysisV1 { get; } = Load("speech-analysis.v1");
 
-    public static IReadOnlyList<SpeechPrompt> All { get; } = [SpeechAnalysisV1];
+    /// <summary>
+    /// Prompt v2: v1 whose claim rule no longer says "only what is said in the paragraph of the quote", measured as
+    /// draft8 of the spike: half the rejected quotes with the same labels (design M3 §1).
+    /// </summary>
+    public static SpeechPrompt SpeechAnalysisV2 { get; } = Load("speech-analysis.v2");
+
+    /// <summary>The prompt <c>analyze</c> calls the model with and the pages show.</summary>
+    public static SpeechPrompt Current => SpeechAnalysisV2;
+
+    /// <summary>Every prompt stored runs may have been made with, so their reports and quote checks still read them.</summary>
+    public static IReadOnlyList<SpeechPrompt> All { get; } = [SpeechAnalysisV1, SpeechAnalysisV2];
 
     /// <summary>The prompt a stored run was made with; null for a prompt no longer in the catalog.</summary>
     public static SpeechPrompt? Find(string hash) => All.FirstOrDefault(p => p.Hash == hash);

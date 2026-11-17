@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Rada.Analysis;
@@ -82,6 +83,24 @@ internal static class Stages
     {
         using var activity = PipelineInfo.ActivitySource.StartActivity("report");
         await services.GetRequiredService<QualityReportStage>().RunAsync(output, ReviewCsv.DefaultDirectory(dataDirectory), cancellationToken);
+    }
+
+    /// <summary><c>analysis-report</c> for the pages' configuration or the model and temperature given.</summary>
+    public static async Task AnalysisReportAsync(
+        IServiceProvider services, string? model, double? temperature, DirectoryInfo output, CancellationToken cancellationToken)
+    {
+        using var activity = PipelineInfo.ActivitySource.StartActivity("analysis-report");
+        var configuration = AnalysisConfigurations.Select(services.GetRequiredService<IConfiguration>(), model, temperature);
+        await services.GetRequiredService<AnalysisReportStage>().RunAsync(configuration, output, cancellationToken);
+    }
+
+    /// <summary><c>export-review</c> for the pages' configuration or the model and temperature given.</summary>
+    public static async Task ExportReviewAsync(
+        IServiceProvider services, IReadOnlyCollection<string> families, string? model, double? temperature, DirectoryInfo output, CancellationToken cancellationToken)
+    {
+        using var activity = PipelineInfo.ActivitySource.StartActivity("export-review");
+        var configuration = AnalysisConfigurations.Select(services.GetRequiredService<IConfiguration>(), model, temperature);
+        await services.GetRequiredService<AnalysisReviewStage>().RunAsync(configuration, families, output, cancellationToken);
     }
 
     public static async Task BillAsync(IServiceProvider services, string number, FileInfo? output, CancellationToken cancellationToken)

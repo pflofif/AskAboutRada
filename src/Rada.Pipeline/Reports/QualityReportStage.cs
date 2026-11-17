@@ -109,6 +109,23 @@ public sealed partial class QualityReportStage(ReportStore store, TimeProvider t
                       WHERE speech_type <> 'procedural' AND question_id IN (SELECT question_id FROM debates WHERE family_key IS NOT NULL)
             """, cancellationToken);
 
+        md.AppendLine("## Аналіз промов").AppendLine();
+        md.AppendLine("Виклики моделі за конфігураціями (модель, промпт, налаштування); k — прогонів на промову.")
+          .AppendLine("Звіт про кожну конфігурацію пише `analysis-report` у [`eval/reports/`](../../eval/reports/).").AppendLine();
+        await TableAsync(md, ["Модель", "Промпт", "T", "k", "Викликів", "Валідні з першої спроби", "Після виправлення", "Невалідні", "Помилки", "Промов з позицією", "Цитат відхилено"], """
+            SELECT r.model, r.prompt_version, r.settings->>'temperature', max(r.run_no), count(*),
+                   count(*) FILTER (WHERE r.status = 'ok' AND r.attempts = 1), count(*) FILTER (WHERE r.status = 'ok' AND r.attempts > 1),
+                   count(*) FILTER (WHERE r.status = 'invalid'), count(*) FILTER (WHERE r.status = 'error'),
+                   (SELECT count(*) FROM stances st
+                    WHERE st.model = r.model AND st.prompt_hash = r.prompt_hash AND st.settings_hash = r.settings_hash),
+                   coalesce((SELECT round(100.0 * count(*) FILTER (WHERE a.verification = 'rejected') / nullif(count(*), 0), 1) || ' %'
+                             FROM arguments a JOIN analysis_runs x USING (run_id)
+                             WHERE x.model = r.model AND x.prompt_hash = r.prompt_hash AND x.settings_hash = r.settings_hash), '')
+            FROM analysis_runs r
+            GROUP BY r.model, r.prompt_version, r.prompt_hash, r.settings_hash, r.settings
+            ORDER BY r.model, r.prompt_version, r.settings->>'temperature'
+            """, cancellationToken);
+
         md.AppendLine("## Сторінки").AppendLine();
         md.AppendLine("Що побудував останній `materialize`; швидкість сторінок — у [`web-performance.md`](web-performance.md).").AppendLine();
         await TableAsync(md, ["Показник", "Значення"], StatsSql("materialize"), cancellationToken);

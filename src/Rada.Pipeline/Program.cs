@@ -105,6 +105,46 @@ var report = new Command("report", "Write the data-quality report (docs/reports/
 report.SetAction((parse, ct) => PipelineHost.RunAsync("report", needsDatabase: true,
     (services, token) => Stages.ReportAsync(services, parse.GetRequiredValue(dataOption), parse.GetRequiredValue(reportOutput), token), ct));
 
+// The analysis to report on or review: the one the pages show (Analysis:Pages), unless a model or temperature is given.
+Option<string?> AnalysedModel() => new("--model") { Description = "The Ollama model of the analysis; by default the one the pages show" };
+Option<double?> AnalysedTemperature() => new("--temperature") { Description = "The temperature of the analysis; by default the one the pages show" };
+
+var analysisReportModel = AnalysedModel();
+var analysisReportTemperature = AnalysedTemperature();
+var analysisReportOutput = new Option<DirectoryInfo>("--out")
+{
+    Description = "Directory for the report",
+    DefaultValueFactory = _ => new DirectoryInfo(Path.Combine("eval", "reports")),
+};
+var analysisReport = new Command("analysis-report", "Write the evaluation report of an analysis configuration to eval/reports, without calls")
+{
+    analysisReportModel, analysisReportTemperature, analysisReportOutput,
+};
+analysisReport.SetAction((parse, ct) => PipelineHost.RunAsync("analysis-report", needsDatabase: true,
+    (services, token) => Stages.AnalysisReportAsync(services, parse.GetValue(analysisReportModel), parse.GetValue(analysisReportTemperature),
+        parse.GetRequiredValue(analysisReportOutput), token), ct));
+
+var reviewBills = new Option<string[]>("--bills")
+{
+    Description = "Bill families to review, by the number of the main bill",
+    AllowMultipleArgumentsPerToken = true,
+    DefaultValueFactory = _ => ["5599"],
+};
+var reviewModel = AnalysedModel();
+var reviewTemperature = AnalysedTemperature();
+var reviewOutput = new Option<DirectoryInfo>("--out")
+{
+    Description = "Directory for the review CSV",
+    DefaultValueFactory = _ => new DirectoryInfo(Path.Combine("eval", "review")),
+};
+var exportReview = new Command("export-review", "Write a CSV for a person to judge the analysis of bill families (never overwrites)")
+{
+    reviewBills, reviewModel, reviewTemperature, reviewOutput,
+};
+exportReview.SetAction((parse, ct) => PipelineHost.RunAsync("export-review", needsDatabase: true,
+    (services, token) => Stages.ExportReviewAsync(services, parse.GetRequiredValue(reviewBills), parse.GetValue(reviewModel),
+        parse.GetValue(reviewTemperature), parse.GetRequiredValue(reviewOutput), token), ct));
+
 var billNumber = new Argument<string>("number") { Description = "Registration number of a bill, e.g. 5599" };
 var billOutput = new Option<FileInfo?>("--out") { Description = "Write the JSON to a file instead of the console" };
 var bill = new Command("bill", "Print the page of a bill family, built from the database as it is now, without any LLM") { billNumber, billOutput };
@@ -139,6 +179,6 @@ all.SetAction((parse, ct) => PipelineHost.RunAsync("all", needsDatabase: true, a
 var root = new RootCommand("AskAboutRada build pipeline")
 {
     dataOption, forceOption, fetch, migrate, ingestParlaMint, ingestRada, linkPersons, align, debates, materialize, report, bill, sampleGold, all,
-    analyze, verifyQuotes,
+    analyze, verifyQuotes, analysisReport, exportReview,
 };
 return await root.Parse(args).InvokeAsync();

@@ -28,7 +28,7 @@ public static class FixturePipeline
 
     /// <summary>The configuration of the fixtures' analysis, which their pages show when <c>analyse</c> is on.</summary>
     public static AnalysisConfiguration EchoAnalysis { get; } = new(
-        "ollama:" + EchoModel, PromptCatalog.SpeechAnalysisV1.Version, PromptCatalog.SpeechAnalysisV1.Hash, EchoSettings.Json, EchoSettings.Hash);
+        "ollama:" + EchoModel, PromptCatalog.Current.Version, PromptCatalog.Current.Hash, EchoSettings.Json, EchoSettings.Hash);
 
     /// <param name="analyse">Analyse the speeches of 5599 with <see cref="EchoChatClient"/> and verify the quotes before the pages are built.</param>
     /// <returns>The statistics of <c>materialize</c>.</returns>
