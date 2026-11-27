@@ -50,7 +50,7 @@
 | Чужі томи | `askaboutrada_postgres_data`, `askaboutrada_redis_data` лишились від docker-compose v1 — не чіпати |
 | Ollama на хості | 0.20.0: `bge-m3`, `qwen3:8b`, `gemma4:e4b` та інші. Після сну ноутбука runner моделі висить (GPU порожній, запити без відповіді) — зупинити процес `ollama.exe runner …`, сервер підніме новий. 2026-10-31 інші програми (клієнт League of Legends, Riot Vanguard, Overwolf, Edge WebView) тримали ≈ 750 МіБ VRAM: `qwen3:8b` лише на 76–78 % у VRAM, 11–15 токенів/с замість 27,5. Чужі процеси не закривати без згоди користувача |
 | Браузер для знімків | Edge 155 (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`); Playwright не потрібен |
-| Незакомічене | нічого |
+| Незакомічене | `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv`: ручний перегляд 5599 користувачем, ще не заповнений (0 з 54 рядків на 2026-11-27); комітити лише з оцінками користувача |
 | Python | системний 3.11 з `lxml` — для `research/spikes/` і `tests/fixtures/make_fixtures.py`. У `.venv/` лежить `uv` |
 | Великі локальні файли | `backup_rada.sql` (7,1 ГБ, дамп v1, у `.gitignore`) — видалити, коли користувач погодиться; `.env` від v1 |
 

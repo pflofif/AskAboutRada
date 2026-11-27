@@ -50,7 +50,7 @@
 | Other volumes | `askaboutrada_postgres_data`, `askaboutrada_redis_data` are left over from v1's docker-compose — do not touch |
 | Ollama on the host | 0.20.0: `bge-m3`, `qwen3:8b`, `gemma4:e4b` and others. After the laptop sleeps, the model runner hangs (GPU empty, requests get no answer) — stop the `ollama.exe runner …` process, the server will start a new one. On 2026-10-31 other programs (the League of Legends client, Riot Vanguard, Overwolf, Edge WebView) held ≈ 750 MiB of VRAM: `qwen3:8b` was only 76–78 % in VRAM, 11–15 tokens/s instead of 27.5. Do not close other programs' processes without the user's consent |
 | Browser for screenshots | Edge 155 (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`); Playwright is not needed |
-| Uncommitted | nothing |
+| Uncommitted | `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv`: the user's manual review of 5599, not filled yet (0 of 54 rows on 2026-11-27); commit it only with the user's verdicts |
 | Python | system 3.11 with `lxml` — for `research/spikes/` and `tests/fixtures/make_fixtures.py`. `.venv/` holds `uv` |
 | Large local files | `backup_rada.sql` (7.1 GB, the v1 dump, in `.gitignore`) — delete when the user agrees; `.env` from v1 |
 
