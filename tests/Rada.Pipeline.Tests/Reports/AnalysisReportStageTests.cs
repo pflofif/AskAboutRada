@@ -38,17 +38,24 @@ public sealed class AnalysisReportStageTests(PostgresFixture postgres) : IAsyncL
 
         var path = await ReportAsync(configuration);
 
-        var report = await File.ReadAllTextAsync(path);
+        var english = await File.ReadAllTextAsync(path);
+        var ukrainian = await File.ReadAllTextAsync(BilingualMarkdown.UkrainianPath(path));
         var calls = await CountAsync("SELECT count(*) FROM analysis_runs WHERE settings_hash = $1", configuration.SettingsHash);
         var quotes = await CountAsync("SELECT count(*) FROM arguments JOIN analysis_runs USING (run_id) WHERE settings_hash = $1", configuration.SettingsHash);
         var exact = await CountAsync("SELECT count(*) FROM arguments JOIN analysis_runs USING (run_id) WHERE settings_hash = $1 AND verification = 'exact'", configuration.SettingsHash);
         Assert.Matches(@"^2026-11-16-([0-9a-f]{7}|dev)-speech-analysis-v2-qwen3-8b-t0\.md$", Path.GetFileName(path));
-        Assert.StartsWith("# Аналіз промов: ollama:qwen3:8b, промпт speech-analysis.v2 (2.0.0), T = 0, k = 1", report, StringComparison.Ordinal);
-        Assert.Contains($"| {calls} | {calls} | 0 | 0 | 0 | 0.0 % |", report, StringComparison.Ordinal);
-        Assert.Contains($"| {quotes} | {exact} | 0 | {quotes - exact} |", report, StringComparison.Ordinal);
-        Assert.Contains("| Невалідний вихід | ≤ 1.0 % | 0.0 % | ✅ |", report, StringComparison.Ordinal);
-        Assert.Matches(@"\| \*\*разом\*\* \| сімей: 1 \| \d+ \| \d+ \| \d+ \| 0 \| 0 \|", report);
-        Assert.Equal(AnalysisReportStage.Examples, Regex.Count(report, "^### ", RegexOptions.Multiline));
+        Assert.StartsWith($"**English** · [Українська]({Path.GetFileNameWithoutExtension(path)}.uk.md)\n\n# Speech analysis: ollama:qwen3:8b, prompt speech-analysis.v2 (2.0.0), T = 0, k = 1", english, StringComparison.Ordinal);
+        Assert.StartsWith($"[English]({Path.GetFileName(path)}) · **Українська**\n\n# Аналіз промов: ollama:qwen3:8b, промпт speech-analysis.v2 (2.0.0), T = 0, k = 1", ukrainian, StringComparison.Ordinal);
+        Assert.Contains("| Invalid output | ≤ 1.0 % | 0.0 % | ✅ |", english, StringComparison.Ordinal);
+        Assert.Contains("| Невалідний вихід | ≤ 1.0 % | 0.0 % | ✅ |", ukrainian, StringComparison.Ordinal);
+        Assert.Matches(@"\| \*\*total\*\* \| families: 1 \| \d+ \| \d+ \| \d+ \| 0 \| 0 \|", english);
+        Assert.Matches(@"\| \*\*разом\*\* \| сімей: 1 \| \d+ \| \d+ \| \d+ \| 0 \| 0 \|", ukrainian);
+        foreach (var report in new[] { english, ukrainian })
+        {
+            Assert.Contains($"| {calls} | {calls} | 0 | 0 | 0 | 0.0 % |", report, StringComparison.Ordinal);
+            Assert.Contains($"| {quotes} | {exact} | 0 | {quotes - exact} |", report, StringComparison.Ordinal);
+            Assert.Equal(AnalysisReportStage.Examples, Regex.Count(report, "^### ", RegexOptions.Multiline));
+        }
     }
 
     [Fact]
@@ -57,7 +64,7 @@ public sealed class AnalysisReportStageTests(PostgresFixture postgres) : IAsyncL
         // The first speech answers garbled twice: invalid after the repair attempt.
         var configuration = await AnalyseAsync(new EchoChatClient { Garble = n => n is 1 or 2 }, temperature: 0.3);
 
-        var report = await File.ReadAllTextAsync(await ReportAsync(configuration));
+        var report = await File.ReadAllTextAsync(BilingualMarkdown.UkrainianPath(await ReportAsync(configuration)));
 
         var calls = await CountAsync("SELECT count(*) FROM analysis_runs WHERE settings_hash = $1", configuration.SettingsHash);
         Assert.Contains($"| {calls} | {calls - 1} | 0 | 1 | 0 |", report, StringComparison.Ordinal);

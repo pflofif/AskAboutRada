@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Rada.Data.Provenance;
@@ -35,31 +36,58 @@ public sealed class QualityReportStageTests(PostgresFixture postgres) : IAsyncLi
     [Fact]
     public async Task Report_shows_faction_codes_against_membership_and_what_materialize_built()
     {
-        var output = new FileInfo(Path.Combine(_review.FullName, "data-quality.md"));
+        var (english, ukrainian) = await ReportAsync();
 
-        await new QualityReportStage(new ReportStore(_database), TimeProvider.System, NullLogger<QualityReportStage>.Instance)
-            .RunAsync(output, _review, CancellationToken.None);
-
-        var report = await File.ReadAllTextAsync(output.FullName);
-        Assert.Contains("## Фракції", report, StringComparison.Ordinal);
-        Assert.Contains("| ID голосування з членствами | 471 |", report, StringComparison.Ordinal);
-        Assert.Contains("Код фракції ≠ фракція на момент голосування", report, StringComparison.Ordinal);
-        Assert.Contains("## Сторінки", report, StringComparison.Ordinal);
-        Assert.Contains("| bill_pages | 33 |", report, StringComparison.Ordinal);
-        Assert.Contains("| `faction_code_mismatches.csv` |", report, StringComparison.Ordinal);
+        Assert.Contains("## Factions", english, StringComparison.Ordinal);
+        Assert.Contains("| roll-call ids with memberships | 471 |", english, StringComparison.Ordinal);
+        Assert.Contains("Faction code ≠ faction at the time of the vote", english, StringComparison.Ordinal);
+        Assert.Contains("## Фракції", ukrainian, StringComparison.Ordinal);
+        Assert.Contains("| ID голосування з членствами | 471 |", ukrainian, StringComparison.Ordinal);
+        Assert.Contains("Код фракції ≠ фракція на момент голосування", ukrainian, StringComparison.Ordinal);
+        foreach (var report in new[] { english, ukrainian })
+        {
+            Assert.Contains("| bill_pages | 33 |", report, StringComparison.Ordinal);
+            Assert.Contains("| `faction_code_mismatches.csv` |", report, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
     public async Task Report_shows_the_calls_of_each_analysis_configuration()
     {
-        var output = new FileInfo(Path.Combine(_review.FullName, "data-quality.md"));
-
-        await new QualityReportStage(new ReportStore(_database), TimeProvider.System, NullLogger<QualityReportStage>.Instance)
-            .RunAsync(output, _review, CancellationToken.None);
+        var (english, ukrainian) = await ReportAsync();
 
         // The fixtures' analysis: one run of the stand-in at temperature 0 for every speech, all valid at the first try.
-        var report = await File.ReadAllTextAsync(output.FullName);
-        Assert.Contains("## Аналіз промов", report, StringComparison.Ordinal);
-        Assert.Matches(@"\| ollama:echo \| 2\.0\.0 \| 0 \| 1 \| (\d+) \| \1 \| 0 \| 0 \| 0 \| \d+ \| \d+\.\d % \|", report);
+        Assert.Contains("## Speech analysis", english, StringComparison.Ordinal);
+        Assert.Contains("## Аналіз промов", ukrainian, StringComparison.Ordinal);
+        foreach (var report in new[] { english, ukrainian })
+        {
+            Assert.Matches(@"\| ollama:echo \| 2\.0\.0 \| 0 \| 1 \| (\d+) \| \1 \| 0 \| 0 \| 0 \| \d+ \| \d+\.\d % \|", report);
+        }
     }
+
+    [Fact]
+    public async Task Both_languages_open_with_a_switch_and_carry_the_same_numbers()
+    {
+        var (english, ukrainian) = await ReportAsync();
+
+        Assert.StartsWith("**English** · [Українська](data-quality.uk.md)\n\n# Data quality\n", english, StringComparison.Ordinal);
+        Assert.StartsWith("[English](data-quality.md) · **Українська**\n\n# Якість даних\n", ukrainian, StringComparison.Ordinal);
+        Assert.Equal(Numbers(english), Numbers(ukrainian));
+        Assert.Contains("](web-performance.md)", english, StringComparison.Ordinal);
+        Assert.Contains("](web-performance.uk.md)", ukrainian, StringComparison.Ordinal);
+        // Below the switch, the English report has Cyrillic only in quoted data such as «(№5599) - за основу».
+        Assert.DoesNotMatch("[А-Яа-яІіЇїЄєҐґ]", Regex.Replace(english.Split('\n', 2)[1], "«[^»]*»", ""));
+    }
+
+    private async Task<(string English, string Ukrainian)> ReportAsync()
+    {
+        var output = new FileInfo(Path.Combine(_review.FullName, "data-quality.md"));
+        await new QualityReportStage(new ReportStore(_database), TimeProvider.System, NullLogger<QualityReportStage>.Instance)
+            .RunAsync(output, _review, CancellationToken.None);
+        return (await File.ReadAllTextAsync(output.FullName), await File.ReadAllTextAsync(BilingualMarkdown.UkrainianPath(output.FullName)));
+    }
+
+    /// <summary>Every number of the report's tables, in order: the two languages share them.</summary>
+    private static string[] Numbers(string report) =>
+        [.. report.Split('\n').Where(l => l.StartsWith('|')).SelectMany(l => Regex.Matches(l, @"\d+(\.\d+)?").Select(m => m.Value))];
 }

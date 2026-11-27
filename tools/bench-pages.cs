@@ -4,6 +4,8 @@
 //
 //   dotnet run tools/bench-pages.cs -- --api http://localhost:5280 --web http://localhost:5290 --out docs/reports/web-performance.md
 //
+// Writes the report in English to --out and in Ukrainian next to it (web-performance.uk.md).
+//
 // Run the API and the site in Release against the full database first (README §12).
 
 using System.Diagnostics;
@@ -84,10 +86,15 @@ foreach (var (key, speeches) in families.Where(f => f.Speeches > 0))
     samples.Add(await Measure.GetAsync(http, "web_bill_with_speeches_again", options.Web, "/bills/" + Uri.EscapeDataString(key)));
 }
 
-var report = Report.Write(options, meta, startup, samples, started, DateTimeOffset.UtcNow);
+// The report is bilingual (AGENTS.md, "Languages"): <out> in English and <out>.uk.md in Ukrainian, from the same samples.
+var finished = DateTimeOffset.UtcNow;
+var outUk = Path.ChangeExtension(options.Out, null) + ".uk.md";
+var english = $"**English** · [Українська]({Path.GetFileName(outUk)})\n\n" + Report.Write(options, meta, startup, samples, started, finished, ukrainian: false);
+var ukrainian = $"[English]({Path.GetFileName(options.Out)}) · **Українська**\n\n" + Report.Write(options, meta, startup, samples, started, finished, ukrainian: true);
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(options.Out))!);
-await File.WriteAllTextAsync(options.Out, report.ReplaceLineEndings("\n"));
-Console.WriteLine(report);
+await File.WriteAllTextAsync(options.Out, english.ReplaceLineEndings("\n"));
+await File.WriteAllTextAsync(outUk, ukrainian.ReplaceLineEndings("\n"));
+Console.WriteLine(english);
 return samples.Any(s => s.Status != 200) ? 1 : 0;
 
 internal sealed record Options(Uri Api, Uri Web, string Out, int Speeches, int InlineLimit)
@@ -127,40 +134,49 @@ internal static class Report
 
     private static readonly CultureInfo Uk = CultureInfo.GetCultureInfo("uk-UA");
 
-    private static readonly (string Group, string Label)[] Groups =
+    private static readonly (string Group, string English, string Ukrainian)[] Groups =
     [
-        ("web_bill_with_speeches", "Сторінка законопроєкту з виступами (сайт)"),
-        ("api_bill_with_speeches", "Сторінка законопроєкту з виступами (API)"),
-        ("web_bill_with_speeches_again", "Те саме повторно (сайт)"),
-        ("web_bill_votes_only", "Сторінка законопроєкту лише з голосуваннями (сайт)"),
-        ("web_debate", "Окреме обговорення великої сім'ї (сайт)"),
-        ("web_deputy", "Сторінка депутата (сайт)"),
-        ("api_deputy", "Сторінка депутата (API)"),
-        ("web_deputy_votes", "Голосування депутата, перша сторінка (сайт)"),
-        ("api_deputy_votes", "Голосування депутата, перша сторінка (API)"),
-        ("web_speech", "Повний текст виступу (сайт, вибірка)"),
-        ("web_search", "Пошук (сайт)"),
+        ("web_bill_with_speeches", "Bill page with speeches (site)", "Сторінка законопроєкту з виступами (сайт)"),
+        ("api_bill_with_speeches", "Bill page with speeches (API)", "Сторінка законопроєкту з виступами (API)"),
+        ("web_bill_with_speeches_again", "The same again (site)", "Те саме повторно (сайт)"),
+        ("web_bill_votes_only", "Bill page with votes only (site)", "Сторінка законопроєкту лише з голосуваннями (сайт)"),
+        ("web_debate", "A debate of a large family on its own page (site)", "Окреме обговорення великої сім'ї (сайт)"),
+        ("web_deputy", "Deputy page (site)", "Сторінка депутата (сайт)"),
+        ("api_deputy", "Deputy page (API)", "Сторінка депутата (API)"),
+        ("web_deputy_votes", "A deputy's votes, first page (site)", "Голосування депутата, перша сторінка (сайт)"),
+        ("api_deputy_votes", "A deputy's votes, first page (API)", "Голосування депутата, перша сторінка (API)"),
+        ("web_speech", "Full text of a speech (site, sample)", "Повний текст виступу (сайт, вибірка)"),
+        ("web_search", "Search (site)", "Пошук (сайт)"),
     ];
 
-    public static string Write(Options options, JsonElement meta, IReadOnlyList<Sample> startup, IReadOnlyList<Sample> samples, DateTimeOffset started, DateTimeOffset finished)
+    public static string Write(Options options, JsonElement meta, IReadOnlyList<Sample> startup, IReadOnlyList<Sample> samples, DateTimeOffset started, DateTimeOffset finished, bool ukrainian)
     {
-        var md = new StringBuilder();
-        md.AppendLine("# Швидкість сторінок").AppendLine();
-        md.AppendLine(CultureInfo.InvariantCulture, $"> Згенеровано `tools/bench-pages.cs` {finished:yyyy-MM-dd HH:mm} UTC за {(finished - started).TotalMinutes:0.0} хв. Конвеєр {meta.GetProperty("pipeline_version").GetString()}.");
-        md.AppendLine(CultureInfo.InvariantCulture, $"> Машина: {Environment.ProcessorCount} логічних ядер, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}, .NET {Environment.Version}.");
-        md.AppendLine("> API і сайт у Release, щойно запущені, на тій самій машині, що й PostgreSQL; кеш бази теплий (її не перезапускали). Запити по одному; час — до останнього байта відповіді.").AppendLine();
+        string T(string english, string ukr) => ukrainian ? ukr : english;
+        var culture = ukrainian ? Uk : CultureInfo.InvariantCulture;
+        string Ms(double ms) => ms.ToString("0", culture) + T(" ms", " мс");
+        string Size(long bytes) => bytes >= 1_000_000 ? (bytes / 1e6).ToString("0.0", culture) + T(" MB", " МБ") : (bytes / 1e3).ToString("0", culture) + T(" kB", " КБ");
 
-        md.AppendLine(CultureInfo.InvariantCulture, $"**Ціль M2:** кожна сторінка законопроєкту, що обговорювався в залі, відкривається швидше за {Target:0} мс.");
+        var md = new StringBuilder();
+        var minutes = (finished - started).TotalMinutes.ToString("0.0", CultureInfo.InvariantCulture);
+        var pipeline = meta.GetProperty("pipeline_version").GetString();
+        md.AppendLine(T("# Page speed", "# Швидкість сторінок")).AppendLine();
+        md.AppendLine(CultureInfo.InvariantCulture, $"{T("> Generated by", "> Згенеровано")} `tools/bench-pages.cs` {finished:yyyy-MM-dd HH:mm} UTC {T($"in {minutes} min. Pipeline", $"за {minutes} хв. Конвеєр")} {pipeline}.");
+        md.AppendLine(CultureInfo.InvariantCulture, $"{T("> Machine:", "> Машина:")} {Environment.ProcessorCount} {T("logical cores", "логічних ядер")}, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}, .NET {Environment.Version}.");
+        md.AppendLine(T("> The API and the site in Release, just started, on the same machine as PostgreSQL; the database cache is warm (it was not restarted). One request at a time; the time is to the last byte of the response.",
+                        "> API і сайт у Release, щойно запущені, на тій самій машині, що й PostgreSQL; кеш бази теплий (її не перезапускали). Запити по одному; час — до останнього байта відповіді.")).AppendLine();
+
+        md.AppendLine(CultureInfo.InvariantCulture, $"{T("**M2 target:** every page of a bill debated in the chamber opens in under", "**Ціль M2:** кожна сторінка законопроєкту, що обговорювався в залі, відкривається швидше за")} {Ms(Target)}.");
         var target = samples.Where(s => s.Group == "web_bill_with_speeches").ToList();
         var slow = target.Count(s => s.Milliseconds >= Target);
         var worst = target.MaxBy(s => s.Milliseconds);
-        md.AppendLine(CultureInfo.InvariantCulture,
-            $"Сторінок: {target.Count}, з них відповіли не 200: {target.Count(s => s.Status != 200)}; повільніших за ціль: **{slow}**; найповільніша — `{worst?.Path}`, {Ms(worst?.Milliseconds ?? 0)}.").AppendLine();
+        var notOk = target.Count(s => s.Status != 200);
+        md.AppendLine(CultureInfo.InvariantCulture, $"{T($"Pages: {target.Count}, of them not 200: {notOk}; slower than the target: **{slow}**; the slowest is", $"Сторінок: {target.Count}, з них відповіли не 200: {notOk}; повільніших за ціль: **{slow}**; найповільніша —")} `{worst?.Path}`, {Ms(worst?.Milliseconds ?? 0)}.").AppendLine();
 
-        md.AppendLine("## Усі сторінки").AppendLine();
-        md.AppendLine("| Що | Запитів | Не 200 | p50 | p95 | p99 | max | ≥ 300 мс | Найбільша відповідь |");
+        md.AppendLine(T("## All pages", "## Усі сторінки")).AppendLine();
+        md.AppendLine(T("| What | Requests | Not 200 | p50 | p95 | p99 | max | ≥ 300 ms | Largest response |",
+                        "| Що | Запитів | Не 200 | p50 | p95 | p99 | max | ≥ 300 мс | Найбільша відповідь |"));
         md.AppendLine("|---|---|---|---|---|---|---|---|---|");
-        foreach (var (group, label) in Groups)
+        foreach (var (group, labelEn, labelUk) in Groups)
         {
             var rows = samples.Where(s => s.Group == group).ToList();
             if (rows.Count == 0)
@@ -170,38 +186,35 @@ internal static class Report
 
             var ms = rows.Select(s => s.Milliseconds).Order().ToList();
             md.AppendLine(CultureInfo.InvariantCulture,
-                $"| {label} | {rows.Count} | {rows.Count(s => s.Status != 200)} | {Ms(Percentile(ms, 0.5))} | {Ms(Percentile(ms, 0.95))} | {Ms(Percentile(ms, 0.99))} | {Ms(ms[^1])} | {rows.Count(s => s.Milliseconds >= Target)} | {Size(rows.Max(s => s.Bytes))} |");
+                $"| {T(labelEn, labelUk)} | {rows.Count} | {rows.Count(s => s.Status != 200)} | {Ms(Percentile(ms, 0.5))} | {Ms(Percentile(ms, 0.95))} | {Ms(Percentile(ms, 0.99))} | {Ms(ms[^1])} | {rows.Count(s => s.Milliseconds >= Target)} | {Size(rows.Max(s => s.Bytes))} |");
         }
 
-        md.AppendLine().AppendLine("## Найповільніші сторінки сайту").AppendLine();
-        md.AppendLine("| Сторінка | Час | Розмір | Статус |").AppendLine("|---|---|---|---|");
+        md.AppendLine().AppendLine(T("## The slowest pages of the site", "## Найповільніші сторінки сайту")).AppendLine();
+        md.AppendLine(T("| Page | Time | Size | Status |", "| Сторінка | Час | Розмір | Статус |")).AppendLine("|---|---|---|---|");
         foreach (var s in samples.Where(s => s.Group.StartsWith("web_", StringComparison.Ordinal)).OrderByDescending(s => s.Milliseconds).Take(10))
         {
             md.AppendLine(CultureInfo.InvariantCulture, $"| `{Uri.UnescapeDataString(s.Path)}` | {Ms(s.Milliseconds)} | {Size(s.Bytes)} | {s.Status} |");
         }
 
-        md.AppendLine().AppendLine("## Перші запити після старту").AppendLine();
-        md.AppendLine("Перший запит до щойно запущеного процесу платить за JIT-компіляцію і пули з'єднань; до цілі він не входить.").AppendLine();
-        md.AppendLine("| Запит | Час |").AppendLine("|---|---|");
+        md.AppendLine().AppendLine(T("## First requests after start", "## Перші запити після старту")).AppendLine();
+        md.AppendLine(T("The first request to a process that has just started pays for JIT compilation and connection pools; it does not count towards the target.",
+                        "Перший запит до щойно запущеного процесу платить за JIT-компіляцію і пули з'єднань; до цілі він не входить.")).AppendLine();
+        md.AppendLine(T("| Request | Time |", "| Запит | Час |")).AppendLine("|---|---|");
         foreach (var s in startup)
         {
             md.AppendLine(CultureInfo.InvariantCulture, $"| `{s.Path}` | {Ms(s.Milliseconds)} |");
         }
 
         var errors = samples.Where(s => s.Status != 200).ToList();
-        md.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"Відповідей не 200: {errors.Count}.");
+        md.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"{T("Responses other than 200:", "Відповідей не 200:")} {errors.Count}.");
         foreach (var s in errors.Take(10))
         {
             md.AppendLine(CultureInfo.InvariantCulture, $"- `{s.Path}`: {s.Status}");
         }
 
-        md.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"Сторінки законопроєктів з понад {options.InlineLimit} голосуваннями чи виступами показують кожне обговорення окремою сторінкою.");
+        md.AppendLine().AppendLine(CultureInfo.InvariantCulture, $"{T($"Bill pages with more than {options.InlineLimit} votes or speeches show each debate on its own page.", $"Сторінки законопроєктів з понад {options.InlineLimit} голосуваннями чи виступами показують кожне обговорення окремою сторінкою.")}");
         return md.ToString();
     }
 
     private static double Percentile(List<double> sorted, double p) => sorted[(int)Math.Min(sorted.Count - 1, Math.Ceiling(p * sorted.Count) - 1)];
-
-    private static string Ms(double ms) => ms.ToString("0", Uk) + " мс";
-
-    private static string Size(long bytes) => bytes >= 1_000_000 ? (bytes / 1e6).ToString("0.0", Uk) + " МБ" : (bytes / 1e3).ToString("0", Uk) + " КБ";
 }
