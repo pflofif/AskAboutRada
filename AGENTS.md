@@ -1,3 +1,5 @@
+**English** · [Українська](AGENTS.uk.md)
+
 # AGENTS.md — AskAboutRada v3
 
 Guidance for coding agents working in this repository. The design lives in [README.md](README.md); read the relevant section before changing a stage. The audit of v1 and the domain knowledge map are in [docs/analysis/](docs/analysis/).
@@ -19,14 +21,15 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | `src/Rada.ServiceDefaults` | OpenTelemetry, health checks, HTTP resilience |
 | `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` and `Rada.Web.Tests` run on a database built from `tests/fixtures/` in Testcontainers PostgreSQL (needs Docker); `Rada.Testing` holds the shared container, fixtures and stage runner |
 | `tests/fixtures/` | Two real plenary days around bill 5599 in the same layout as `data/` (rebuild with `make_fixtures.py`) |
-| `tools/bench-pages.cs` | Times every page through the site and the API → `docs/reports/web-performance.md` |
+| `tools/bench-pages.cs` | Times every page through the site and the API → `docs/reports/web-performance.md` and `.uk.md` |
 | `tools/screenshots.cs` | Screenshots of site pages at phone and desktop width, light and dark, through the Edge or Chrome already installed (DevTools protocol, no packages); reports content wider than the screen |
 | `eval/gold/` | Manual gold sets; templates come from `sample-gold` |
 | `eval/review/` | A person's verdicts on the model's analysis (`export-review`), e.g. the M3 gate on 5599 |
 | `eval/reports/` | Evaluation reports of analysis configurations (`analysis-report`); a prompt change ships with a new one |
-| `docs/reports/` | Generated reports committed to git (`data-quality.md`) |
+| `docs/reports/` | Generated reports committed to git (`data-quality.md` and `.uk.md`) |
 | `research/spikes/` | One-off Python scripts that produced the numbers in README.md — not production code |
 | `data/` | Not in git: `parlamint/`, `rada/`, `manifest.json`, `review/*.csv` |
+| `.claude/skills/` | Agent skills for the repeated workflows of this repository (see "Skills" below; guide for people: [docs/skills.md](docs/skills.md)) |
 
 ## Commands
 
@@ -36,6 +39,7 @@ dotnet test AskAboutRada.slnx                    # integration tests start a pgv
 aspire run                                       # or: dotnet run --project src/Rada.AppHost
 
 # Pipeline (database commands need ConnectionStrings__rada; the AppHost passes it)
+. .claude/skills/rada-db/scripts/rada-env.sh     # outside the AppHost: exports it for the full database and defines q (psql)
 dotnet run --project src/Rada.Pipeline -- all    # every stage below, in order
 #   fetch → migrate → ingest-parlamint → ingest-rada → link-persons → align → debates → materialize → report
 dotnet run --project src/Rada.Pipeline -- ingest-parlamint --force   # reread unchanged files too
@@ -44,7 +48,7 @@ dotnet run --project src/Rada.Pipeline -- sample-gold                # eval/gold
 
 # Speech analysis (M3, local Ollama, not part of `all`): calls, then the quotes checked again without calls
 dotnet run --project src/Rada.Pipeline -- analyze --set m3 --runs 3 --temperature 0.7 --dry-run
-dotnet run --project src/Rada.Pipeline -- analysis-report            # eval/reports/<date>-<commit>-<prompt>-<model>-t<T>.md, pages' configuration by default
+dotnet run --project src/Rada.Pipeline -- analysis-report            # eval/reports/<date>-<commit>-<prompt>-<model>-t<T>.md and .uk.md, pages' configuration by default
 dotnet run --project src/Rada.Pipeline -- export-review --bills 5599 # eval/review CSV for a person to judge, never overwrites
 
 # Page speed: API and site in Release against the full database, then
@@ -53,6 +57,28 @@ dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web 
 # Look at pages: 1280 and 390 px, light and dark (in Git Bash set MSYS_NO_PATHCONV=1, or /bills/… becomes a Windows path)
 dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <dir> home=/ bill=/bills/5599 deputy=/deputies/325
 ```
+
+## Skills
+
+Repeated workflows of this repository are written down as skills in `.claude/skills/<name>/SKILL.md`, with the
+commands that work on this machine and the traps already hit. Claude Code loads a skill when the task matches its
+description, or on `/<name>`. Other agents: read the matching `SKILL.md` before the task; it is plain Markdown.
+The guide for people, with the scripts and how to run them by hand, is [docs/skills.md](docs/skills.md).
+
+| Skill | Use it |
+|---|---|
+| `rada-status` | At the start of a session, and for "where are we / what's next / what can be done without the GPU". Read-only |
+| `rada-verify` | After a code change and before a commit: build and tests with compact output, analyzer fixes, test conventions |
+| `rada-db` | For anything that needs the full database: the connection string, SQL that checks an assumption about the data, a rerun of stages with numbers before and after |
+| `rada-site` | To run the API and the site locally and look at pages: screenshots at 1280 / 390 px, light / dark, the benchmark |
+| `rada-long-run` | For any Ollama run: preflight, estimate, start, progress and time left, stop and resume, the steps after the run |
+| `rada-prompt-iteration` | To change the speech-analysis prompt: one edit per spike draft, measurement, the acceptance rule, a new prompt version |
+| `rada-handoff` | At the end of a session: docs, commits, the prompt for the next session |
+| `csharp-15` | For C# 15 / .NET 11 language features and their compiler errors (not project-specific) |
+
+Skills are in English and point to `docs/progress.md` and this file instead of copying them. When a workflow
+changes (a command, a path, a gate), update its skill in the same commit; a new skill gets a row here and in
+`docs/skills.md` / `docs/skills.uk.md`.
 
 ## Rules
 
@@ -71,4 +97,30 @@ dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <dir> home=
 - **Tests** accompany every change to `Rada.Core`, `Rada.Data`, `Rada.Pipeline`, `Rada.Api` and `Rada.Web`. Test names read as sentences (`Missing_patronymic_gives_a_single_initial`). `Rada.Pipeline` has a public `Program` too, so test projects reference the API and the site under `extern alias` (`api::Program`, `web::Program`).
 - **Prompt changes** (M3+) ship with a new evaluation report in `eval/reports/`.
 - **Neutral by design:** no faction- or person-specific rules or prompts.
-- Docs and user-facing text are in Ukrainian; code, identifiers and code comments are in English.
+
+## Languages
+
+- **Documentation is bilingual, and both languages are required.** English is the common language of developers;
+  Ukrainian is the language of the project's audience. Every document exists twice, side by side: `name.md` in
+  English and `name.uk.md` in Ukrainian (`README.md` / `README.uk.md`, `docs/progress.md` / `docs/progress.uk.md`).
+  - Both versions have the same sections with the same numbers, so a reference such as "README §7.8" means the
+    same in either language.
+  - The first line of each file switches language: `**English** · [Українська](name.uk.md)` and
+    `[English](name.md) · **Українська**`.
+  - A change to one version is made to the other in the same commit. A document that exists in one language only
+    is unfinished.
+  - Links in an English document point to English documents, links in a Ukrainian document to Ukrainian ones.
+- **Generated reports are bilingual too:** `report`, `analysis-report` and `tools/bench-pages.cs` write
+  `<name>.md` and `<name>.uk.md` from the same numbers.
+- **Data is never translated.** Quotes from transcripts and speeches, bill titles, faction names, the chair's
+  phrases, the model's output and the model's prompts (`src/Rada.Analysis/Prompts/`, whose hash is part of every
+  stored run) stay exactly as they are. An English document may add a translation in parentheses. In English prose,
+  people's names are transliterated by the national standard (KMU 2010: Веніславський → Venislavskyi).
+- **Code, identifiers, code comments, log messages and commit messages are in English only.** A comment may quote
+  source data verbatim (a name, a bill number such as `5599-П3`, a phrase the code matches), but its own words are
+  English. The Ukrainian glosses in the applied migration `0001_initial.sql` stay: applied migrations are never
+  edited.
+- **The site's text** (`Rada.Web`) is Ukrainian: it is the product for its audience.
+- **Agent-only instructions** (`CLAUDE.md`, `.claude/skills/`) are in English only. `AGENTS.md` is read by people
+  as well, so it has a Ukrainian version, `AGENTS.uk.md`.
+- **Talk to the project owner in Ukrainian.**
