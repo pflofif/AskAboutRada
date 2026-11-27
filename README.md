@@ -922,6 +922,8 @@ What carries over from v1 as ideas rather than code:
 
 ## 14. Roadmap
 
+> **The current goal (2026-11-27) is the MVP:** a proof of concept to show at an interview, on bill 5599 — [docs/plans/mvp.md](docs/plans/mvp.md). M0–M3 below are done apart from the manual review of 5599, which is step S3 of the MVP; M4–M7 come after the MVP.
+
 The targets are starting values; the first evaluation report calibrates them.
 
 ### M0. Foundation ✅

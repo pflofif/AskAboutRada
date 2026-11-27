@@ -7,6 +7,8 @@
 
 ## 1. Where we are
 
+> 2026-11-27: stage H's run and report are done (2026-11-17); the last gate, the user's manual review of 5599, is now step S3 of the [MVP plan](mvp.md), which is the active plan.
+>
 > Updated 2026-11-01, session 2: stages **D, E, F, G are done**. Stage **H** is left (the M3 set overnight, the report); before it, the prompt edit about quotes (stage A, caveat; draft7 is being measured).
 >
 > 2026-10-31, session 1: stages **A, B, C**.
