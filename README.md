@@ -4,17 +4,82 @@
 
 **What deputies said from the rostrum and how they voted: verbatim quotes from transcripts, official roll-call votes and a published accuracy evaluation.**
 
-> **Status: v3, M2 — the web demo of facts is ready.** `aspire run` brings up the database, a read-only API and the site:
-> - bill pages with every debate, votes by faction as of the vote, and speeches;
-> - deputy pages with factions over time and votes «не як більшість фракції» ("against the faction majority");
-> - full texts of speeches.
->
-> Not a single LLM call; every bill page opens in under 70 ms ([report](docs/reports/web-performance.md)). What is left is the manual labelling of the M1 gold sets; next comes M3, speech analysis, on local models only: [design](docs/plans/m3-speech-analysis.md) and [implementation plan](docs/plans/m3-implementation.md) (see the [roadmap](#14-roadmap)). This document replaces the [v2 plan](docs/history/README_v2_plan.md): it keeps its principles and corrects the assumptions that the data did not confirm.
+AskAboutRada joins the transcripts of the Verkhovna Rada of Ukraine to the Rada's official roll-call votes. A bill page shows who spoke at each stage, word for word, and how every faction voted at that moment. A local language model reads the speeches for the speaker's stance and arguments; code finds each of its quotes in the transcript and drops the ones it cannot find, and no fact (a vote, a faction, a date) ever comes from the model.
+
+> **Status, 2026-11-27:** the MVP of v3. Milestones M0–M2 are done; M3, speech analysis, is done on 21 bills, and its last gate is a person's review of bill 5599. Next is M4, measurement ([roadmap](#14-roadmap)).
+
+<table>
+  <tr>
+    <td width="75%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/speech-desktop-dark.png">
+        <img src="docs/images/speech-desktop-light.png" alt="A speech on bill 5599 with the model's conclusion: the stance, three arguments and the quotes highlighted in the full text">
+      </picture>
+    </td>
+    <td width="25%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/bill-5599-phone-dark.png">
+        <img src="docs/images/bill-5599-phone-light.png" alt="Bill 5599 on a phone: its stages in the chamber with the deciding votes">
+      </picture>
+    </td>
+  </tr>
+  <tr>
+    <td>The report that opened the first reading of bill 5599, with the model's conclusion: the stance, agreed by 3 runs of 3, and three arguments. Each quote is highlighted where code found it in the transcript.</td>
+    <td>Bill 5599 on a phone: every stage in the chamber with its deciding vote.</td>
+  </tr>
+</table>
+
+More screenshots, desktop and phone, light and dark: [docs/images/](docs/images/).
+
+### How it works
+
+1. **Ingest.** The ParlaMint-UA 4.0.1 corpus (TEI XML transcripts, 2019-08 … 2023-11) and the Rada's open data: deputies, faction transitions, the agenda chronology, roll-call votes, bills.
+2. **Stitch.** Speakers are linked to deputies, the transcript is aligned with the chronology, and speeches are grouped into the debates of a bill at its stage. Every vote gets each deputy's faction at that moment, from the transition statements: the portal's faction codes are wrong for 13 % of votes before 2023-11.
+3. **Read.** `qwen3:8b` on Ollama reads each substantive speech without the speaker's name and faction: a stance and up to three arguments with quotes, three runs each. Code looks for every quote in the paragraph the model named, verbatim or nearly so (word alignment, similarity ≥ 0.90), and the pages show only the quotes it found.
+4. **Serve.** `materialize` stores every page as JSON in PostgreSQL; a read-only minimal API serves it as it is, and a Blazor site renders it with static SSR, without scripts.
+
+```mermaid
+flowchart LR
+    P["ParlaMint-UA<br/>transcripts"] --> S["Stitch<br/>speakers, debates,<br/>votes by faction"]
+    R["Rada open data<br/>deputies, agenda,<br/>roll-call votes"] --> S
+    S --> L["Read<br/>local LLM + quote check"]
+    S --> M["Materialize<br/>pages as JSON"]
+    L --> M
+    M --> A["Read-only API"] --> W["Site, Blazor SSR"]
+```
+
+The pipeline is a .NET 11 CLI with one idempotent command per stage; Aspire 13 runs it next to PostgreSQL 18. The design is in [§5](#5-architecture) and [§7](#7-algorithms).
+
+### In numbers (2026-11-27)
+
+| What | How much |
+|---|---|
+| Transcripts | 433 sittings, 29.08.2019 – 10.11.2023, 27,775 speeches |
+| Votes | 22,666 votes with 9.37 million roll-call records, up to 16.10.2026 |
+| Pages | 3,308 bills and 465 deputies; every bill page opens in under 70 ms ([report](docs/reports/web-performance.md)) |
+| The model's reading | 21 bills, 401 speeches × 3 runs of `qwen3:8b`, local, $0: no invalid output; of 3,039 quotes, 95.7 % found in the transcript and 4.3 % rejected and not shown ([report](eval/reports/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md)) |
+| Accuracy of the reading | Not measured yet: a person is reviewing the 54 speeches on 5599; gold sets come at M4 |
+| Tests | 416: unit tests, and integration tests of the pipeline, the API and the site on PostgreSQL in Docker |
+
+### Run it
+
+You need the .NET 11 SDK, the Aspire CLI, Docker, and the ParlaMint-UA 4.0.1 corpus unpacked into `data/parlamint/` ([CLARIN.SI](http://hdl.handle.net/11356/1900)).
+
+```bash
+aspire run                         # PostgreSQL + pgvector, the API and the site at http://localhost:5290
+                                   # an empty database: start "pipeline" in the dashboard (download, every stage)
+aspire run --launch-profile demo   # the same, and the site shows the model's conclusions
+dotnet test AskAboutRada.slnx      # needs Docker
+```
+
+The model's reading is a separate command for a local GPU with Ollama and `qwen3:8b`: `dotnet run --project src/Rada.Pipeline -- analyze --bills 5599 --runs 3 --temperature 0.7`, then `materialize`. For 5599 that is 162 calls, about an hour on a 6 GB laptop GPU. Every command and its time on the full data are in [§12](#12-running).
+
+---
+
+> **About this document.** Below is the design of v3. It replaces the [v2 plan](docs/history/README_v2_plan.md): it keeps its principles and corrects the assumptions that the data did not confirm.
 > - The v1 prototype (Python, CrewAI) is kept in the tag `v1-prototype`.
 > - The v1 audit and the knowledge map: [docs/analysis/v1_audit_and_knowledge_map.md](docs/analysis/v1_audit_and_knowledge_map.md).
 > - The scripts that measured the numbers in this document: [research/spikes/](research/spikes/). Data snapshot: 2026-10-24.
-
----
 
 ## Contents
 
@@ -759,6 +824,7 @@ There are no agent frameworks, on purpose. The pipeline is deterministic, and fo
 
 ```bash
 aspire run                                         # or: dotnet run --project src/Rada.AppHost
+aspire run --launch-profile demo                   # the same, and the site shows the model's conclusions
 dotnet run --project src/Rada.Pipeline -- all      # every stage below; needs ConnectionStrings__rada
 dotnet test AskAboutRada.slnx                      # integration tests start pgvector:pg18 through Docker
 ```
