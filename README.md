@@ -2,6 +2,8 @@
 
 # 🏛️ AskAboutRada
 
+[![CI](https://github.com/pflofif/AskAboutRada/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pflofif/AskAboutRada/actions/workflows/ci.yml)
+
 **What deputies said from the rostrum and how they voted: verbatim quotes from transcripts, official roll-call votes and a published accuracy evaluation.**
 
 AskAboutRada joins the transcripts of the Verkhovna Rada of Ukraine to the Rada's official roll-call votes. A bill page shows who spoke at each stage, word for word, and how every faction voted at that moment. A local language model reads the speeches for the speaker's stance and arguments; code finds each of its quotes in the transcript and drops the ones it cannot find, and no fact (a vote, a faction, a date) ever comes from the model.
