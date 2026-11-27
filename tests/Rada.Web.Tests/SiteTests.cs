@@ -66,6 +66,36 @@ public sealed class SiteTests(SiteFixture site) : IClassFixture<SiteFixture>
     }
 
     [Fact]
+    public async Task Home_leads_to_the_showcase_of_analysed_bills_before_the_latest_ones()
+    {
+        var html = await PageAsync("/");
+
+        var showcase = html.IndexOf("Добірка обговорень", StringComparison.Ordinal);
+        var latest = html.IndexOf("Нещодавно розглядали", StringComparison.Ordinal);
+        Assert.InRange(showcase, 0, latest);
+        Assert.Matches(
+            @"href=""bills/5599"">№ 5599</a>[^<]*<span class=""note""><span class=""nowrap"">востаннє \d\d\.\d\d\.\d{4}</span> · "
+            + @"<span class=""nowrap"">\d+ виступ\w*</span> · <span class=""nowrap"">\d+ голосуван\w*</span></span>",
+            html[showcase..latest]);
+        Assert.DoesNotContain("модель прочитала", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("мовна модель", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Showcase_says_how_many_speeches_the_model_read_only_when_its_conclusions_are_shown()
+    {
+        using var api = site.Api.CreateClient();
+        var analysed = JsonSerializer.Deserialize(await api.GetStringAsync("/api/analysed-bills"), PagesJson.Compact.IReadOnlyListAnalysedBill)!;
+        using var shown = site.Web.WithWebHostBuilder(host => host.UseSetting("Site:ShowModelConclusions", "true"));
+        using var client = shown.CreateClient();
+
+        var html = await client.GetStringAsync(new Uri("/", UriKind.Relative));
+
+        Assert.Matches($@" · <span class=""nowrap"">модель прочитала {analysed[0].AnalysedSpeeches} пром\w+</span></span>", html);
+        Assert.Contains("Це висновок моделі, його якість ще не виміряно.", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Home_says_which_bills_have_votes_only()
     {
         var html = await PageAsync("/");

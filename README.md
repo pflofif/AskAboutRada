@@ -625,6 +625,7 @@ Pages are built by the `materialize` stage (the contract is the record types in 
 | Method | Path | Returns |
 |---|---|---|
 | `GET` | `/api/bills?query=&limit=` | Search for bill families by number (`5599`, `№ 5599`, `5599-п3`) and by words of the title (`pg_trgm`); without a query, the recently considered ones |
+| `GET` | `/api/analysed-bills?limit=` | Bill families whose speeches the language model read, the most analysed first, with the speeches and votes of their pages: the showcase of the home page |
 | `GET` | `/api/bills/{number}` | The bill family page; any number in the family (`5599-1`, `5599/П`) leads to it. The ETag is the build time |
 | `GET` | `/api/deputies?query=&limit=` | Search for deputies by any name they have had |
 | `GET` | `/api/deputies/{radaId}` | The deputy page; the older ID of a deputy who changed her surname also leads to it |

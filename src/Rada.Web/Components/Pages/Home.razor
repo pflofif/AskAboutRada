@@ -1,5 +1,6 @@
 @page "/"
 @inject RadaApiClient Api
+@inject SiteOptions Site
 
 <PageTitle>AskAboutRada · що казали з трибуни і як голосували</PageTitle>
 
@@ -19,6 +20,28 @@
         </p>
         <p class="examples">Наприклад: <a href="@Links.Bill("5599")">№ 5599, «закон про олігархів»</a> · <a href="@Links.Search("мобілізація")">«мобілізація»</a></p>
     </section>
+    @if (_analysed is { Count: > 0 })
+    {
+        <section class="showcase">
+            <h2>Добірка обговорень</h2>
+            <p class="note">
+                Законопроєкти на різні теми, які докладно обговорювали в залі: хто що казав, дослівно, і як голосували фракції на момент голосування.
+                @if (Site.ShowModelConclusions)
+                {
+                    <text>Промови в них прочитала мовна модель: позиція й аргументи з цитатами, які код знайшов у стенограмі. Це висновок моделі, його якість ще не виміряно.</text>
+                }
+            </p>
+            <ul class="hits">
+                @foreach (var b in _analysed)
+                {
+                    <li>
+                        <a href="@Links.Bill(b.FamilyKey)">№ @b.FamilyKey</a> · @b.Title
+                        <span class="note">@foreach (var (i, part) in ShowcaseNote(b).Index()) { @(i > 0 ? " · " : null)<span class="nowrap">@part</span> }</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
     <h2>Нещодавно розглядали</h2>
 }
 else
@@ -60,7 +83,11 @@ else
 
     [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
+    /// <summary>Room for all 21 families of the M3 set; once the model reads more, the most analysed ones.</summary>
+    private const int ShowcaseSize = 25;
+
     private IReadOnlyList<BillSearchHit>? _bills;
+    private IReadOnlyList<AnalysedBill>? _analysed;
     private IReadOnlyList<DeputySearchHit>? _deputies;
     private SiteMeta? _meta;
 
@@ -70,11 +97,29 @@ else
         if (string.IsNullOrWhiteSpace(Q))
         {
             _meta = await Api.GetMetaAsync(cancellation);
+            _analysed = await Api.GetAnalysedBillsAsync(ShowcaseSize, cancellation);
             _bills = await Api.SearchBillsAsync(null, 20, cancellation);
             return;
         }
 
         _bills = await Api.SearchBillsAsync(Q, 50, cancellation);
         _deputies = await Api.SearchDeputiesAsync(Q, 10, cancellation);
+    }
+
+    /// <summary>The parts of a showcase line, each kept on one line so that a number never wraps away from its word.</summary>
+    private List<string> ShowcaseNote(AnalysedBill bill)
+    {
+        List<string> parts =
+        [
+            "востаннє " + Labels.Date(bill.LastDate),
+            Labels.Count(bill.Speeches, "виступ", "виступи", "виступів"),
+            Labels.Count(bill.Votes, "голосування", "голосування", "голосувань"),
+        ];
+        if (Site.ShowModelConclusions)
+        {
+            parts.Add("модель прочитала " + Labels.Count(bill.AnalysedSpeeches, "промову", "промови", "промов"));
+        }
+
+        return parts;
     }
 }

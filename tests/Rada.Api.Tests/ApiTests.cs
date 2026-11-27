@@ -149,6 +149,22 @@ public sealed class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task Analysed_families_come_with_the_counts_their_pages_show()
+    {
+        var bill = await GetAsync("/api/bills/5599", PagesJson.Compact.BillPage);
+        var hit = (await GetAsync("/api/bills?query=5599", PagesJson.Compact.IReadOnlyListBillSearchHit))[0];
+
+        var analysed = await GetAsync("/api/analysed-bills", PagesJson.Compact.IReadOnlyListAnalysedBill);
+
+        // The fixtures analyse 5599 only.
+        var family = Assert.Single(analysed);
+        Assert.Equal((hit.FamilyKey, hit.Title, hit.LastDate, hit.Debates, hit.Speeches), (family.FamilyKey, family.Title, family.LastDate, family.Debates, family.Speeches));
+        Assert.Equal(bill.Stages.Sum(s => s.Votes.Count), family.Votes);
+        Assert.Equal(bill.Stages.SelectMany(s => s.Speeches).Count(s => s.Analysis is { Status: "ok" }), family.AnalysedSpeeches);
+        Assert.InRange(family.AnalysedSpeeches, 1, family.Speeches);
+    }
+
+    [Fact]
     public async Task Meta_tells_what_the_pages_were_built_from()
     {
         var meta = await GetAsync("/api/meta", PagesJson.Compact.SiteMeta);

@@ -55,6 +55,40 @@ public sealed class PagesStore(NpgsqlDataSource dataSource)
         return hits;
     }
 
+    /// <summary>
+    /// The families whose speeches the pages show a valid analysis of the model for, the most analysed first: the
+    /// showcase of the home page. Votes are counted on the stored page, so the number is the one the page shows.
+    /// </summary>
+    public async Task<IReadOnlyList<AnalysedBill>> GetAnalysedBillsAsync(int limit, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = Sql.Command(connection, """
+            WITH analysed AS (
+                SELECT d.family_key, count(*)::int AS speeches
+                FROM speech_analysis_pages a
+                JOIN speeches s USING (speech_id)
+                JOIN debates d USING (question_id, debate_date)
+                WHERE a.payload->>'status' = 'ok'
+                GROUP BY d.family_key
+            )
+            SELECT b.family_key, b.title, b.last_date, b.debates, b.speeches,
+                   (SELECT coalesce(sum(json_array_length(st->'votes')), 0)::int FROM json_array_elements(b.payload->'stages') st),
+                   a.speeches
+            FROM analysed a JOIN bill_pages b USING (family_key)
+            ORDER BY a.speeches DESC, b.last_date DESC, b.family_key
+            LIMIT $1
+            """, limit);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var bills = new List<AnalysedBill>();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            bills.Add(new AnalysedBill(reader.GetString(0), reader.GetString(1), reader.GetFieldValue<DateOnly>(2), reader.GetInt32(3), reader.GetInt32(4),
+                reader.GetInt32(5), reader.GetInt32(6)));
+        }
+
+        return bills;
+    }
+
     /// <summary>The page of a deputy; the older roll-call id of a deputy who changed surname finds it too.</summary>
     public async Task<StoredPage?> GetDeputyPageAsync(int radaId, CancellationToken cancellationToken)
     {

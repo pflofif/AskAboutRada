@@ -38,6 +38,27 @@ public sealed class RadaApiClient(HttpClient http, IMemoryCache cache)
     public Task<IReadOnlyList<BillSearchHit>?> SearchBillsAsync(string? query, int limit, CancellationToken cancellationToken) =>
         GetAsync($"api/bills?query={Uri.EscapeDataString(query ?? "")}&limit={limit}", PagesJson.Compact.IReadOnlyListBillSearchHit, cancellationToken);
 
+    /// <summary>
+    /// The families the model read, for the home page. Counting their votes parses their pages (25 ms on the full
+    /// data), and the list changes only when the pipeline rebuilds the pages, so it is kept for a while.
+    /// </summary>
+    public async Task<IReadOnlyList<AnalysedBill>?> GetAnalysedBillsAsync(int limit, CancellationToken cancellationToken)
+    {
+        var key = "analysed-bills:" + limit;
+        if (cache.TryGetValue(key, out IReadOnlyList<AnalysedBill>? cached))
+        {
+            return cached;
+        }
+
+        var bills = await GetAsync($"api/analysed-bills?limit={limit}", PagesJson.Compact.IReadOnlyListAnalysedBill, cancellationToken);
+        if (bills is not null)
+        {
+            cache.Set(key, bills, CacheFor);
+        }
+
+        return bills;
+    }
+
     public Task<DeputyPage?> GetDeputyAsync(int radaId, CancellationToken cancellationToken) =>
         GetAsync($"api/deputies/{radaId}", PagesJson.Compact.DeputyPage, cancellationToken);
 

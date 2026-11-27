@@ -238,7 +238,7 @@ Dates in all CSVs are now in ISO 8601 format (previously `07/01/2021`).
 
 ## 6. Known limitations and technical debt
 
-- **The home page shows the 20 most recent bills** — after 2023-11 these are «лише голосування» ("votes only"). For the demo, a list of recently debated bills with transcripts is worth adding.
+- **The home page shows the 20 most recent bills** — after 2023-11 these are «лише голосування» ("votes only"). **Closed 2026-11-27 (MVP S2):** above them, «Добірка обговорень» ("A selection of debates") lists the 21 families the model read, 5599 first (`/api/analysed-bills`).
 - **4 votes without a stage** (`№9478-П… - в цілому`) — apparently resolutions to cancel without the word «скасування» ("cancellation") in the title; we do not guess the polarity.
 - **The linking of speeches to amendments is fixed** (2026-10-31, §4 item 22), but it cannot be checked everywhere: 1,261 of the 8,127 amendment speeches name a number in the text; 146 of them name only other numbers — `amendment_mentions.csv`, which nobody has reviewed yet. A known wrong case: an author speaks on her own amendment, which was never voted on — the speech goes to the next amendment.
 - **1,033 "amendment speeches" are shorter than 25 words** («Івченко.», «Так, прошу підтримати.» — "Yes, please support it."): the `amendment` type takes precedence over `procedural`. They count as substantive (20,285); `analyze` should filter them out (M3 plan, stage F).

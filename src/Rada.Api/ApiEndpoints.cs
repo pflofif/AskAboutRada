@@ -22,6 +22,8 @@ internal static class ApiEndpoints
             .WithSummary("Bill families with a page, by registration number or title words; without a query, the latest debated first.");
         api.MapGet("/bills/{**number}", GetBillAsync)
             .WithSummary("The page of the family a registration number belongs to (5599, 5599-1, 5599/П, 5599-П3 …).");
+        api.MapGet("/analysed-bills", GetAnalysedBillsAsync)
+            .WithSummary("Bill families whose speeches the language model read, the most analysed first, with the counts of their pages.");
         api.MapGet("/deputies", SearchDeputiesAsync)
             .WithSummary("Deputies by any name they carried; without a query, all of them by name.");
         api.MapGet("/deputies/{radaId:int}", GetDeputyAsync)
@@ -48,6 +50,12 @@ internal static class ApiEndpoints
         var page = query.Number is null ? null : await store.GetBillPageAsync(query.Number, cancellationToken);
         return page is null ? NotFound($"No page for bill {number}.") : Stored(http, page);
     }
+
+    private static async Task<JsonHttpResult<IReadOnlyList<AnalysedBill>>> GetAnalysedBillsAsync(
+        PagesStore store, int? limit, CancellationToken cancellationToken) =>
+        TypedResults.Json(
+            await store.GetAnalysedBillsAsync(Math.Clamp(limit ?? 20, 1, MaxSearchResults), cancellationToken),
+            PagesJson.Compact.IReadOnlyListAnalysedBill);
 
     private static async Task<JsonHttpResult<IReadOnlyList<DeputySearchHit>>> SearchDeputiesAsync(
         PagesStore store, string? query, int? limit, CancellationToken cancellationToken) =>

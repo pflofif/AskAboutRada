@@ -6,6 +6,12 @@ namespace Rada.Core.Pages;
 /// <summary>A bill family that has a page.</summary>
 public sealed record BillSearchHit(string FamilyKey, string Title, IReadOnlyList<string> Numbers, DateOnly LastDate, int Debates, int Speeches);
 
+/// <summary>A bill family whose speeches the pages show the language model's analysis for (M3), with what its page holds.</summary>
+/// <param name="Speeches">Speeches on the page, procedural ones included.</param>
+/// <param name="Votes">Roll-call votes on the page, over all its debates.</param>
+/// <param name="AnalysedSpeeches">Speeches on the page with a valid analysis of the model.</param>
+public sealed record AnalysedBill(string FamilyKey, string Title, DateOnly LastDate, int Debates, int Speeches, int Votes, int AnalysedSpeeches);
+
 /// <param name="FactionCode">The last faction of the deputy's history; <c>null</c> after the mandate ended.</param>
 public sealed record DeputySearchHit(int RadaId, string FullName, string Names, int Speeches, int? FactionCode, string? FactionShortName);
 

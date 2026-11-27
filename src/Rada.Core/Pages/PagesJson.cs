@@ -12,6 +12,7 @@ namespace Rada.Core.Pages;
 [JsonSerializable(typeof(BillPage))]
 [JsonSerializable(typeof(DeputyPage))]
 [JsonSerializable(typeof(IReadOnlyList<BillSearchHit>))]
+[JsonSerializable(typeof(IReadOnlyList<AnalysedBill>))]
 [JsonSerializable(typeof(IReadOnlyList<DeputySearchHit>))]
 [JsonSerializable(typeof(DeputyVoteList))]
 [JsonSerializable(typeof(SpeechText))]
