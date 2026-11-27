@@ -34,7 +34,7 @@ More screenshots, desktop and phone, light and dark: [docs/images/](docs/images/
 ### How it works
 
 1. **Ingest.** The ParlaMint-UA 4.0.1 corpus (TEI XML transcripts, 2019-08 … 2023-11) and the Rada's open data: deputies, faction transitions, the agenda chronology, roll-call votes, bills.
-2. **Stitch.** Speakers are linked to deputies, the transcript is aligned with the chronology, and speeches are grouped into the debates of a bill at its stage. Every vote gets each deputy's faction at that moment, from the transition statements: the portal's faction codes are wrong for 13 % of votes before 2023-11.
+2. **Stitch.** Speakers are linked to deputies, the transcript is aligned with the chronology, and speeches are grouped into the debates of a bill at its stage. Every vote gets each deputy's faction at that moment, from the transition statements: the portal's faction codes are wrong for 13 % of roll-call records before 2023-11.
 3. **Read.** `qwen3:8b` on Ollama reads each substantive speech without the speaker's name and faction: a stance and up to three arguments with quotes, three runs each. Code looks for every quote in the paragraph the model named, verbatim or nearly so (word alignment, similarity ≥ 0.90), and the pages show only the quotes it found.
 4. **Serve.** `materialize` stores every page as JSON in PostgreSQL; a read-only minimal API serves it as it is, and a Blazor site renders it with static SSR, without scripts.
 
@@ -72,7 +72,7 @@ aspire run --launch-profile demo   # the same, and the site shows the model's co
 dotnet test AskAboutRada.slnx      # needs Docker
 ```
 
-The model's reading is a separate command for a local GPU with Ollama and `qwen3:8b`: `dotnet run --project src/Rada.Pipeline -- analyze --bills 5599 --runs 3 --temperature 0.7`, then `materialize`. For 5599 that is 162 calls, about an hour on a 6 GB laptop GPU. Every command and its time on the full data are in [§12](#12-running).
+The model's reading is a separate command for a local GPU with Ollama and `qwen3:8b`: `dotnet run --project src/Rada.Pipeline -- analyze --bills 5599 --runs 3 --temperature 0.7`, then `materialize`. For 5599 that is 162 calls, about an hour on a 6 GB laptop GPU. Every command and its time on the full data are in [§12](#12-running); how to show it in six minutes is in [docs/demo.md](docs/demo.md).
 
 ---
 
