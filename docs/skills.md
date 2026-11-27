@@ -26,7 +26,7 @@ Each time the agent pieced the same commands together again, and sometimes hit k
 | `rada-status` | Start of a session; questions such as "where are we", "what's next", "what can we do without the GPU" | Nothing | — |
 | `rada-verify` | After a code change, before a commit, at the start of a session to check the test count | Only `bin/` and `obj/` | — |
 | `rada-db` | Anything that needs the full database: the connection string for the pipeline, checking an assumption about the data, rerunning stages with numbers before and after | The database, only through pipeline stages | `scripts/rada-env.sh` |
-| `rada-site` | Looking at the site in a browser: screenshots at 1280 and 390 px in light and dark themes, the benchmark | `docs/reports/web-performance.md` and `.uk.md` (benchmark only) | `scripts/stop-site.ps1` |
+| `rada-site` | Looking at the site in a browser: screenshots at 1280 and 390 px in light and dark themes, the benchmark | `docs/reports/web-performance.md` and `.uk.md` (benchmark only); `docs/images/` (screenshots for the README) | `scripts/stop-site.ps1` |
 | `rada-long-run` | Any model run in Ollama: preparation, time estimate, start, progress, stop, resume, the steps after the run | Runs in the database, `data/logs/`, `eval/reports/`, `eval/review/` | `scripts/gpu-check.sh`, `scripts/eta.py` |
 | `rada-prompt-iteration` | A defect in the model's analysis or a proposed prompt change; releasing a new prompt version | The spike, `src/Rada.Analysis/Prompts/`, `PromptCatalog`, tests, docs | — |
 | `rada-handoff` | End or pause of a session, a finished stage of the plan, a request for the prompt of a new session | `docs/`, commits | `next-session-prompt.md` (template) |

@@ -70,6 +70,21 @@ Open the PNGs with the Read tool, every page you touched at both widths and in b
 
 Fix, rebuild, take the screenshots again, and show the user what changed.
 
+## Screenshots for the README
+
+`docs/images/` holds the first screen of five pages, in the demo state (the model's conclusions on), at
+1280 × 900 (`desktop`) and 390 × 844 (`phone`), light and dark: `<page>-<desktop|phone>-<theme>.png`. The pages
+are the home page, `/bills/5599`, its first reading (`/bills/5599/debates/2021-07-01/20210701183`), the report
+of Malyuska that opens it (speech `20210701183:20210701:ДенисЛеонтійовичМалюська.1981:0`) and the co-reporter's
+page (`/deputies/238`). Retake them after a visible change to these pages: start the site with
+`Site__ShowModelConclusions=true`, then
+
+```bash
+MSYS_NO_PATHCONV=1 dotnet run --no-cache tools/screenshots.cs -- --web http://localhost:5290 --out "$S/desktop"   --widths 1280 --tile 900 --tiles 1 home=/ bill-5599=/bills/5599 debate-5599=/bills/5599/debates/2021-07-01/20210701183   "speech=/speeches/$SPEECH" deputy=/deputies/238
+# the same with --out "$S/phone" --widths 390 --tile 844; then copy <page>-1280-<theme>-1.png to
+# docs/images/<page>-desktop-<theme>.png and <page>-390-<theme>-1.png to docs/images/<page>-phone-<theme>.png
+```
+
 ## Benchmark
 
 Run it with the API and the site in Release, the cache warm, and no build or model run going on:
