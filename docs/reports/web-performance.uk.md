@@ -1,3 +1,5 @@
+[English](web-performance.md) · **Українська**
+
 # Швидкість сторінок
 
 > Згенеровано `tools/bench-pages.cs` 2026-10-24 19:16 UTC за 0.9 хв. Конвеєр 1.0.0+f60eb84c05d82fb1992a34f5f47289f59a8acb4c.

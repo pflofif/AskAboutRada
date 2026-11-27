@@ -1,7 +1,9 @@
+[English](2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md) · **Українська**
+
 # Аналіз промов: ollama:qwen3:8b, промпт speech-analysis.v2 (2.0.0), T = 0.7, k = 3
 
 > Згенеровано командою `analysis-report` 2026-11-17 14:47 UTC з бази, без викликів моделі. Конвеєр 1.0.0+77e5ee56de82c1cd3dd501dca601a57fa7c45afa.
-> Дизайн і ворота — [docs/plans/m3-speech-analysis.md](../../docs/plans/m3-speech-analysis.md) §14.
+> Дизайн і ворота — [docs/plans/m3-speech-analysis.uk.md](../../docs/plans/m3-speech-analysis.uk.md) §14.
 
 ## Конфігурація
 

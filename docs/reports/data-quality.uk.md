@@ -1,6 +1,8 @@
+[English](data-quality.md) · **Українська**
+
 # Якість даних
 
-> Згенеровано командою `report` 2026-11-17 14:47 UTC. Конвеєр 1.0.0+77e5ee56de82c1cd3dd501dca601a57fa7c45afa.
+> Згенеровано командою `report` 2026-11-27 18:21 UTC. Конвеєр 1.0.0+ba6e85f28ba6d0acba539362692487a64d3963ef.
 
 ## Джерела
 
@@ -155,7 +157,7 @@
 
 ## Сторінки
 
-Що побудував останній `materialize`; швидкість сторінок — у [`web-performance.md`](web-performance.md).
+Що побудував останній `materialize`; швидкість сторінок — у [`web-performance.uk.md`](web-performance.uk.md).
 
 | Показник | Значення |
 |---|---|
