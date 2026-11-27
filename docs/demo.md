@@ -49,7 +49,7 @@ About three and a half minutes of speech; the rest is clicking, expanding and sc
 
 **Show:** «Про дані» → «Обмеження»; in the repository, `docs/reports/data-quality.md`, the evaluation report in `eval/reports/` and `docs/reports/web-performance.md`.
 
-**Say:** "Every number has a report in the repository, including what failed. The architecture: a .NET 11 pipeline of idempotent stages, run by Aspire next to PostgreSQL; everything is precomputed into JSON pages, and a read-only API and a server-rendered Blazor site serve them, every bill page in under 70 ms. 416 tests, the integration ones on a real PostgreSQL in Docker. What I have not measured yet is how often the model's stance is right; that is the next milestone."
+**Say:** "Every number has a report in the repository, including what failed. The architecture: a .NET 11 pipeline of idempotent stages, run by Aspire next to PostgreSQL; everything is precomputed into JSON pages, and a read-only API and a server-rendered Blazor site serve them, every bill page in under 80 ms. 416 tests, the integration ones on a real PostgreSQL in Docker. What I have not measured yet is how often the model's stance is right; that is the next milestone."
 
 ## 3. Engineering decisions worth naming
 

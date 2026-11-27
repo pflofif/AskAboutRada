@@ -58,7 +58,7 @@ The pipeline is a .NET 11 CLI with one idempotent command per stage; Aspire 13 r
 |---|---|
 | Transcripts | 433 sittings, 29.08.2019 – 10.11.2023, 27,775 speeches |
 | Votes | 22,666 votes with 9.37 million roll-call records, up to 16.10.2026 |
-| Pages | 3,308 bills and 465 deputies; every bill page opens in under 70 ms ([report](docs/reports/web-performance.md)) |
+| Pages | 3,308 bills and 465 deputies; every bill page opens in under 80 ms, p99 12 ms ([report](docs/reports/web-performance.md)) |
 | The model's reading | 21 bills, 401 speeches × 3 runs of `qwen3:8b`, local, $0: no invalid output; of 3,039 quotes, 95.7 % found in the transcript and 4.3 % rejected and not shown ([report](eval/reports/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md)) |
 | Accuracy of the reading | Not measured yet: a person is reviewing the 54 speeches on 5599; gold sets come at M4 |
 | Tests | 416: unit tests, and integration tests of the pipeline, the API and the site on PostgreSQL in Docker |

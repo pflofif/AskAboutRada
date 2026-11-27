@@ -3,6 +3,8 @@
 # MVP: a proof of concept to show at an interview
 
 > The active plan from 2026-11-27. The full roadmap (README §14, M4–M7) waits until this is done. State and pitfalls are in [../progress.md](../progress.md), the M3 design in [m3-speech-analysis.md](m3-speech-analysis.md).
+>
+> **Where we are (2026-11-27, session 4):** S1, S2 and S4–S7 are done; `v3` and `main` are on GitHub with a green CI. S3 waits for the user's review (0 of 54 rows); S8 has not started.
 
 ## 1. Goal
 
@@ -20,7 +22,7 @@ The hard part is behind us; the MVP is packaging, not new features.
 | What | State |
 |---|---|
 | Data | The whole overlap period 2019-08-29 … 2023-11-10: 433 sittings, 27,775 speeches, 22,666 votes, 9.37 million roll-call records; the faction at the time of every vote |
-| Pages | 3,308 bill pages and 465 deputy pages; every bill page opens in under 70 ms |
+| Pages | 3,308 bill pages and 465 deputy pages; every bill page opens in under 80 ms (p99 12 ms, 2026-11-27) |
 | Model | 21 bill families, 401 speeches × 3 runs of `qwen3:8b` (local, $0): 0 % invalid output, 4.3 % of quotes rejected; on the pages behind `Site:ShowModelConclusions` |
 | Quality | 410 tests; data-quality and evaluation reports in both languages |
 | Missing | The manual review of 5599; a README for a first-time reader; screenshots; a demo script; CI has never run (the branch was never pushed) |
@@ -50,7 +52,7 @@ Estimates are rough and assume a session works on one step at a time.
 | S4 ✅ | **Screenshots** (the `rada-site` skill; done 2026-11-27: 20 PNG of five pages, the first reading of 5599 added; how to retake them is in the skill): the 5599 bill page, a speech with the analysis, a deputy page, the home page; desktop and phone, light and dark | PNG files in `docs/images/`, committed, nothing wider than the screen | 30 min |
 | S5 ✅ | **README for a first-time reader**, both languages (done 2026-11-27; `LICENSE`: MIT, the user's decision). The first screen: what and why in three sentences, 2–3 screenshots, the pipeline in four steps with the existing diagram, the headline numbers, how to run; the 1,000-line design stays below it. The status line (now "M2") updated; a licence for the code | A reader understands the project without scrolling past the first screen; `LICENSE` exists; links are not broken | 2 h |
 | S6 ✅ | **Demo script** (done 2026-11-27) `docs/demo.md` / `docs/demo.uk.md`: the clicks of section 5, what to say at each, the engineering decisions worth naming, the limits, likely questions | The walkthrough fits in 5–7 minutes when read aloud | 1 h |
-| S7 | **CI and push.** Push `v3`, see `.github/workflows/ci.yml` pass on `ubuntu-latest` (integration tests in Docker); then merge into `main` | A green CI badge in the README; `main` is the MVP | 1 h + waiting |
+| S7 ✅ | **CI and push** (done 2026-11-27: CI green on its first run, 1 min 26 s; `main` fast-forwarded to `v3`; the badge in the README). Push `v3`, see `.github/workflows/ci.yml` pass on `ubuntu-latest` (integration tests in Docker); then merge into `main` | A green CI badge in the README; `main` is the MVP | 1 h + waiting |
 | S8 | *(should)* **A demo without the full data.** A command that builds the database from `tests/fixtures/` (the two days of 5599) and loads the stored answers of the model for those speeches, exported from the full database, so `verify-quotes` and `materialize` show real conclusions with no GPU | A fresh clone shows 5599 with the analysis in a few minutes; tests | half a day |
 
 **Total:** about 1–1.5 days of sessions for S1–S7 plus 1–2 hours of the user's time for S3.

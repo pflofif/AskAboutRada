@@ -2,7 +2,7 @@
 
 # State of work on AskAboutRada v3
 
-> The handoff file between sessions. Updated 2026-11-27 (session 3): the repeated workflows of the sessions became agent skills (`.claude/skills/rada-*`, guide in [docs/skills.md](skills.md)); the documentation became bilingual, `name.md` in English and `name.uk.md` in Ukrainian (AGENTS.md, "Languages"; `CLAUDE.md` added), and `report`, `analysis-report` and `tools/bench-pages.cs` now write both languages through `BilingualMarkdown` (the Ukrainian output is byte for byte the old one apart from the header and links; 410 tests). The goal is now an MVP, a proof of concept for an interview on bill 5599: [docs/plans/mvp.md](plans/mvp.md). Before that, updated 2026-11-16 (session 2): the code of M3 stage H — `analysis-report`, `export-review`, the «Аналіз промов» ("Speech analysis") section in `report`. A measurement of draft8 (v1 without «лише те, що сказано в абзаці з цитатою», "only what is said in the paragraph with the quote") against v1 on 94 speeches: rejected quotes 5.0 % → 2.1 %, the same labels — **accepted as prompt v2** (`speech-analysis.v2`, `PromptCatalog.Current`; 405 tests). The M3 set with v2 (k = 3, T = 0.7, 1,203 calls) was stopped at 587 at the user's request and finished on 2026-11-17: 0 % invalid, 4.3 % of quotes rejected (the ≤ 5 % gate passed); then `materialize`, the report `eval/reports/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md`, the review CSV `eval/review/5599-…-t0.7.csv`, `report`. What remains is the user's manual review of 5599; numbers and defects are in M3 design §1. Earlier the same day: the move to .NET 11 and C# 15 (SDK 11.0.100, Microsoft packages 11.0.0, Aspire 13.6.5; two new analyzer errors fixed, CA2026 and CA1873; 390 tests pass, the AppHost serves the site on the full database); then `QuoteCheck` and `AnalysisCall` became C# 15 closed hierarchies (`closed`): `verify-quotes` on the full database gives the same rows to the byte, 395 tests. 2026-11-01: M3 stages D–G — analysis tables (migrations 0009, 0010), the `Rada.Analysis` project with its own Ollama client, the `analyze` and `verify-quotes` commands, the first real run on 5599, analysis on the pages and on the site behind a flag. 2026-10-31 (evening): M3 stages A–C — prompt v1 one edit at a time, the linking of speeches to amendments fixed and recomputed on the full data, the pure analysis logic in `Rada.Core/Analysis`. Earlier the same day: the user's decisions on M3 (local models only), a quick test of the second draft. 2026-10-25: visual check of the site, the vote stage from the title, the M3 plan and a measurement of the local model.
+> The handoff file between sessions. Updated 2026-11-27 (session 4): the MVP ([docs/plans/mvp.md](plans/mvp.md)), steps S1, S2 and S4–S7. The demo switch `aspire run --launch-profile demo` (the AppHost passes `Site__ShowModelConclusions=true` to `web`; the new `Rada.AppHost.Tests` checks it with Aspire.Hosting.Testing); «Добірка обговорень» ("A selection of debates") on the home page from the new `GET /api/analysed-bills` (21 families, 5599 first: 54 speeches read, 61 speeches, 33 votes); 20 screenshots in `docs/images/`; the first screen of the README for a new reader and `LICENSE` (MIT, the user's decision); the demo script [docs/demo.md](demo.md). With the user's consent `v3` was pushed: CI passed on its first run (1 min 26 s on `ubuntu-latest`), and `main` was fast-forwarded to `v3`. 416 tests. Left: S3 (the user's review of 5599, 0 of 54 rows) and S8 (a demo without the full data). Before that, the same day (session 3): the repeated workflows of the sessions became agent skills (`.claude/skills/rada-*`, guide in [docs/skills.md](skills.md)); the documentation became bilingual, `name.md` in English and `name.uk.md` in Ukrainian (AGENTS.md, "Languages"; `CLAUDE.md` added), and `report`, `analysis-report` and `tools/bench-pages.cs` now write both languages through `BilingualMarkdown` (the Ukrainian output is byte for byte the old one apart from the header and links; 410 tests). The goal is now an MVP, a proof of concept for an interview on bill 5599: [docs/plans/mvp.md](plans/mvp.md). Before that, updated 2026-11-16 (session 2): the code of M3 stage H — `analysis-report`, `export-review`, the «Аналіз промов» ("Speech analysis") section in `report`. A measurement of draft8 (v1 without «лише те, що сказано в абзаці з цитатою», "only what is said in the paragraph with the quote") against v1 on 94 speeches: rejected quotes 5.0 % → 2.1 %, the same labels — **accepted as prompt v2** (`speech-analysis.v2`, `PromptCatalog.Current`; 405 tests). The M3 set with v2 (k = 3, T = 0.7, 1,203 calls) was stopped at 587 at the user's request and finished on 2026-11-17: 0 % invalid, 4.3 % of quotes rejected (the ≤ 5 % gate passed); then `materialize`, the report `eval/reports/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md`, the review CSV `eval/review/5599-…-t0.7.csv`, `report`. What remains is the user's manual review of 5599; numbers and defects are in M3 design §1. Earlier the same day: the move to .NET 11 and C# 15 (SDK 11.0.100, Microsoft packages 11.0.0, Aspire 13.6.5; two new analyzer errors fixed, CA2026 and CA1873; 390 tests pass, the AppHost serves the site on the full database); then `QuoteCheck` and `AnalysisCall` became C# 15 closed hierarchies (`closed`): `verify-quotes` on the full database gives the same rows to the byte, 395 tests. 2026-11-01: M3 stages D–G — analysis tables (migrations 0009, 0010), the `Rada.Analysis` project with its own Ollama client, the `analyze` and `verify-quotes` commands, the first real run on 5599, analysis on the pages and on the site behind a flag. 2026-10-31 (evening): M3 stages A–C — prompt v1 one edit at a time, the linking of speeches to amendments fixed and recomputed on the full data, the pure analysis logic in `Rada.Core/Analysis`. Earlier the same day: the user's decisions on M3 (local models only), a quick test of the second draft. 2026-10-25: visual check of the site, the vote stage from the title, the M3 plan and a measurement of the local model.
 > Design and roadmap: [README.md](../README.md); rules for agents: [AGENTS.md](../AGENTS.md); skills for repeated tasks (status, build, database, site, model runs, prompt, session handoff): [docs/skills.md](skills.md); the v1 audit and the knowledge map: [docs/analysis/](analysis/); current quality numbers: [docs/reports/data-quality.md](reports/data-quality.md); page speed: [docs/reports/web-performance.md](reports/web-performance.md).
 > At the end of every session, update this file in both languages (`progress.md` and `progress.uk.md`): what was done, what was measured, what comes next.
 
@@ -27,7 +27,7 @@
 - **Commits:**
   - messages in English, starting with a lower-case letter, in the style of the repository's history;
   - at the end, the trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-- **No push** until the user asks. The tag `v1-prototype` and the branch `v3` exist only locally, so CI has never run.
+- **Push only with the user's consent.** On 2026-11-27 the user agreed to push `v3` and, after a green CI, `main`: both are on `origin` (github.com/pflofif/AskAboutRada, public). The tag `v1-prototype` stays local.
 - **Local data first.** Go to the network only for what is not available locally, and explain why.
 - **The user's decisions at M2** (all as recommended):
   - the faction on a date comes from the transition statements (`mps-trans_fr.csv`);
@@ -40,7 +40,7 @@
 
 | What | State |
 |---|---|
-| Branch | `v3` on top of `a3ecffd` (the list: `git log --oneline a3ecffd..v3`). `main` has not changed |
+| Branch | `v3` on top of `a3ecffd` (the list: `git log --oneline a3ecffd..v3`). Since 2026-11-27 `v3` is on `origin`, and `main` = `v3` (a fast-forward after a green CI). CI (`.github/workflows/ci.yml`, `ubuntu-latest`) is green from its first run |
 | Tag | `v1-prototype` → `a3ecffd` (the last v1 commit) |
 | Stash | `stash@{0}`: the user's uncommitted edits from v1 (comments removed in three files). Do not delete without the user's consent |
 | .NET | SDK 11.0.100 (`global.json`, `rollForward: latestFeature`), ASP.NET Core runtime 11.0.0; C# 15. Since 2026-11-16, before that SDK 10.0.101 |
@@ -50,7 +50,7 @@
 | Other volumes | `askaboutrada_postgres_data`, `askaboutrada_redis_data` are left over from v1's docker-compose — do not touch |
 | Ollama on the host | 0.20.0: `bge-m3`, `qwen3:8b`, `gemma4:e4b` and others. After the laptop sleeps, the model runner hangs (GPU empty, requests get no answer) — stop the `ollama.exe runner …` process, the server will start a new one. On 2026-10-31 other programs (the League of Legends client, Riot Vanguard, Overwolf, Edge WebView) held ≈ 750 MiB of VRAM: `qwen3:8b` was only 76–78 % in VRAM, 11–15 tokens/s instead of 27.5. Do not close other programs' processes without the user's consent |
 | Browser for screenshots | Edge 155 (`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`); Playwright is not needed |
-| Uncommitted | `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv`: the user's manual review of 5599, not filled yet (0 of 54 rows on 2026-11-27); commit it only with the user's verdicts |
+| Uncommitted | `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv`: the user's manual review of 5599, not filled yet (0 of 54 rows at the end of session 4, 2026-11-27); commit it only with the user's verdicts |
 | Python | system 3.11 with `lxml` — for `research/spikes/` and `tests/fixtures/make_fixtures.py`. `.venv/` holds `uv` |
 | Large local files | `backup_rada.sql` (7.1 GB, the v1 dump, in `.gitignore`) — delete when the user agrees; `.env` from v1 |
 
@@ -85,11 +85,11 @@ dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web 
 | `Rada.Data` | SQL migrations 0001–0010, `Migrator`, one store per stage; `MaterializeStore` (writes pages), `PagesStore` (reads them for the API), `AnalysisStore` (speech queue, runs, stances and arguments) |
 | `Rada.Analysis` | The only place with an LLM (from M3): prompts v1 and v2 (current) and the output schema — embedded files in `Prompts/`; `PromptCatalog` (version, SHA-256, `Current`), `AnalysisSettings`, `SpeechAnalyzer` (a call, one repair attempt), `OllamaChatClient` (its own `IChatClient` over `/api/chat`) |
 | `Rada.Pipeline` | CLI on System.CommandLine; TEI and JSON / CSV readers in `Ingest/`; the stages, including `materialize`, `analyze` and `verify-quotes`; reports |
-| `Rada.Api` | Minimal APIs, read only: pages as they are (ETag — the build time), search, a deputy's votes, a speech, `meta`, OpenAPI in Development |
-| `Rada.Web` | Blazor Web App, static SSR only: home page with search, bill, a separate debate, deputy, the deputy's votes, speech, «Про дані» ("About the data"), 404; the model's conclusions (stance, arguments, `<mark>` on quotes) — only with `Site:ShowModelConclusions` |
-| `Rada.AppHost` | PostgreSQL 18 + pgvector, `api`, `web`; `pipeline` — with the Start button |
+| `Rada.Api` | Minimal APIs, read only: pages as they are (ETag — the build time), search, the analysed families (`analysed-bills`), a deputy's votes, a speech, `meta`, OpenAPI in Development |
+| `Rada.Web` | Blazor Web App, static SSR only: home page with search and the showcase «Добірка обговорень» (kept 10 minutes in the site cache), bill, a separate debate, deputy, the deputy's votes, speech, «Про дані» ("About the data"), 404; the model's conclusions (stance, arguments, `<mark>` on quotes) — only with `Site:ShowModelConclusions` |
+| `Rada.AppHost` | PostgreSQL 18 + pgvector, `api`, `web`; `pipeline` — with the Start button; the launch profile `demo` (`Demo=true`) passes `Site__ShowModelConclusions=true` to `web` |
 | `Rada.ServiceDefaults` | The Aspire template (OpenTelemetry, health checks, resilience) |
-| `tests/` | 234 core + 86 pipeline + 32 analysis + 21 API + 37 site = **410**, all pass (2026-11-27). `Rada.Testing` — the shared container, fixtures and running the stages on them |
+| `tests/` | 234 core + 86 pipeline + 32 analysis + 22 API + 39 site + 3 AppHost = **416**, all pass (2026-11-27, locally and in CI). `Rada.Testing` — the shared container, fixtures and running the stages on them; `Rada.AppHost.Tests` — the AppHost's application model, built without starting anything |
 | `tools/bench-pages.cs` | The speed of every page → `docs/reports/web-performance.md` |
 | `tools/screenshots.cs` | Screenshots of pages (1280 / 390 px, light / dark theme) through Edge and the DevTools Protocol; reports content wider than the screen |
 
@@ -119,11 +119,12 @@ dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web 
 - 2021-09-23, R2: 13 amendments and «в цілому» ("as a whole") 279/54; all 13 speeches of reporter Venislavskyi are linked to the amendments he presents (before 2026-10-31 — 11, each to the previous one);
 - 2021-10-19: 12 resolutions cancelling the decision, all rejected (67–86 for).
 
-**Speed** (`docs/reports/web-performance.md`, the API and the site in Release, database cache warm):
-- 1,618 bill pages with speeches: 0 slower than 300 ms, p50 — 2 ms, p99 — 14 ms, the slowest (2178) — 68 ms;
-- a deputy's votes — p50 19 ms, the slowest 79 ms;
-- search — up to 134 ms;
-- the first request to a freshly started site — about 3 s (JIT).
+**Speed** (`docs/reports/web-performance.md`, the API and the site in Release, database cache warm; measured again on 2026-11-27, before that 2026-10-24):
+- 1,618 bill pages with speeches: 0 slower than 300 ms, p50 — 3 ms, p99 — 12 ms, the slowest (2194) — 65 ms (2026-10-24: 2 / 14 / 68 ms); with votes only, the slowest (13435) — 77 ms;
+- a deputy's votes — p50 20 ms, the slowest 75 ms (the API alone up to 132 ms);
+- search — up to 219 ms (one cold query of seven; 134 ms before);
+- the home page with the showcase: `/api/analysed-bills` 26 ms, the page 25–40 ms (the list from the site cache);
+- the first request to a freshly started site — about 3 s (JIT); the report's 89 ms for `/` came after a warm-up request.
 
 ### How M2 was checked (and what was not)
 
@@ -235,6 +236,8 @@ Dates in all CSVs are now in ISO 8601 format (previously `07/01/2021`).
 - **The spike sample depends on `debates`:** `speech_id` contains the amendment number, so after the linking changes the same id may mean a different text. Compare a quick test only on a sample exported from the same database state as Claude's reading.
 - **CLI argument parsing is not covered by tests** (the commands are in the top-level `Program.cs`). In System.CommandLine 2.0, a **command** validator sees `default(T)` for an option given no value, not `DefaultValueFactory`: `--runs` looked like 0 by default. Check an option's value with the option's own validator; after a CLI change, go through `--dry-run` by hand.
 - **Check every assumption about the data with a query to the data.** At M2 this is how the wrong faction codes, the frozen bill register and memberships open after the mandate were found; at M3, the vote stage in the title.
+- **The first full test run of a session can fail on a cold Docker.** On 2026-11-27 the first `dotnet test` of the solution failed 21 of 37 site tests (3 min instead of 11 s); the rerun passed 410 of 410. The error text was not kept: rerun once with `--logger trx --results-directory <scratchpad>` to see it.
+- **Aspire 13.6 made `GetEnvironmentVariableValuesAsync` obsolete** (CS0618, an error here). To read a resource's environment in a test: `ExecutionConfigurationBuilder.Create(resource).WithEnvironmentVariablesConfig().BuildAsync(new DistributedApplicationExecutionContext(DistributedApplicationOperation.Publish), NullLogger.Instance, ct)`.
 
 ## 6. Known limitations and technical debt
 
@@ -256,16 +259,16 @@ Dates in all CSVs are now in ISO 8601 format (previously `07/01/2021`).
 - **The `question` speech type** (a question to the reporter) is not implemented.
 - **`delta_seconds_p90 = 0`** in the `align` statistics looks suspicious (the prototype had 13 s). Worth checking whether the time difference is computed correctly.
 - **`unaligned_utterances.csv`** (593), **`unknown_vote_kinds.csv`** (1,075) and **`faction_code_mismatches.csv`** (520) have not been reviewed by hand yet.
-- **CI has never run:** there has been no push. The integration tests (now three projects) should work on GitHub Actions with Docker on `ubuntu-latest` — check after the first push.
+- ~~**CI has never run.**~~ **Closed 2026-11-27:** the first push of `v3`; CI passed on its first run in 1 min 26 s (tests 54 s, Testcontainers on `ubuntu-latest`). The test count in CI was not checked: the trx artifact needs a GitHub login.
 - **In `README.md` §12** the AppHost code with Ollama, `AddPythonApp` for `eval` and the bot is an unverified sketch of the target state (check the signature against aspire.dev). The real AppHost is `src/Rada.AppHost/AppHost.cs`.
 
 ## 7. Next steps
 
 ### Right away
 
-1. Build the solution and run the tests (410 green expected: 234 core + 86 pipeline + 32 analysis + 21 API + 37 site).
+1. Build the solution and run the tests (416 green expected: 234 core + 86 pipeline + 32 analysis + 22 API + 39 site + 3 AppHost).
 2. Make sure the database container is running; `aspire run` → the site at `http://localhost:5290`.
-3. **The MVP** — [docs/plans/mvp.md](plans/mvp.md) (decided 2026-11-27): a proof of concept for an interview on bill 5599, steps S1–S7 (S8 if a day is left). Start with S1 (the demo switch) and S2 (the home page as a showcase); S3 is the user's manual review of 5599, the last open gate of M3.
+3. **The MVP** — [docs/plans/mvp.md](plans/mvp.md) (decided 2026-11-27): a proof of concept for an interview on bill 5599, steps S1–S7 (S8 if a day is left). **S1, S2 and S4–S7 are done (2026-11-27, session 4).** Next: **S3** as soon as the user has filled `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv` (instructions in `eval/review/README.md`): tally the label and target matches, the arguments whose quote supports the claim and the gross errors; put the number in the M3 report, the M3 design §1 and the README, and commit the CSV with the verdicts. Until then, **S8** (a demo without the full data and the GPU, plan §4). New commits go to `v3`; push them, and fast-forward `main` after a green CI, as agreed on 2026-11-27.
 4. M3, for reference: **the implementation plan** — [docs/plans/m3-implementation.md](plans/m3-implementation.md) (stages A–H, gates, practice); the design — [docs/plans/m3-speech-analysis.md](plans/m3-speech-analysis.md). Local only. **A, B, C done on 2026-10-31; D, E, F on 2026-11-01.** **G also on 2026-11-01.** **The stage H code on 2026-11-16** (`analysis-report`, `export-review`, the «Аналіз промов» ("Speech analysis") section in `report`). The same day: the measurement of draft8 against v1 on a fresh sample (94 speeches, `data/spikes/m3-2026-11-16/`) and **prompt v2 = draft8** (M3 design §1, §5). The M3 set with v2 was started overnight from a published Release build (`dotnet publish src/Rada.Pipeline -c Release -o <folder outside the repository>`, so that tests could rebuild `bin/`), log in `data/logs/analyze-m3-2026-11-16.log`. **Finished on 2026-11-17**, the automatic gates passed; `materialize`, `analysis-report`, `export-review --bills 5599`, `report` and README §14 are done. **Next:** the user's manual review of `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv` (the last M3 gate); then M4. A known defect for the next prompt version: claims cut off at a `"` quotation mark (M3 design §1). Before runs, check that `qwen3:8b` is entirely in VRAM (`/api/ps`; `analyze` warns by itself after the first answer).
 5. The gold-set labelling (G1, G4, G2b) waits until after the MVP (M4).
 
