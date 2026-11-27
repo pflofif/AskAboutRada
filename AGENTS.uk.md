@@ -19,7 +19,7 @@
 | `src/Rada.Web` | Blazor Web App, лише статичний SSR (без інтерактивності, без скриптів): показує JSON з API |
 | `src/Rada.AppHost` | Aspire: PostgreSQL 18 + pgvector, `api`, `web`; `pipeline` запускається на вимогу |
 | `src/Rada.ServiceDefaults` | OpenTelemetry, health checks, стійкість HTTP |
-| `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` і `Rada.Web.Tests` працюють на базі, побудованій з `tests/fixtures/` у Testcontainers PostgreSQL (потрібен Docker); `Rada.Testing` містить спільний контейнер, фікстури і запуск етапів |
+| `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` і `Rada.Web.Tests` працюють на базі, побудованій з `tests/fixtures/` у Testcontainers PostgreSQL (потрібен Docker); `Rada.Testing` містить спільний контейнер, фікстури і запуск етапів; `Rada.AppHost.Tests` перевіряє модель застосунку AppHost, не запускаючи його |
 | `tests/fixtures/` | Два справжні пленарні дні навколо законопроєкту 5599 у тій самій розкладці, що й `data/` (перебудувати — `make_fixtures.py`) |
 | `tools/bench-pages.cs` | Міряє час кожної сторінки через сайт і API → `docs/reports/web-performance.md` і `.uk.md` |
 | `tools/screenshots.cs` | Знімки сторінок сайту на ширині телефона й комп'ютера, у світлій і темній темі, через уже встановлений Edge чи Chrome (DevTools protocol, без пакетів); повідомляє про вміст, ширший за екран |
@@ -37,6 +37,7 @@
 dotnet build AskAboutRada.slnx
 dotnet test AskAboutRada.slnx                    # інтеграційні тести піднімають контейнер pgvector
 aspire run                                       # або: dotnet run --project src/Rada.AppHost
+aspire run --launch-profile demo                 # демо: сайт показує висновки моделі (Site:ShowModelConclusions)
 
 # Конвеєр (командам з базою потрібен ConnectionStrings__rada; AppHost передає його сам)
 . .claude/skills/rada-db/scripts/rada-env.sh     # поза AppHost: експортує його для повної бази й створює q (psql)

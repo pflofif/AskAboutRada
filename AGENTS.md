@@ -19,7 +19,7 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | `src/Rada.Web` | Blazor Web App, static SSR only (no interactivity, no script): renders the API's JSON |
 | `src/Rada.AppHost` | Aspire: PostgreSQL 18 + pgvector, `api`, `web`; `pipeline` starts on demand |
 | `src/Rada.ServiceDefaults` | OpenTelemetry, health checks, HTTP resilience |
-| `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` and `Rada.Web.Tests` run on a database built from `tests/fixtures/` in Testcontainers PostgreSQL (needs Docker); `Rada.Testing` holds the shared container, fixtures and stage runner |
+| `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` and `Rada.Web.Tests` run on a database built from `tests/fixtures/` in Testcontainers PostgreSQL (needs Docker); `Rada.Testing` holds the shared container, fixtures and stage runner; `Rada.AppHost.Tests` checks the AppHost's application model without starting it |
 | `tests/fixtures/` | Two real plenary days around bill 5599 in the same layout as `data/` (rebuild with `make_fixtures.py`) |
 | `tools/bench-pages.cs` | Times every page through the site and the API → `docs/reports/web-performance.md` and `.uk.md` |
 | `tools/screenshots.cs` | Screenshots of site pages at phone and desktop width, light and dark, through the Edge or Chrome already installed (DevTools protocol, no packages); reports content wider than the screen |
@@ -37,6 +37,7 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 dotnet build AskAboutRada.slnx
 dotnet test AskAboutRada.slnx                    # integration tests start a pgvector container
 aspire run                                       # or: dotnet run --project src/Rada.AppHost
+aspire run --launch-profile demo                 # the demo: the site shows the model's conclusions (Site:ShowModelConclusions)
 
 # Pipeline (database commands need ConnectionStrings__rada; the AppHost passes it)
 . .claude/skills/rada-db/scripts/rada-env.sh     # outside the AppHost: exports it for the full database and defines q (psql)

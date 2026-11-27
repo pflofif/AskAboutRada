@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Configuration;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var repoRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
@@ -23,9 +25,16 @@ var api = builder.AddProject<Projects.Rada_Api>("api")
     .WithReference(rada)
     .WaitFor(rada);
 
-builder.AddProject<Projects.Rada_Web>("web")
+var web = builder.AddProject<Projects.Rada_Web>("web")
     .WithReference(api)
     .WaitFor(api)
     .WithExternalHttpEndpoints();
+
+// The model's conclusions stay hidden until a gold set measures their quality (decision of 2026-10-31). The demo
+// switch shows them: `aspire run --launch-profile demo`, or `aspire run -- --Demo true`.
+if (builder.Configuration.GetValue("Demo", defaultValue: false))
+{
+    web.WithEnvironment("Site__ShowModelConclusions", "true");
+}
 
 builder.Build().Run();

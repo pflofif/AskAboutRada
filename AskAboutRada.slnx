@@ -12,6 +12,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Rada.Analysis.Tests/Rada.Analysis.Tests.csproj" />
     <Project Path="tests/Rada.Api.Tests/Rada.Api.Tests.csproj" />
+    <Project Path="tests/Rada.AppHost.Tests/Rada.AppHost.Tests.csproj" />
     <Project Path="tests/Rada.Core.Tests/Rada.Core.Tests.csproj" />
     <Project Path="tests/Rada.Pipeline.Tests/Rada.Pipeline.Tests.csproj" />
     <Project Path="tests/Rada.Testing/Rada.Testing.csproj" />

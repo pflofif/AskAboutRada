@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup Label="Aspire">
     <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
+    <PackageVersion Include="Aspire.Hosting.Testing" Version="13.6.5" />
     <PackageVersion Include="Aspire.Npgsql" Version="13.6.5" />
   </ItemGroup>
   <ItemGroup Label="Service defaults">

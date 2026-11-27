@@ -11,7 +11,9 @@ been looked at, at 1280 and 390 px, in both themes.
 ## Option A: Aspire, just to look
 
 `aspire run` (in the background): site at http://localhost:5290, API at http://localhost:5280, plus the
-dashboard. The AppHost passes the connection string itself.
+dashboard. The AppHost passes the connection string itself. `aspire run --launch-profile demo` (or
+`aspire run -- --Demo true`) also shows the model's conclusions: the AppHost passes
+`Site__ShowModelConclusions=true` to `web`. Stop it with `aspire stop`.
 
 ## Option B: Release processes (screenshots with flags, benchmark)
 
