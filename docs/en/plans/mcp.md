@@ -7,6 +7,12 @@
 > the SDK and the clouds were checked on 2026-11-28 against the sources named in each section; the numbers about the
 > data come from queries to the full database the same day; the example answers in §9 come from a prototype of the
 > projection run on the full database (a scratch script, not in the repository).
+>
+> **Phase B, 2026-11-28 (night).** The user accepted the plan and every recommendation of §14, and asked for the
+> local part first, the deployment later. Done: steps 1, 2 and 6–10 and the local half of step 11; the server and its
+> guards are described in [../mcp.md](../mcp.md), Claude Code's answers in
+> [../reports/mcp-scenarios.md](../reports/mcp-scenarios.md). Steps 3–5 and the public half of 11 wait for the user's
+> word. What changed on the way: §16.
 
 ## 1. Goal
 
@@ -1032,18 +1038,18 @@ after the user's separate "yes" for that step.
 
 | # | Step | Done when | Estimate | Cloud |
 |---|---|---|---|---|
-| 1 | **The smallest slice, locally.** `Microsoft.Extensions.AI.Abstractions` 10.5.2 → 10.11.1 (§3); `src/Rada.Mcp` (stateless Streamable HTTP on `/mcp`), `Rada.Core/Mcp` projections, tools `get_bill` and `get_vote`, instructions, annotations, the 24 KB cap; the `mcp` resource in the AppHost; `tests/Rada.Mcp.Tests`; the AppHost test | tests green; Claude Code connected over HTTP answers questions 1, 2 and 7 with ≤ 2 calls; measured: bytes, tokens as Claude Code reports them, time; what Claude Code shows of `structuredContent`; the AppHost and the dashboard work with the SDK 2.4.0 in the graph (§3) | 1 session | — |
-| 2 | **Hardening before anything is public:** rate limits, body size, request timeout, `Origin`, `/alive` and `/health` in every environment, the read-only connection, logs without free text | tests for 429, 403, 413, 405; a local burst gives 429 and no 5xx | 2–3 h | — |
+| 1 ✅ | (done 2026-11-28, with every tool at once: `c9fd68d`, `5d0c6ac`, `402bc96`) **The smallest slice, locally.** `Microsoft.Extensions.AI.Abstractions` 10.5.2 → 10.11.1 (§3); `src/Rada.Mcp` (stateless Streamable HTTP on `/mcp`), `Rada.Core/Mcp` projections, tools `get_bill` and `get_vote`, instructions, annotations, the 24 KB cap; the `mcp` resource in the AppHost; `tests/Rada.Mcp.Tests`; the AppHost test | tests green; Claude Code connected over HTTP answers questions 1, 2 and 7 with ≤ 2 calls; measured: bytes, tokens as Claude Code reports them, time; what Claude Code shows of `structuredContent`; the AppHost and the dashboard work with the SDK 2.4.0 in the graph (§3) | 1 session | — |
+| 2 ✅ | (done 2026-11-28: `d492072`) **Hardening before anything is public:** rate limits, body size, request timeout, `Origin`, `/alive` and `/health` in every environment, the read-only connection, logs without free text | tests for 429, 403, 413, 405; a local burst gives 429 and no 5xx | 2–3 h | — |
 | 3 | **The serving snapshot:** `publish` builds `serving_<built_at>` with the snapshot row, restores and swaps; the MCP checks the snapshot version at start | on the fixtures the MCP over the snapshot answers exactly as over the full schema; on the full data the size and the time of `publish` measured | 3–4 h | — |
 | 4 | **The cloud described, nothing created:** the AppHost's publish model (Container Apps environment, `mcp` only, 0–1 replicas, PostgreSQL Flexible B1ms with PostgreSQL 18 and the extensions allowed, managed identity, logs), `aspire publish` → the Bicep in `aspire-output/` reviewed and committed (the infrastructure as code); the `rada-deploy` skill drafted | AppHost tests: `api`, `web`, `pipeline` are not published, replicas 0–1, the database version 18 | 2–3 h | — |
 | 5 ☁️ | **The slice in the cloud:** deploy to Poland Central; `publish` the data; the read-only role; the budget alert; the smoke test (5599, 2178, cold and warm); claude.ai connected as a custom connector | the public URL answers; claude.ai answers questions 1, 2, 7; resources listed; the tear-down command written down | 2 h + waiting | **about $19–24 a month** (B1ms + storage, + $5 with ACR), **$0–3** on the free account |
-| 6 | `search_bills`, `search_deputies`, `get_coverage` | tests; Claude finds 5599 from «закон про олігархів» | 2–3 h | redeploy (no new resources) |
-| 7 | `get_debate` with the cursor | tests, including a synthetic large debate within the cap | 3 h | redeploy |
-| 8 | `get_deputy`, `get_deputy_votes` with the filters | tests; questions 5, 6, 13 | 3 h | redeploy |
-| 9 | `get_speech` (paged) and `search_speeches` (within a family) | tests, including the paging of a long speech; questions 4, 11 | 3 h | redeploy |
-| 10 | `get_model_conclusions` behind `Mcp:ServeModelConclusions` (off by default; on in the demo profile) | the tool absent when off, present with the warning when on | 2 h | — (stays off in the cloud, D4) |
-| 11 ☁️ | Redeploy; the scenarios of §8 in Claude Code (local and public) and in claude.ai (the user); the Messages API checked once | `docs/{en,uk}/reports/mcp-scenarios.md` committed | 3 h + the user's hour | redeploy |
-| 12 | Documentation and handoff (§12), the plan's steps marked ✅ | both languages; `main` pushed with green tests | 2 h | — |
+| 6 ✅ | (done 2026-11-28, in step 1) `search_bills`, `search_deputies`, `get_coverage` | tests; Claude finds 5599 from «закон про олігархів» | 2–3 h | redeploy (no new resources) |
+| 7 ✅ | (done 2026-11-28, in step 1) `get_debate` with the cursor | tests, including a synthetic large debate within the cap | 3 h | redeploy |
+| 8 ✅ | (done 2026-11-28, in step 1) `get_deputy`, `get_deputy_votes` with the filters | tests; questions 5, 6, 13 | 3 h | redeploy |
+| 9 ✅ | (done 2026-11-28, in step 1) `get_speech` (paged) and `search_speeches` (within a family) | tests, including the paging of a long speech; questions 4, 11 | 3 h | redeploy |
+| 10 ✅ | (done 2026-11-28, in step 1) `get_model_conclusions` behind `Mcp:ServeModelConclusions` (off by default; on in the demo profile) | the tool absent when off, present with the warning when on | 2 h | — (stays off in the cloud, D4) |
+| 11 ½ | (local half done 2026-11-28: the 15 questions in Claude Code, [report](../reports/mcp-scenarios.md); the public half waits for steps 3–5) Redeploy; the scenarios of §8 in Claude Code (local and public) and in claude.ai (the user); the Messages API checked once | `docs/{en,uk}/reports/mcp-scenarios.md` committed | 3 h + the user's hour | redeploy |
+| 12 ✅ | (done 2026-11-28 for the local part) Documentation and handoff (§12), the plan's steps marked ✅ | both languages; `main` pushed with green tests | 2 h | — |
 
 **Total:** about four or five sessions, plus the user's hour for claude.ai and the user's decisions.
 
@@ -1059,6 +1065,9 @@ after the user's separate "yes" for that step.
 | D6 | CI/CD | **By hand at first**; GitHub Actions with OIDC later if wanted |
 | D7 | Priority against S3 and S8 | **MCP steps 1–9 in parallel with your S3** (S3 is your 1–2 hours; it unlocks D4); S8 waits |
 
+**Accepted by the user on 2026-11-28** («все приймаю», "I accept everything"): every recommendation above; the
+deployment (steps 3–5) comes later, at the user's word.
+
 ## 15. Limits
 
 - No semantic search across the convocation until M6; `search_speeches` searches one family by words.
@@ -1070,3 +1079,39 @@ after the user's separate "yes" for that step.
 - A public endpoint can be abused; the budget is bounded by the replica cap, not by the goodwill of callers.
 - Not in this plan: the Anthropic connector directory (it needs a privacy policy, support contact and review), OAuth,
   a public site, embeddings.
+
+## 16. What changed on the way (2026-11-28)
+
+- **No output schema** (instead of "an `outputSchema` per tool", §9.1 item 2). Claude Code validates `structuredContent`
+  against a tool's output schema and failed question 1 on it: the schema the SDK derived from the answer types had
+  camelCase names and required every field, the answers are snake_case and leave absent fields out, and JSON Schema's
+  `date-time` needs an offset that Kyiv local times do not have. The tools declare none; the same JSON stays in the
+  text block and in `structuredContent`. Claude Code shows the model one copy of it (the size of the tool result equals
+  the text), so §2's fallback (dropping `structuredContent`) was not needed there.
+- **The SDK escapes non-ASCII on the wire** (`\u0412…`) and it cannot be configured: an answer travels about three times
+  larger than its text. Clients decode it; the budget of §9.2 is measured on the decoded text, which is what a client
+  counts.
+- **The risks of §3 did not happen.** The SDK's client works through `WebApplicationFactory`'s in-memory server (the
+  tests use it). The AppHost keeps `ModelContextProtocol` 1.4.1 for its dashboard: the package graph of `Rada.Mcp` does
+  not flow into it. `Microsoft.Extensions.AI.Abstractions` 10.11.1: the 32 tests of `Rada.Analysis` and
+  `analyze --dry-run` pass.
+- **Every tool in the first step,** not two: the projections were written for all of them at once, so steps 6–10 had
+  nothing left but tests, which are in the same commits.
+- **Paging of a debate:** the speeches and the votes share a page, half the budget each, and a list that has the page to
+  itself takes up to 100 rows; the largest debate of 2178 (156 speeches, 286 votes) takes 9 pages, each under 22 KB.
+- **Resolutions in `get_bill`** carry the beginning of their title verbatim, cut before the bill's own title («про
+  скасування рішення … в цілому …»); without it a model could not tell a resolution to adopt from one to cancel.
+- **`get_model_conclusions`** also gives the model's rationale of the stance, labelled as the model's words.
+- **A summary of the votes against the faction majority** on the first page of `get_deputy_votes` (`227be26`): asked
+  when Venislavskyi voted against his faction, Claude Code paged through all 227 such deciding votes (five pages, 91 KB);
+  the counts by year and by bill now come with the first page. Asked again, Claude Code still read all five pages, to
+  list every case: the summary helps a short answer, it does not stop a thorough one.
+- **`excerpt_segment_id` on every speech of `get_debate`** (`a34590f`): answering question 9, Claude cited a quote from
+  an excerpt with the speech's `speech_id` as its `segment_id`, because the excerpt had no paragraph id to cite.
+- **Limits in Development are 6,000 calls a minute,** so that local work and the full-database scan are not throttled;
+  the defaults of §7 apply elsewhere.
+- **`data.version`** is the pipeline version and build time of the pages until the serving snapshot of step 3 exists.
+- **Measured** (full database, Release, warm): `get_bill("5599")` 12.6 KB (2.4 KB more than the prototype: the
+  resolution titles), `get_bill("2178")` 18.3 KB, `get_vote(15540)` 3.8 KB, `get_debate("5599", "R2")` 21.6 KB; a scan of
+  9,503 calls (every family, deputy and debate, the most split votes, the 30 longest speeches) gave 0 errors and 0 answers
+  over 24 KB, median 6 ms.

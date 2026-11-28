@@ -27,10 +27,13 @@ flowchart TB
         API["Rada.Api<br/>prebuilt pages + search<br/>+ open-question agent (planned)"]
         WEB["Rada.Web<br/>(Blazor SSR)"]
         BOT["Rada.Bot<br/>(planned)"]
+        MCP["Rada.Mcp<br/>MCP server for Claude"]
     end
     PG --> API
+    PG --> MCP
     API --> WEB
     API --> BOT
+    MCP --> CLAUDE["Claude: Code, claude.ai,<br/>Desktop, Messages API"]
     EVAL["Rada.Eval (Python, planned)<br/>gold sets · baselines · reports"] <--> PG
     OL["Ollama: bge-m3,<br/>local LLMs"] -.-> AN
     CL["Cloud LLM<br/>(not used: local models only)"] -.-> AN
@@ -72,6 +75,7 @@ A rerun updates records by their natural keys and duplicates nothing.
 - **`Rada.Api`** (ASP.NET Core, read-only): prebuilt pages, search and, *planned for M6*, the open-question agent (algorithms §11) with limits and a cache.
 - **`Rada.Web`** (Blazor, static server-side rendering): bill, deputy and search pages. It is the project's main showcase.
 - **`Rada.Bot`** *(planned, M6)*: a thin client of the API. It finds a bill by number or title and shows cards with buttons.
+- **`Rada.Mcp`** (ASP.NET Core, read-only, a stateless MCP server over Streamable HTTP): the same facts for Claude as tools, in compact answers with sources and identifiers to cite; the model's conclusions only through their own tool, and only when switched on. It calls no model ([mcp.md](mcp.md)).
 
 ---
 

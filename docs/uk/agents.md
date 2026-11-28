@@ -16,13 +16,15 @@
 | `src/Rada.Data` | SQL-міграції (`Migrations/NNNN_name.sql`, вбудовані), мігратор, по одному сховищу на етап (бінарний COPY, upsert); `Pages/PagesStore` — сторона читання для API |
 | `src/Rada.Pipeline` | CLI з однією командою на етап; читачі ParlaMint TEI і відкритих даних Ради — в `Ingest/` |
 | `src/Rada.Api` | Minimal API лише для читання: збережені сторінки як є, пошук, голосування депутата, промови, meta |
+| `src/Rada.Mcp` | MCP-сервер для Claude лише для читання (Streamable HTTP без стану на `/mcp`): інструменти над збереженими сторінками, захист публічної точки; проєкції в `Rada.Core/Mcp`, читання в `Rada.Data/Mcp` ([docs/uk/mcp.md](mcp.md)) |
 | `src/Rada.Web` | Blazor Web App, лише статичний SSR (без інтерактивності, без скриптів): показує JSON з API |
-| `src/Rada.AppHost` | Aspire: PostgreSQL 18 + pgvector, `api`, `web`; `pipeline` запускається на вимогу |
+| `src/Rada.AppHost` | Aspire: PostgreSQL 18 + pgvector, `api`, `web`, `mcp` (http://localhost:5300/mcp); `pipeline` запускається на вимогу |
 | `src/Rada.ServiceDefaults` | OpenTelemetry, health checks, стійкість HTTP |
-| `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` і `Rada.Web.Tests` працюють на базі, побудованій з `tests/fixtures/` у Testcontainers PostgreSQL (потрібен Docker); `Rada.Testing` містить спільний контейнер, фікстури і запуск етапів; `Rada.AppHost.Tests` перевіряє модель застосунку AppHost, не запускаючи його |
+| `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests`, `Rada.Web.Tests` і `Rada.Mcp.Tests` працюють на базі, побудованій з `tests/fixtures/` у Testcontainers PostgreSQL (потрібен Docker); `Rada.Testing` містить спільний контейнер, фікстури і запуск етапів; `Rada.AppHost.Tests` перевіряє модель застосунку AppHost, не запускаючи його |
 | `tests/fixtures/` | Два справжні пленарні дні навколо законопроєкту 5599 у тій самій розкладці, що й `data/` (перебудувати — `make_fixtures.py`) |
 | `tools/bench-pages.cs` | Міряє час кожної сторінки через сайт і API → `docs/{en,uk}/reports/web-performance.md` |
 | `tools/screenshots.cs` | Знімки сторінок сайту на ширині телефона й комп'ютера, у світлій і темній темі, через уже встановлений Edge чи Chrome (DevTools protocol, без пакетів); повідомляє про вміст, ширший за екран |
+| `tools/mcp-smoke.cs` | Звертається до запущеного MCP-сервера так, як Claude (питання з плану MCP, посторінкове читання найдовших відповідей), і міряє кожну відповідь; падає, якщо відповідь перевищує бюджет 24 КБ |
 | `eval/gold/` | Ручні еталонні набори; шаблони дає `sample-gold` |
 | `eval/review/` | Оцінки людиною аналізу моделі (`export-review`), наприклад ворота M3 на 5599 |
 | `eval/reports/` | Звіти оцінки конфігурацій аналізу (`analysis-report`), в `en/` і `uk/`; зміна промпту йде з новим звітом |
@@ -37,7 +39,8 @@
 dotnet build AskAboutRada.slnx
 dotnet test AskAboutRada.slnx                    # інтеграційні тести піднімають контейнер pgvector
 aspire run                                       # або: dotnet run --project src/Rada.AppHost
-aspire run --launch-profile demo                 # демо: сайт показує висновки моделі (Site:ShowModelConclusions)
+aspire run --launch-profile demo                 # демо: сайт показує висновки моделі (Site:ShowModelConclusions), MCP-сервер їх віддає
+claude mcp add --transport http rada-local http://localhost:5300/mcp   # підключити Claude Code до локального MCP-сервера
 
 # Конвеєр (командам з базою потрібен ConnectionStrings__rada; AppHost передає його сам)
 . .claude/skills/rada-db/scripts/rada-env.sh     # поза AppHost: експортує його для повної бази й створює q (psql)
@@ -57,6 +60,9 @@ dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web 
 
 # Подивитися на сторінки: 1280 і 390 px, світла й темна тема (у Git Bash задайте MSYS_NO_PATHCONV=1, інакше /bills/… стане шляхом Windows)
 dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <тека> home=/ bill=/bills/5599 deputy=/deputies/325
+
+# MCP-сервер: кожна відповідь на питання з плану, її час і розмір
+dotnet run tools/mcp-smoke.cs -- --url http://localhost:5300/mcp
 ```
 
 ## Скіли
@@ -78,7 +84,7 @@ dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <тека> 
 
 ## Правила
 
-- **LLM живе лише в `Rada.Analysis`** (з віхи M3). Факти — голосування, фракції, дати, стадії, доповідачі — беруться з даних, ніколи з моделі.
+- **LLM живе лише в `Rada.Analysis`** (з віхи M3). Факти — голосування, фракції, дати, стадії, доповідачі — беруться з даних, ніколи з моделі. `Rada.Mcp` жодної моделі не викликає: клієнт — це Claude, а висновки моделі доходять до нього лише через `get_model_conclusions`, з позначкою, коли ввімкнено `Mcp:ServeModelConclusions`.
 - **Етапи ідемпотентні.** Upsert за природними ключами джерел (`xml:id`, `rada_id`, `id_question`, `id_event`, `bill_id`); повторний запуск не повинен дублювати рядки.
 - **Ніколи не переписуйте текст джерела.** `segments.text` — це те, що було сказано: абзац ParlaMint, з якого вбудовані ремарки («(Шум у залі)») перенесено в `stage_notes`, а пробіли стиснуто, і нічого більше. Нормалізовані форми — в окремих колонках.
 - **Дані джерел мають помилки; повідомляйте про них, не ховайте.** Виправлення й відкинуті рядки йдуть у CSV у `data/review/` (наприклад, `deputy_id_issues.csv`, `agenda_conflicts.csv`), кількості — у статистику етапу в `pipeline_runs`.
@@ -90,7 +96,8 @@ dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <тека> 
 - **Параметри `Sql.Command`:** самотній аргумент `string[]` розгортається в окремі параметри; передавайте його як `(object)array`.
 - **Версії пакетів централізовані** в `Directory.Packages.props`; попередження — це помилки (`Directory.Build.props`), включно з попередженнями NuGet про вразливості.
 - **Логування** — через згенеровані методи `[LoggerMessage]`.
-- **Тести** супроводжують кожну зміну в `Rada.Core`, `Rada.Data`, `Rada.Pipeline`, `Rada.Api` і `Rada.Web`. Назви тестів читаються як речення (`Missing_patronymic_gives_a_single_initial`). `Rada.Pipeline` теж має публічний `Program`, тому тестові проєкти посилаються на API і сайт через `extern alias` (`api::Program`, `web::Program`).
+- **Тести** супроводжують кожну зміну в `Rada.Core`, `Rada.Data`, `Rada.Pipeline`, `Rada.Api`, `Rada.Web` і `Rada.Mcp`. Назви тестів читаються як речення (`Missing_patronymic_gives_a_single_initial`). `Rada.Pipeline` теж має публічний `Program`, тому тестові проєкти посилаються на API, сайт і MCP-сервер через `extern alias` (`api::Program`, `web::Program`, `mcp::Program`).
+- **Відповіді MCP — це контракт із Claude**: компактний JSON у snake_case, однаковий у текстовому блоці й у `structuredContent`, без схеми виводу (Claude Code відхиляє виклик, чий `structuredContent` їй не відповідає), не більше 24 КБ, із курсором для сторінок ([docs/uk/mcp.md](mcp.md) §4).
 - **Зміни промпту** (M3+) йдуть з новим звітом оцінки в `eval/reports/`.
 - **Нейтральність за задумом:** жодних правил чи промптів під окремі фракції чи осіб.
 

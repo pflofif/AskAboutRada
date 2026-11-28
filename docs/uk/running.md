@@ -42,7 +42,16 @@ dotnet test AskAboutRada.slnx                      # інтеграційні т
 
 Повторний запуск імпорту читає лише файли, SHA-256 яких змінився. Помилки джерел і все, що потребує ручного розбору, потрапляє в `data/review/*.csv`.
 
-У дашборді Aspire ресурси `postgres`, `api` і `web` стартують автоматично, а `pipeline` — кнопкою **Start**. Сайт відкривається на `http://localhost:5290`, API — на `http://localhost:5280` (`/api/meta`, `/openapi/v1.json` у Development).
+У дашборді Aspire ресурси `postgres`, `api`, `web` і `mcp` стартують автоматично, а `pipeline` — кнопкою **Start**. Сайт відкривається на `http://localhost:5290`, API — на `http://localhost:5280` (`/api/meta`, `/openapi/v1.json` у Development).
+
+**MCP-сервер для Claude** (`mcp`) слухає на `http://localhost:5300/mcp`. Claude Code підключається командою
+`claude mcp add --transport http rada-local http://localhost:5300/mcp`. Інструменти, формат відповідей і захист описано
+в [mcp.md](mcp.md). `tools/mcp-smoke.cs` звертається до запущеного сервера так, як це робив би Claude, і міряє кожну
+відповідь:
+
+```bash
+dotnet run tools/mcp-smoke.cs -- --url http://localhost:5300/mcp --out smoke.md
+```
 
 **Швидкість сторінок** вимірює `tools/bench-pages.cs`: послідовно запитує кожну сторінку законопроєкту, кожне окреме обговорення великих сімей, кожного депутата, його голосування, вибірку промов і пошук. Результат — у [`docs/uk/reports/web-performance.md`](reports/web-performance.md).
 

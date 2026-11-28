@@ -42,7 +42,16 @@ dotnet test AskAboutRada.slnx                      # integration tests start pgv
 
 A rerun of ingestion reads only the files whose SHA-256 has changed. Source errors and everything that needs a manual look go to `data/review/*.csv`.
 
-In the Aspire dashboard the `postgres`, `api` and `web` resources start automatically, and `pipeline` starts with the **Start** button. The site opens at `http://localhost:5290`, the API at `http://localhost:5280` (`/api/meta`, `/openapi/v1.json` in Development).
+In the Aspire dashboard the `postgres`, `api`, `web` and `mcp` resources start automatically, and `pipeline` starts with the **Start** button. The site opens at `http://localhost:5290`, the API at `http://localhost:5280` (`/api/meta`, `/openapi/v1.json` in Development).
+
+**The MCP server for Claude** (`mcp`) listens on `http://localhost:5300/mcp`. Connect Claude Code with
+`claude mcp add --transport http rada-local http://localhost:5300/mcp`; the tools, the format of the answers and the
+guards are in [mcp.md](mcp.md). `tools/mcp-smoke.cs` calls a running server the way Claude would and measures every
+answer:
+
+```bash
+dotnet run tools/mcp-smoke.cs -- --url http://localhost:5300/mcp --out smoke.md
+```
 
 **Page speed** is measured by `tools/bench-pages.cs`: one after another, it requests every bill page, every separate debate of the large families, every deputy, their votes, a sample of speeches and search. The result is in [`docs/en/reports/web-performance.md`](reports/web-performance.md).
 

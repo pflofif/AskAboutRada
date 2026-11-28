@@ -39,6 +39,7 @@ More screenshots, desktop and phone, light and dark: [docs/images/](docs/images/
 2. **Stitch.** Speakers are linked to deputies, the transcript is aligned with the chronology, and speeches are grouped into the debates of a bill at its stage. Every vote gets each deputy's faction at that moment, from the transition statements: the portal's faction codes are wrong for 13 % of roll-call records before 2023-11.
 3. **Read.** `qwen3:8b` on Ollama reads each substantive speech without the speaker's name and faction: a stance and up to three arguments with quotes, three runs each. Code looks for every quote in the paragraph the model named, verbatim or nearly so (word alignment, similarity ≥ 0.90), and the pages show only the quotes it found.
 4. **Serve.** `materialize` stores every page as JSON in PostgreSQL; a read-only minimal API serves it as it is, and a Blazor site renders it with static SSR, without scripts.
+5. **Ask Claude.** A read-only MCP server gives Claude the same facts as tools, with sources and identifiers to cite: connect Claude Code to `http://localhost:5300/mcp` and ask about a bill or a deputy ([MCP server](docs/en/mcp.md); not deployed yet).
 
 ```mermaid
 flowchart LR
@@ -68,7 +69,7 @@ The pipeline is a .NET 11 CLI with one idempotent command per stage; Aspire 13 r
 | Pages | 3,308 bills and 465 deputies; every bill page opens in under 80 ms, p99 12 ms ([report](docs/en/reports/web-performance.md)) |
 | The model's reading | 21 bills, 401 speeches × 3 runs of `qwen3:8b`, local, $0: no invalid output; of 3,039 quotes, 95.7 % found in the transcript and 4.3 % rejected and not shown ([report](eval/reports/en/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md)) |
 | Accuracy of the reading | Not measured yet: a person is reviewing the 54 speeches on 5599; gold sets come next |
-| Tests | 419: unit tests, and integration tests of the pipeline, the API and the site on PostgreSQL in Docker |
+| Tests | 520: unit tests, and integration tests of the pipeline, the API, the site and the MCP server on PostgreSQL in Docker |
 
 ## Run it
 
@@ -94,6 +95,7 @@ The model's reading is a separate command for a local GPU with Ollama and `qwen3
 | [API](docs/en/api.md) | The page format and the endpoints |
 | [Evaluation](docs/en/evaluation.md) | Gold sets, metrics, baselines and experiments |
 | [Running](docs/en/running.md) | Prerequisites, every command and its time on the full data |
+| [MCP server](docs/en/mcp.md) | The tools Claude can call, the format of the answers, the guards, how it was checked |
 | [Roadmap](docs/en/roadmap.md) | Milestones, risks, open decisions |
 | [Progress](docs/en/progress.md) | The state of the work and the next step |
 | [AGENTS.md](AGENTS.md) | The layout of the repository and the rules for anyone changing the code |

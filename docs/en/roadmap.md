@@ -68,6 +68,15 @@ Design: [docs/en/plans/m3-speech-analysis.md](plans/m3-speech-analysis.md) — s
 
 **Done when:** `rejected` ≤ 5 %, invalid structured output ≤ 1 %, the manual review of 5599 finds no gross errors.
 
+### MCP for Claude
+Plan: [docs/en/plans/mcp.md](plans/mcp.md) (2026-11-28); the server: [mcp.md](mcp.md). Claude asks the facts itself, through a remote MCP server: the server calls no model, and the model's conclusions are offered only when switched on.
+
+- [x] `src/Rada.Mcp`: eleven tools over the stored pages, stateless Streamable HTTP, guards for a public endpoint; tested end to end, on the full database and with Claude Code (2026-11-28)
+- [ ] The serving snapshot (`publish`) and the deployment to Azure Container Apps with PostgreSQL Flexible Server (decisions D1–D7 of the plan accepted on 2026-11-28; the deployment comes later, at the user's word)
+- [ ] claude.ai as a custom connector; the scenarios of the plan in claude.ai
+
+**Done when:** claude.ai answers the questions of the plan from the public URL, and one command brings the cloud up and one tears it down.
+
 ### M4. Measurement
 - [ ] `eval/` (Python): metrics, baselines, E1–E5
 - [ ] G2: ≥ 300 speeches, a second annotator on 30 %, κ
