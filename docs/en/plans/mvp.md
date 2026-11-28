@@ -2,7 +2,7 @@
 
 # MVP: a proof of concept to show at an interview
 
-> The active plan from 2026-11-27. The full roadmap (README §14, M4–M7) waits until this is done. State and pitfalls are in [../progress.md](../progress.md), the M3 design in [m3-speech-analysis.md](m3-speech-analysis.md).
+> The active plan from 2026-11-27. The full roadmap ([roadmap.md](../roadmap.md), M4–M7) waits until this is done. State and pitfalls are in [../progress.md](../progress.md), the M3 design in [m3-speech-analysis.md](m3-speech-analysis.md).
 >
 > **Where we are (2026-11-27, session 4):** S1, S2 and S4–S7 are done; `v3` and `main` are on GitHub with a green CI. S3 waits for the user's review (0 of 54 rows); S8 has not started.
 
@@ -33,7 +33,7 @@ The hard part is behind us; the MVP is packaging, not new features.
 
 **Should (if a day is left):** S8, a demo that anyone can run without the full data or a GPU.
 
-**Not now** (stays in README §14 as "after the MVP"):
+**Not now** (stays in the [roadmap](../roadmap.md) as "after the MVP"):
 - M4: the Python `eval/` module, gold sets G1, G2, G4, baselines E1–E5;
 - M5: the full pass over all bills (≈ 5 days of GPU at k = 1), discrepancies, the argument map;
 - M6: embeddings, open questions, the bot;

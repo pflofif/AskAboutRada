@@ -7,7 +7,7 @@
 // Writes the report in English to --out, which must be in an en folder, and in Ukrainian under the same name in the
 // sibling uk folder (docs/uk/reports/web-performance.md).
 //
-// Run the API and the site in Release against the full database first (README §12).
+// Run the API and the site in Release against the full database first (docs/en/running.md).
 
 using System.Diagnostics;
 using System.Globalization;

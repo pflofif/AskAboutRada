@@ -6,7 +6,7 @@ For a sample of speeches exported from the database (JSON, see m3_sample.sql) it
      prompt v1 is draft 6: draft 1 with the claim, procedure and irony edits; draft 7 adds the quote edit;
      draft 8 is draft 6 with a claim edit that does not tie the claim to the quoted paragraph),
      with a JSON schema as structured output and one repair attempt on invalid output;
-  3. verifies every quote as README §7.8: exact / snapped (word-level Smith-Waterman >= 0.90,
+  3. verifies every quote as docs/en/algorithms.md §8: exact / snapped (word-level Smith-Waterman >= 0.90,
      length ratio 0.8-1.25) / rejected;
   4. writes one JSON line per call and prints throughput, validity, labels and quote statistics.
 
@@ -235,7 +235,7 @@ def to_original(pos, mapping, end=False):
     return pos + shift
 
 
-# ── Quote verification (README §7.8) ───────────────────────────────────────────
+# ── Quote verification (docs/en/algorithms.md §8) ───────────────────────────────────────────
 
 APOSTROPHES = str.maketrans({"’": "'", "ʼ": "'", "`": "'", "‘": "'", "«": '"', "»": '"', "„": '"', "“": '"', "”": '"',
                              "–": "-", "—": "-"})

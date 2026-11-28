@@ -3,7 +3,7 @@
 # M3 — speech analysis: plan
 
 > The design of M3. Created 2026-10-25, updated 2026-10-31: **local models only, $0** (section 15); in the evening, prompt v1 (sections 1, 5) and masking as implemented (section 4). 2026-11-01: tables, `Rada.Analysis` and commands as implemented (sections 3, 8–10). The order of work, the definition of done and the working practice are in [m3-implementation.md](m3-implementation.md).
-> Builds on README §7.7–7.9, §9, §14 and on a measurement of a local model ([`research/spikes/m3_local_llm.py`](../../../research/spikes/m3_local_llm.py), section 1).
+> Builds on [algorithms](../algorithms.md) §7–§9, the [evaluation](../evaluation.md), the [roadmap](../roadmap.md) and on a measurement of a local model ([`research/spikes/m3_local_llm.py`](../../../research/spikes/m3_local_llm.py), section 1).
 
 ## 1. What was measured before the plan
 
@@ -205,7 +205,7 @@ The remaining gate is "manual review of 5599 without gross errors": the CSV is `
 
 *Translation for the reader:* «Предмет розгляду» is the subject under consideration, «Етап: перше читання» is "Stage: first reading", «Тип виступу: обговорення» is "Speech type: debate", «Промова» is "Speech"; paragraphs are numbered `[p1]`, `[p2]`…, and the faction name is masked as `[ФРАКЦІЯ]` ("[FACTION]").
 
-For a speech on an amendment the subject is «поправка № N до законопроєкту № …» ("amendment No. N to bill No. …"), and the stance is on the amendment. For a **resolution cancelling a decision** the stance is on **the law itself**, because that is how the model reads these speeches (section 1: 89 % vs 11 %). The input is the same as for any subject (`Предмет розгляду: № 5599-П — Проект Постанови про скасування рішення … (№5599)`): a separate line «Предмет позиції: закон № 5599» ("Subject of the stance: law No. 5599") was tested and **not accepted**: on 10 speeches on cancellation it changed nothing (8 / 10 both with and without it, 3 runs each; section 1). No explanation of pro / con through the cancellation: the 8B model confuses such a double negative (quick test of the second draft). The sign with respect to the vote on the resolution comes from polarity −1 in code (README §7.5), and on the page the stance is labelled «щодо закону № 5599» ("on law No. 5599").
+For a speech on an amendment the subject is «поправка № N до законопроєкту № …» ("amendment No. N to bill No. …"), and the stance is on the amendment. For a **resolution cancelling a decision** the stance is on **the law itself**, because that is how the model reads these speeches (section 1: 89 % vs 11 %). The input is the same as for any subject (`Предмет розгляду: № 5599-П — Проект Постанови про скасування рішення … (№5599)`): a separate line «Предмет позиції: закон № 5599» ("Subject of the stance: law No. 5599") was tested and **not accepted**: on 10 speeches on cancellation it changed nothing (8 / 10 both with and without it, 3 runs each; section 1). No explanation of pro / con through the cancellation: the 8B model confuses such a double negative (quick test of the second draft). The sign with respect to the vote on the resolution comes from polarity −1 in code (algorithms §5), and on the page the stance is labelled «щодо закону № 5599» ("on law No. 5599").
 
 **Masking** (`SpeakerMask`, the same rules for everyone; implemented 2026-10-31):
 - the speaker's surname in all variants from `person_names`, in any grammatical case (up to two final vowels, «й» or «ь» are dropped: «Веніславськ-ого»; «і» in the last syllable of a word ending in a consonant alternates with «о»: «Федір → Федора»), capitalised, together with the first name, patronymic or initials next to it → a single `[ПРОМОВЕЦЬ]` ("[SPEAKER]"). A first name on its own, without the surname, is not masked: it may be another person. In the spike, «-ий» in oblique cases was not masked;
@@ -294,13 +294,13 @@ public enum ArgumentPolarity { Pro, Con, Neutral }
 
 - The call: `chatClient.GetResponseAsync<SpeechAnalysisOutput>(messages, options)`. Microsoft.Extensions.AI generates a JSON schema from the types and passes it as `ResponseFormat` (Ollama: `format`, Claude: `output_config.format`).
 - The schema from the types is pinned by a snapshot test: a type change = a prompt hash change = a new report.
-- Difference from README §7.7: the arguments come before the stance, and `target` has three values: `bill` (about the subject of the stance, whatever it is: a bill, a law or an amendment), `procedure`, `other_bill`. The code knows what exactly the subject is. Do not rename `bill`: with `subject` the 8B model gets confused (section 1, quick test).
+- Difference from algorithms §7: the arguments come before the stance, and `target` has three values: `bill` (about the subject of the stance, whatever it is: a bill, a law or an amendment), `procedure`, `other_bill`. The code knows what exactly the subject is. Do not rename `bill`: with `subject` the 8B model gets confused (section 1, quick test).
 - **Validation after the schema** (`OutputValidator`): the paragraphs `pN` exist, at most 3 arguments, lengths of `claim` ≤ 200 and `rationale` ≤ 300. Invalid output → one repair attempt with the error text; a second failure → `status = invalid`, and we invent nothing.
 
 ## 7. Runs, k and agreement
 
-- **Temperature.** Since API version 2026-10-21 Claude does not accept `temperature` / `top_p` / `top_k` (400), and the `AsIChatClient()` adapter silently ignores them. So the "temperature 0" of README §7.7 is impossible in the cloud: k runs are k samples with the defaults. With Ollama the temperature can be controlled; at T = 0 the runs are identical and agreement says nothing, so for k > 1 locally, T = 0.7 (the numbers are in section 1).
-- **The label** is the majority of k; a tie → `unclear`. `agreement` = the share of runs with this label (stored as `agreement_runs / total_runs`, e.g. 3/3). A `pro` / `con` stance with agreement < 0.6 is lowered to `unclear` (as in README).
+- **Temperature.** Since API version 2026-10-21 Claude does not accept `temperature` / `top_p` / `top_k` (400), and the `AsIChatClient()` adapter silently ignores them. So the "temperature 0" of algorithms §7 is impossible in the cloud: k runs are k samples with the defaults. With Ollama the temperature can be controlled; at T = 0 the runs are identical and agreement says nothing, so for k > 1 locally, T = 0.7 (the numbers are in section 1).
+- **The label** is the majority of k; a tie → `unclear`. `agreement` = the share of runs with this label (stored as `agreement_runs / total_runs`, e.g. 3/3). A `pro` / `con` stance with agreement < 0.6 is lowered to `unclear` (as in algorithms §7).
 - **Arguments** are not merged across runs (that needs clustering, which is M5). The page gets the arguments of a representative run: one with the same label as the final one, with the most verified quotes, and on a tie the lower `run_no`. The arguments of all runs stay in the database for statistics.
 - **k:** **3 at T = 0.7** for the M3 set, an overnight run (the user's decision of 2026-10-31); 5 for the evaluation subsample (E5) at M4.
 
@@ -345,7 +345,7 @@ dotnet run --project src/Rada.Pipeline -- verify-quotes
 
 **`verify-quotes`** (deterministic, idempotent, no calls): for each configuration in `analysis_runs` it takes the speeches of those families, renders their input again and matches it to the runs by `input_hash`; it checks the quotes (`SpeechVerdicts`), computes the stance (`StanceTally`) and replaces the configuration's `stances` and `arguments`. Runs of speeches that have changed (a different input) are counted as `runs_of_changed_speeches` and stay in the database. So an improvement to the verification needs no repeated calls.
 
-## 11. Quote verification (README §7.8)
+## 11. Quote verification (algorithms §8)
 
 1. **The paragraph** must be one of the speech's paragraphs (`pN` within range); otherwise `rejected: no_paragraph`. Authorship is guaranteed because the model saw only one speaker's paragraphs. If the quote is found verbatim in another paragraph of **the same** speech, it is `exact` with the mark `relocated` (the authorship is the same); from another speech, always `rejected` (a v1 test).
 2. **Limits:** empty → `empty`; fewer than 4 words → `too_short`; «…» / «...» inside → `ellipsis`. Over 300 characters: if the quote is verbatim, it is trimmed to the last sentence boundary within 300 characters (it stays verbatim, with the mark `trimmed`); otherwise → `too_long`. In the measurement, 5 of 9 quotes were rejected this way although they were verbatim.
@@ -421,7 +421,7 @@ public sealed record ArgumentPage(string Claim, string Polarity, string SegmentI
 
 Claude prices are from the Anthropic reference (snapshot of 2026-10-06). OpenAI and Google prices I found only in third-party reviews, and they contradict each other (e.g., GPT-5.4 nano $0.20 / $1.25; Gemini 3.1 Flash-Lite $0.25 / $1.50); before choosing, they need to be checked against the official pages.
 
-1. **Cloud provider and model.** I recommend running **both Claude Haiku 5.5 and Claude Sonnet 5.5** on the M3 set at k = 3 in M3 (≈ $12 together), and choosing the main model for the full pass at M4 by accuracy on G2 (as planned in README §16.1, E1). Why Claude: verified prices, an official .NET SDK with `IChatClient`, structured output by schema, Batches −50 %. A caveat: I am a Claude model, so the recommendation may be biased; for a fair E1 it is worth adding one non-Anthropic model (Gemini Flash-Lite or GPT nano / mini), which is one more key.
+1. **Cloud provider and model.** I recommend running **both Claude Haiku 5.5 and Claude Sonnet 5.5** on the M3 set at k = 3 in M3 (≈ $12 together), and choosing the main model for the full pass at M4 by accuracy on G2 (as planned in roadmap §3, item 1, and evaluation E1). Why Claude: verified prices, an official .NET SDK with `IChatClient`, structured output by schema, Batches −50 %. A caveat: I am a Claude model, so the recommendation may be biased; for a fair E1 it is worth adding one non-Anthropic model (Gemini Flash-Lite or GPT nano / mini), which is one more key.
 2. **M3 budget:** a limit of **$20** (≈ $12 expected), every paid launch only after your "yes" with `--dry-run`. The budget of the full pass after M4.
 3. **k:** **3** for the M3 set and the main pass, **5** for the evaluation subsample at M4 (E5).
 4. **Showing model conclusions on the site before M4:** I recommend **showing** them with an explicit mark «висновок моделі · якість ще не виміряно» ("model's conclusion · quality not yet measured") and the model / prompt version, behind the `Site:ShowModelConclusions` flag; for any public deployment before M4, turn it off. No publication is planned before M7, so this is safe for now.
@@ -438,4 +438,4 @@ Claude prices are from the Anthropic reference (snapshot of 2026-10-06). OpenAI 
 4. ✅ `Rada.Analysis`: prompt v1, the contract, `SpeechAnalyzer` with a fake client (2026-11-01). The call limit is in `analyze`.
 5. ✅ The `analyze` (Ollama) and `verify-quotes` commands (2026-11-01); the 5599 run on qwen3:8b is in section 1.
 6. Pages, API, the site behind the flag; screenshots.
-7. The M3 set (421 speeches, k = 3) overnight; `report`, a report in `eval/reports/`, updates to README §12 and §14 and to `docs/en/progress.md`.
+7. The M3 set (421 speeches, k = 3) overnight; `report`, a report in `eval/reports/`, updates to `docs/en/running.md`, `docs/en/roadmap.md` and `docs/en/progress.md`.

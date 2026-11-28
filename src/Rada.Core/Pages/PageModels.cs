@@ -1,6 +1,6 @@
 namespace Rada.Core.Pages;
 
-// The page contract: what `materialize` stores, the API serves and the web renders (README §8; of the LLM
+// The page contract: what `materialize` stores, the API serves and the web renders (docs/en/api.md; of the LLM
 // fields, so far the analysis of speeches, M3). Every fact carries its source: rada_data (open data registers),
 // parlamint (transcripts) or vote (roll-call results); a conclusion of a model is speech_llm.
 // Times are Kyiv local time without an offset.

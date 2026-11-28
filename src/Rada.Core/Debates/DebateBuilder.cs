@@ -41,7 +41,7 @@ public sealed record DebateDay(IReadOnlyList<ClassifiedVote> Votes, IReadOnlyLis
 
 /// <summary>
 /// Turns one aligned sitting day into debates (question × day), speeches (person × debate ×
-/// amendment) with their type, and classified votes (README §7.4–7.6).
+/// amendment) with their type, and classified votes (docs/en/algorithms.md §4–§6).
 /// </summary>
 public static partial class DebateBuilder
 {

@@ -50,7 +50,7 @@ public enum VoteKind
 public sealed record VoteMeaning(VoteKind Kind, int Polarity, int? AmendmentNo, string RuleId);
 
 /// <summary>
-/// Classifies a roll-call vote from its chronology title (README §7.5). A vote on a bill itself takes its
+/// Classifies a roll-call vote from its chronology title (docs/en/algorithms.md §5). A vote on a bill itself takes its
 /// stage from the title after the bill number, else from the chair's words before the result in the
 /// transcript. Rules are ordered; the first match wins.
 /// </summary>

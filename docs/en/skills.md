@@ -3,7 +3,7 @@
 # Skills for agents
 
 > Skills are instructions for an agent, kept in `.claude/skills/<name>/SKILL.md`. Each one describes a single task that sessions did again and again: how to do it on this machine, with which commands, and which traps were already hit. The skills themselves are in English; this file tells people and agents which skills exist, when to use them and how to run their scripts by hand.
-> The state of the project is in [progress.md](progress.md), the rules in [AGENTS.md](../../AGENTS.md), the design in [README.md](../../README.md) and [plans/](plans/). The skills copy none of it; they point there.
+> The state of the project is in [progress.md](progress.md), the rules in [AGENTS.md](../../AGENTS.md), the design in [design.md](design.md), the topic docs next to it and [plans/](plans/). The skills copy none of it; they point there.
 
 ## Why
 

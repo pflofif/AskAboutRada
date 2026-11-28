@@ -52,7 +52,7 @@ public sealed record SnappedQuote(int Paragraph, string Quote, int CharStart, in
 public sealed record RejectedQuote(string Reason) : QuoteCheck;
 
 /// <summary>
-/// Checks that a model's quote is what the speaker said (README §7.8, design M3 §11): exact after normalization,
+/// Checks that a model's quote is what the speaker said (docs/en/algorithms.md §8, design M3 §11): exact after normalization,
 /// or snapped to the transcript by a word-level Smith-Waterman alignment that covers at least 90 % of it.
 /// A kept quote is always the original text with exact offsets in <c>segments.text</c>.
 /// </summary>

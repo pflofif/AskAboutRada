@@ -23,7 +23,7 @@ public enum AlignMethod
 public sealed record UtteranceAssignment(string UtteranceId, long? QuestionId, AlignMethod Method, int? EventOrd, double? DeltaSeconds);
 
 /// <summary>
-/// Assigns each transcript utterance of a day to an agenda question (README §7.2).
+/// Assigns each transcript utterance of a day to an agenda question (docs/en/algorithms.md §2).
 /// <para>
 /// Direct matches pair an utterance with a speech event of the same speaker within
 /// <see cref="Window"/>; the pairing is monotonic in time (no crossings) and maximises the number of

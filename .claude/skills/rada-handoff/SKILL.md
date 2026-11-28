@@ -31,7 +31,9 @@ in the style of the stages already marked, with commits and numbers, and update 
 the design; measurements go to its section 1.
 
 **Other files, only when their subject changed**
-- `README.md` §12 (architecture) and §14 (roadmap and evaluation) when a milestone moves.
+- `docs/en/roadmap.md` when a milestone moves, `docs/en/running.md` when a command or its time changes, and the
+  status line and "In numbers" of `README.md` when those numbers change; the README stays short (the idea and the
+  main points), details go to the topic docs.
 - `AGENTS.md`: a new command in "Commands", a new rule in "Rules".
 - Data changed: run `report` (rada-db). A prompt changed: a new `eval/reports/` file (rada-long-run). Pages or
   the API changed: run the benchmark (rada-site).

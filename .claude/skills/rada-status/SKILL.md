@@ -13,8 +13,8 @@ This skill changes nothing: no code, no docs, no commits.
    (next steps). This is the handoff file between sessions and the source of truth for decisions.
 2. The active plan, `docs/en/plans/*-implementation.md`: section 1 (where we are now), the stage headings (✅ marks
    done) and the gates.
-3. `AGENTS.md` for the rules. In `README.md` (over 1,000 lines) read only what the question needs; the
-   milestones are under `grep -n "^### M[0-9]" README.md`.
+3. `AGENTS.md` for the rules. The milestones are in `docs/en/roadmap.md` (`grep -n "^### M[0-9]"
+   docs/en/roadmap.md`); the design is in the topic docs of `docs/en/`; read only what the question needs.
 
 ## 2. Check reality against the docs
 

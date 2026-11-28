@@ -18,7 +18,7 @@ public enum FactionVerdict
 }
 
 /// <summary>
-/// Whether a deputy voted with the majority of their faction (README §1, the deputy page).
+/// Whether a deputy voted with the majority of their faction (docs/en/design.md §1, the deputy page).
 /// <para>
 /// A decision needs 226 votes "за"; "проти", "утримався" and "не голосував" have the same effect.
 /// So the comparison is "за" against "не за" among the faction's members present at the vote,

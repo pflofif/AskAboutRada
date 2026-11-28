@@ -124,7 +124,7 @@ Per design §10. **Speech selection:** besides `speech_type` and ≤ 1,500 words
 
 ### H. The M3 set and the report
 
-A run of the M3 set (421 speeches, k as the user decides) **overnight**, in the background with a log. A «Аналіз промов» ("Speech analysis") section in `report`; the report `eval/reports/<date>-<sha>-<prompt>-<model>-t<T>.md` (design §14); `export-review`, a CSV for the user's manual review of 5599. Update README §12 and §14, `docs/en/progress.md`.
+A run of the M3 set (421 speeches, k as the user decides) **overnight**, in the background with a log. A «Аналіз промов» ("Speech analysis") section in `report`; the report `eval/reports/<date>-<sha>-<prompt>-<model>-t<T>.md` (design §14); `export-review`, a CSV for the user's manual review of 5599. Update `docs/en/running.md`, `docs/en/roadmap.md` and `docs/en/progress.md`.
 
 > **Code done 2026-11-16** (before the run): the «Аналіз промов» ("Speech analysis") section in `report`, the `analysis-report` command (a configuration's report in `eval/reports/`), the `export-review` command (a CSV in `eval/review/`, instructions in `docs/en/manual-review.md`); checked on real analyses of 5599 at T = 0 (54 speeches, 1.4 % rejected), tests on the fixtures. Left: the run of the M3 set, `analysis-report` and `export-review` for its configuration, the user's review of 5599.
 >

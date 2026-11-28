@@ -12,7 +12,7 @@ public sealed record BillPageRecord(string FamilyKey, string Title, IReadOnlyLis
 public sealed record DeputyPageRecord(int RadaId, IReadOnlyList<int> RadaIds, string? PersonId, string FullName, string Names, int Speeches, DeputyPage Page);
 
 /// <summary>
-/// Builds bill family pages and deputy pages from rows read set-based (README §8; of the LLM fields, the
+/// Builds bill family pages and deputy pages from rows read set-based (docs/en/api.md; of the LLM fields, the
 /// analysis of speeches). Pure: no IO, the same rows give the same pages.
 /// </summary>
 public sealed class PageBuilder

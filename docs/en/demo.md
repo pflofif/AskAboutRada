@@ -83,7 +83,7 @@ About three and a half minutes of speech; the rest is clicking, expanding and sc
 
 **Why precompute instead of answering questions with an LLM at request time?** The data changes once per sitting day. Precomputed pages are fast, cacheable and reviewable, and no model sits on the request path. Open questions over the data are a later milestone (M6).
 
-**How long does a rebuild take?** About seven minutes for the data stages on the full data once the sources are downloaded (README §12); the model's reading is separate, about an hour for 5599 at three runs.
+**How long does a rebuild take?** About seven minutes for the data stages on the full data once the sources are downloaded ([running](running.md)); the model's reading is separate, about an hour for 5599 at three runs.
 
 **What was the hardest data problem?** The faction codes in the roll-call records. Deputies of «Опозиційна платформа-за життя» voted in 2021 inside groups created in 2022: the portal regenerated the chronology in 2024–2026 with the membership of that moment, so the code is wrong for 13.3 % of the records before 2023-11. The one file it did not regenerate (2021-12-23) agrees with the transition statements on 846 records of 846, so the faction comes from those statements.
 

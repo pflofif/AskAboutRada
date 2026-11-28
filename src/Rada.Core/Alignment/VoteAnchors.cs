@@ -11,7 +11,7 @@ public sealed record VoteMoment(int VoteEventId, int? For, DateTime At);
 public sealed record VoteAnchor(int VoteEventId, string SegmentId);
 
 /// <summary>
-/// Places roll-call votes in the transcript (README §7.3): each "За-NNN" paragraph is paired with a
+/// Places roll-call votes in the transcript (docs/en/algorithms.md §3): each "За-NNN" paragraph is paired with a
 /// vote of the same day with the same number of "for" votes within <see cref="Window"/>. The pairing is
 /// one-to-one and monotonic, which resolves the ambiguous cases, such as runs of amendment votes
 /// with equal results.

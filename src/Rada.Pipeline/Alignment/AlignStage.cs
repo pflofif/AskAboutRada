@@ -7,7 +7,7 @@ namespace Rada.Pipeline.Alignment;
 
 /// <summary>
 /// <c>align</c>: assigns every utterance to an agenda question and anchors roll-call votes in the
-/// transcript, one sitting day at a time (README §7.2–7.3). Deputies' utterances that did not match a
+/// transcript, one sitting day at a time (docs/en/algorithms.md §2–§3). Deputies' utterances that did not match a
 /// speech event directly go to <c>unaligned_utterances.csv</c>.
 /// </summary>
 public sealed partial class AlignStage(AlignStore store, ILogger<AlignStage> logger)

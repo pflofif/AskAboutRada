@@ -80,7 +80,7 @@ Record the numbers of every edit, rejected ones included, in section 1 of the de
 3. Tests: in `tests/Rada.Analysis.Tests/PromptCatalogTests.cs`, a test that `SpikeHash` of the new version equals
    the draft's hash from the spike log and the version is `N.0.0`; update tests that pin the version string (for
    example `QualityReportStageTests`). Build and run the tests (rada-verify).
-4. Docs, in English and Ukrainian: design §5 (text and hash) and §1 (numbers), `README.md` §14,
+4. Docs, in English and Ukrainian: design §5 (text and hash) and §1 (numbers), `docs/en/roadmap.md` (M3),
    `docs/en/progress.md`. The prompt text itself is data: quote it in Ukrainian in both versions of the design; the
    English one may add a translation, marked as such.
 

@@ -8,7 +8,7 @@ namespace Rada.Pipeline.Debates;
 
 /// <summary>
 /// <c>debates</c>: per aligned day, the meaning of each vote, debates with their stage, and speeches
-/// with their type (README §7.4–7.6). Votes no rule recognised and bill votes whose stage stayed
+/// with their type (docs/en/algorithms.md §4–§6). Votes no rule recognised and bill votes whose stage stayed
 /// unknown go to <c>unknown_vote_kinds.csv</c>; speeches tied to an amendment while naming only other
 /// amendments go to <c>amendment_mentions.csv</c>.
 /// </summary>

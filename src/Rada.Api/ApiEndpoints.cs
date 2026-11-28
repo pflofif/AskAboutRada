@@ -6,7 +6,7 @@ using Rada.Data.Pages;
 namespace Rada.Api;
 
 /// <summary>
-/// The read-only API (README §8): stored pages are served as they are, with an ETag from their
+/// The read-only API (docs/en/api.md): stored pages are served as they are, with an ETag from their
 /// build time; search, a deputy's votes, speeches and the site's provenance are read on request.
 /// </summary>
 internal static class ApiEndpoints

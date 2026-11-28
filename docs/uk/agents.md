@@ -2,7 +2,7 @@
 
 # AGENTS.md — AskAboutRada v3
 
-Настанови для агентів, які працюють із кодом цього репозиторію. Дизайн — у [docs/uk/README.md](README.md); перш ніж змінювати етап, прочитайте відповідний розділ. Аудит v1 і мапа знань предметної області — у [docs/uk/analysis/](analysis/).
+Настанови для агентів, які працюють із кодом цього репозиторію. Дизайн — у [docs/uk/](./): [дизайн](design.md), [дані](data.md), [архітектура](architecture.md), [алгоритми](algorithms.md), [API](api.md), [оцінка якості](evaluation.md); перш ніж змінювати етап, прочитайте відповідний розділ. `README.md` — лише ідея й головне. Аудит v1 і мапа знань предметної області — у [docs/uk/analysis/](analysis/).
 
 ## Що це
 
@@ -27,7 +27,7 @@
 | `eval/review/` | Оцінки людиною аналізу моделі (`export-review`), наприклад ворота M3 на 5599 |
 | `eval/reports/` | Звіти оцінки конфігурацій аналізу (`analysis-report`), в `en/` і `uk/`; зміна промпту йде з новим звітом |
 | `docs/en/`, `docs/uk/` | Документація, те саме дерево й ті самі назви файлів у кожній мові (див. «Мови»); у `reports/` — згенеровані звіти, закомічені в git (`data-quality.md`, `web-performance.md`); у `docs/images/` — знімки екрана |
-| `research/spikes/` | Одноразові Python-скрипти, що дали цифри в README.md, — не продакшн-код |
+| `research/spikes/` | Одноразові Python-скрипти, що дали цифри в документах дизайну (`docs/uk/data.md`, `docs/uk/design.md`), — не продакшн-код; їхній опис — `docs/uk/research-spikes.md` |
 | `data/` | Не в git: `parlamint/`, `rada/`, `manifest.json`, `review/*.csv` |
 | `.claude/skills/` | Скіли агентів для повторюваних дій у цьому репозиторії (див. «Скіли» нижче; посібник для людей — [docs/uk/skills.md](skills.md)) |
 

@@ -9,7 +9,7 @@ namespace Rada.Pipeline.Pages;
 
 /// <summary>
 /// <c>materialize</c>: faction tallies of every vote, then a page for every bill family with
-/// debates and for every deputy (README §8), with the analysis of speeches under <paramref name="pagesAnalysis"/>
+/// debates and for every deputy (docs/en/api.md), with the analysis of speeches under <paramref name="pagesAnalysis"/>
 /// (M3), also stored apart for the speech pages. The API serves the pages as they are stored. Rebuilding replaces
 /// all pages at once.
 /// </summary>

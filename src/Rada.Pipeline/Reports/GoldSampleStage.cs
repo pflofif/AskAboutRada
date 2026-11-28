@@ -5,7 +5,7 @@ using Rada.Pipeline.Review;
 namespace Rada.Pipeline.Reports;
 
 /// <summary>
-/// <c>sample-gold</c>: CSV templates for the manual gold sets of M1 (README §9): G1 alignment,
+/// <c>sample-gold</c>: CSV templates for the manual gold sets of M1 (docs/en/evaluation.md): G1 alignment,
 /// G4 vote kinds, G2b speech types. Sampling is stratified and deterministic (ordered by an md5 of
 /// the id with a fixed salt), so the same database gives the same sample. Existing files are never
 /// overwritten: they may already hold labels.

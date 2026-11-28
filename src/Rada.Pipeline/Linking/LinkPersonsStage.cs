@@ -6,7 +6,7 @@ using Rada.Pipeline.Review;
 namespace Rada.Pipeline.Linking;
 
 /// <summary>
-/// <c>link-persons</c>: ParlaMint persons ↔ roll-call ids (README §7.1). Conflicts and IX-convocation
+/// <c>link-persons</c>: ParlaMint persons ↔ roll-call ids (docs/en/algorithms.md §1). Conflicts and IX-convocation
 /// members left unlinked go to <c>person_link_conflicts.csv</c> and <c>unresolved_speakers.csv</c>.
 /// </summary>
 public sealed partial class LinkPersonsStage(LinkStore store, ILogger<LinkPersonsStage> logger)

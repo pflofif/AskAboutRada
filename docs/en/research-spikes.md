@@ -2,7 +2,7 @@
 
 # Checks on the data (spikes)
 
-One-off scripts that checked assumptions before v3 was designed. This is not production code: they only need to reproduce the numbers in the [audit](analysis/v1_audit_and_knowledge_map.md) and the [v3 document](../../README.md).
+One-off scripts that checked assumptions before the current design was made. This is not production code: they only need to reproduce the numbers in the [audit](analysis/v1_audit_and_knowledge_map.md) and the design docs ([design](design.md), [data](data.md)).
 
 ## Preparation
 
@@ -52,4 +52,4 @@ For the product, the Rada data is downloaded by `dotnet run --project src/Rada.P
 | Volume for the LLM | 20,601 "question × speaker" pairs, of which 16,158 on bills; median 159 words, p90 379 |
 | Votes in the shared period | 16,357 |
 
-**Caveat.** The "after gap filling" numbers show **coverage**, not accuracy. The boundaries between questions, especially on the chair's utterances, still have to be checked on a manual sample (gold set G1 in the v3 document).
+**Caveat.** The "after gap filling" numbers show **coverage**, not accuracy. The boundaries between questions, especially on the chair's utterances, still have to be checked on a manual sample (gold set G1, [evaluation](evaluation.md) §1).

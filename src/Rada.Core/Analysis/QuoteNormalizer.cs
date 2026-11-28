@@ -24,7 +24,7 @@ public sealed class NormalizedText
 }
 
 /// <summary>
-/// Normalization for comparing a model's quote with the transcript (README §7.8): NFC, lower case, one kind of
+/// Normalization for comparing a model's quote with the transcript (docs/en/algorithms.md §8): NFC, lower case, one kind of
 /// apostrophe, quote and dash, collapsed spaces, edge punctuation trimmed, «проєкт» ≡ «проект», and Latin
 /// look-alikes inside Cyrillic words read as Cyrillic. Every step keeps one character per character, so a
 /// match maps back to exact offsets in the original.

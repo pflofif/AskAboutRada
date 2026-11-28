@@ -2,7 +2,7 @@
 
 # AGENTS.md — AskAboutRada v3
 
-Guidance for coding agents working in this repository. The design lives in [README.md](README.md); read the relevant section before changing a stage. The audit of v1 and the domain knowledge map are in [docs/en/analysis/](docs/en/analysis/).
+Guidance for coding agents working in this repository. The design lives in [docs/en/](docs/en/): [design](docs/en/design.md), [data](docs/en/data.md), [architecture](docs/en/architecture.md), [algorithms](docs/en/algorithms.md), [API](docs/en/api.md), [evaluation](docs/en/evaluation.md); read the relevant section before changing a stage. `README.md` is only the idea and the main points. The audit of v1 and the domain knowledge map are in [docs/en/analysis/](docs/en/analysis/).
 
 ## What this is
 
@@ -27,7 +27,7 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | `eval/review/` | A person's verdicts on the model's analysis (`export-review`), e.g. the M3 gate on 5599 |
 | `eval/reports/` | Evaluation reports of analysis configurations (`analysis-report`), in `en/` and `uk/`; a prompt change ships with a new one |
 | `docs/en/`, `docs/uk/` | The documentation, the same tree and file names in each language (see "Languages"); `reports/` holds the generated reports committed to git (`data-quality.md`, `web-performance.md`); `docs/images/` holds the screenshots |
-| `research/spikes/` | One-off Python scripts that produced the numbers in README.md — not production code |
+| `research/spikes/` | One-off Python scripts that produced the numbers in the design docs (`docs/en/data.md`, `docs/en/design.md`) — not production code; their guide is `docs/en/research-spikes.md` |
 | `data/` | Not in git: `parlamint/`, `rada/`, `manifest.json`, `review/*.csv` |
 | `.claude/skills/` | Agent skills for the repeated workflows of this repository (see "Skills" below; guide for people: [docs/en/skills.md](docs/en/skills.md)) |
 
