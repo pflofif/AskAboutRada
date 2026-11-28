@@ -11,8 +11,7 @@ namespace Rada.Mcp.Tools;
 [McpServerToolType]
 internal sealed class BillTools(McpData data)
 {
-    [McpServerTool(Name = "search_bills", Title = "Search bills", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(BillSearchAnswer))]
+    [McpServerTool(Name = "search_bills", Title = "Search bills", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         Find bill families of the Verkhovna Rada (9th convocation, 2019-2026) by registration number (5599, «№ 5599», 5599-П3) or by words of the title, in Ukrainian («олігарх», «мова»).
         Only families that were debated or voted on in plenary are here. A family is the main bill with its alternatives, revisions and resolutions; pass its number to get_bill.
@@ -43,8 +42,7 @@ internal sealed class BillTools(McpData data)
             McpJson.Answers.BillSearchAnswer);
     }
 
-    [McpServerTool(Name = "get_bill", Title = "What happened to a bill", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(BillAnswer))]
+    [McpServerTool(Name = "get_bill", Title = "What happened to a bill", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         What happened to a bill family: the bill (initiator, registration, status), the other members (alternatives, resolutions), the register's steps, and every plenary debate in order with its deciding votes.
         Every vote has for_means: on a resolution to cancel an adoption (5599-П…) or a rejection, "for" is a vote AGAINST the bill. Results are [for, against, abstain, not_voting, absent].
@@ -66,8 +64,7 @@ internal sealed class BillTools(McpData data)
             : McpResults.Ok(BillProjection.Bill(page, info), McpJson.Answers.BillAnswer);
     }
 
-    [McpServerTool(Name = "get_debate", Title = "One debate: speakers and votes", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(DebateAnswer))]
+    [McpServerTool(Name = "get_debate", Title = "One debate: speakers and votes", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         One plenary debate of a bill: the speeches in order (speaker, faction at the time of the speech, type, a verbatim excerpt, the speaker's own votes) and every vote, the deciding ones with their faction breakdown.
         Give question_id (from get_bill), or number with stage (R1 first reading, R1W first reading and as a whole, R2 second reading, CANCEL resolution to cancel, REJECT, REPEAT, ADOPTION, OTHER) and, when several debates match, date.

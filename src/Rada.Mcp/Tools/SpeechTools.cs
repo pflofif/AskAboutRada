@@ -10,8 +10,7 @@ namespace Rada.Mcp.Tools;
 [McpServerToolType]
 internal sealed class SpeechTools(McpData data)
 {
-    [McpServerTool(Name = "search_speeches", Title = "Search speeches on a bill", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(SpeechSearchAnswer))]
+    [McpServerTool(Name = "search_speeches", Title = "Search speeches on a bill", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         Paragraphs of the speeches on ONE bill family, verbatim from the transcript, each with its segment_id to cite: filter by words, by speaker and by stage.
         Words match as a case-insensitive substring in Ukrainian, without lemmas: «олігарх» finds «олігархів», but «олігархія» finds only itself, so search with a stem.
@@ -76,8 +75,7 @@ internal sealed class SpeechTools(McpData data)
         return McpResults.Ok(SpeechProjection.Search(page, candidates, paragraphs, filter, matching, offsets[0], info), McpJson.Answers.SpeechSearchAnswer);
     }
 
-    [McpServerTool(Name = "get_speech", Title = "One speech in full", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(SpeechAnswer))]
+    [McpServerTool(Name = "get_speech", Title = "One speech in full", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         One speech in full, paragraph by paragraph as the transcript has it, each with its segment_id; stage directions from the hall apart. With the speaker's faction at the time and their own votes in the debate.
         Quote only this text, word for word. Long speeches are paged: pass next_cursor back for the rest.

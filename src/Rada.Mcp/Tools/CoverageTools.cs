@@ -10,8 +10,7 @@ namespace Rada.Mcp.Tools;
 [McpServerToolType]
 internal sealed class CoverageTools(McpData data, IOptions<McpSettings> settings)
 {
-    [McpServerTool(Name = "get_coverage", Title = "Sources, coverage and rules", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(CoverageAnswer))]
+    [McpServerTool(Name = "get_coverage", Title = "Sources, coverage and rules", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         Where the data comes from and how far it can be trusted: the sources and their versions, the period of transcripts and of votes, how much there is, the rules behind factions and "against the faction majority", what the model's conclusions are, the licences, and where to report an error.
         """)]

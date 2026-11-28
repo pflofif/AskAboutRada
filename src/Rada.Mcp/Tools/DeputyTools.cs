@@ -13,8 +13,7 @@ internal sealed class DeputyTools(McpData data)
     /// <summary>The most votes get_deputy_votes lists on one page.</summary>
     public const int MaxVotes = 50;
 
-    [McpServerTool(Name = "search_deputies", Title = "Search deputies", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(DeputySearchAnswer))]
+    [McpServerTool(Name = "search_deputies", Title = "Search deputies", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         Find deputies of the 9th convocation by any name they carried (surname, or surname and given name, in Ukrainian: «Веніславський», «Тимошенко Юлія»).
         Returns candidates with rada_id, mandate and last faction, so namesakes can be told apart; pass rada_id to get_deputy, get_deputy_votes or search_speeches.
@@ -38,8 +37,7 @@ internal sealed class DeputyTools(McpData data)
             McpJson.Answers.DeputySearchAnswer);
     }
 
-    [McpServerTool(Name = "get_deputy", Title = "A deputy at a glance", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(DeputyAnswer))]
+    [McpServerTool(Name = "get_deputy", Title = "A deputy at a glance", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         A deputy at a glance: names, mandate, factions over time, choices in roll-call votes by year, how often they voted otherwise than their faction's majority (with the newest such deciding votes), and the bills they spoke on most.
         Voting against the faction majority is a count by a stated rule, not a judgement. Speeches end with the transcripts (2023-11-10); votes go on.
@@ -58,8 +56,7 @@ internal sealed class DeputyTools(McpData data)
         return McpResults.Ok(DeputyProjection.Deputy(page, info), McpJson.Answers.DeputyAnswer);
     }
 
-    [McpServerTool(Name = "get_deputy_votes", Title = "A deputy's votes", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false,
-        UseStructuredContent = true, OutputSchemaType = typeof(DeputyVotesAnswer))]
+    [McpServerTool(Name = "get_deputy_votes", Title = "A deputy's votes", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
         A deputy's roll-call votes as a table, each with what "for" meant (for_means), the deputy's choice, their faction at the moment of the vote, how many of the faction's members present voted for, and whether the deputy went with or against the faction's majority.
         Filter by bill (any number of the family; then oldest first), by dates, to deciding votes only (for or against a bill, not procedure or amendments), and to votes against the faction majority only. Without bill, newest first. Paged.

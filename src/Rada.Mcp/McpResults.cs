@@ -11,13 +11,16 @@ namespace Rada.Mcp;
 /// Tool results as the server sends them: the same compact JSON in a text block and as <c>structuredContent</c>
 /// (docs/en/plans/mcp.md §2: Claude Code shows the model the structured JSON, claude.ai the text), written once with
 /// <see cref="McpJson"/> so that the budget is checked on the very bytes a client gets.
+/// <para>
+/// The tools declare no output schema, on purpose. Claude Code validates <c>structuredContent</c> against it and fails
+/// the call on any mismatch, and a schema derived from the answer types cannot match: absent fields are left out
+/// while the derived schema requires them, and JSON Schema's <c>date-time</c> requires an offset that the Kyiv local
+/// times of the data do not have. Structured content without a schema is allowed by the specification.
+/// </para>
 /// </summary>
 public static class McpResults
 {
-    /// <summary>
-    /// The options the SDK binds arguments and derives output schemas with: the answers' own source-generated
-    /// contract (snake_case) first, the SDK's types after it.
-    /// </summary>
+    /// <summary>The options the SDK binds the arguments of the tools with.</summary>
     public static JsonSerializerOptions ToolOptions { get; } = new(McpJsonUtilities.DefaultOptions)
     {
         TypeInfoResolver = JsonTypeInfoResolver.Combine(McpJson.Default, McpJsonUtilities.DefaultOptions.TypeInfoResolver),

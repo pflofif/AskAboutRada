@@ -49,7 +49,7 @@ public sealed class ToolListTests(McpFixture fixture)
     }
 
     [Fact]
-    public async Task Every_tool_declares_snake_case_arguments_and_an_object_output_schema()
+    public async Task Every_tool_declares_described_snake_case_arguments_and_no_output_schema_a_client_could_reject()
     {
         await using var client = await McpFixture.ConnectAsync(fixture.ServerWithConclusions);
 
@@ -65,8 +65,9 @@ public sealed class ToolListTests(McpFixture fixture)
                 }
             }
 
-            Assert.NotNull(tool.ProtocolTool.OutputSchema);
-            Assert.Equal("object", tool.ProtocolTool.OutputSchema.Value.GetProperty("type").GetString());
+            // Claude Code validates structuredContent against an output schema and fails the call on a mismatch (seen
+            // on 2026-11-28 with a schema derived from the answer types): the tools declare none.
+            Assert.Null(tool.ProtocolTool.OutputSchema);
         }
     }
 

@@ -14,7 +14,7 @@ namespace Rada.Mcp.Tools;
 internal sealed class ConclusionTools(McpData data)
 {
     [McpServerTool(Name = "get_model_conclusions", Title = "Model conclusions about speeches (not facts)", ReadOnly = true, Idempotent = true, Destructive = false,
-        OpenWorld = false, UseStructuredContent = true, OutputSchemaType = typeof(ConclusionsAnswer))]
+        OpenWorld = false)]
     [Description("""
         MODEL CONCLUSIONS, NOT FACTS: what a local language model read in the speeches on one bill family: the speaker's stance on the bill (with how many of its runs agreed) and their arguments, each claim in the model's words with a verbatim quote that was checked against the transcript.
         No person has measured the quality of this reading yet: whenever you use it, say that it is a model's reading, and quote only the quote, never the claim, as the speaker's words. A stance is not a vote. Paged.
