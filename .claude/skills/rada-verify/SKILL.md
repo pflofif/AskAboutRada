@@ -10,7 +10,7 @@ warnings.
 
 ## Before you build
 
-- **A site started from `bin/` locks its binaries.** If `Rada.Api.dll` or `Rada.Web.dll` is running, stop it:
+- **A site started from `bin/` locks its binaries.** If `Rada.Api.dll`, `Rada.Web.dll` or `Rada.Mcp.dll` is running, stop it:
   `powershell -NoProfile -File .claude/skills/rada-site/scripts/stop-site.ps1`.
 - **A model run on the GPU.** Builds and tests slow `analyze` and the spike down, and they spoil timing
   measurements. Unit-test projects are fine. Ask the user before running the full suite or a Release build
