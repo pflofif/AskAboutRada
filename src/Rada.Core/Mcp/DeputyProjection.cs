@@ -88,10 +88,13 @@ public static class DeputyProjection
     /// <summary>How many bill families the summary of the votes against the faction majority lists.</summary>
     public const int SummaryBills = 15;
 
+    /// <summary>The key of votes whose agenda question carries no bill number.</summary>
+    public const string NoBillNumber = "no bill number";
+
     public static DeviationSummary Summary(IReadOnlyList<DeputyVoteFacts> votes)
     {
         var byBill = votes
-            .GroupBy(v => v.FamilyKey ?? v.Number ?? "?", StringComparer.Ordinal)
+            .GroupBy(v => v.FamilyKey ?? v.Number ?? NoBillNumber, StringComparer.Ordinal)
             .Select(g => (Number: g.Key, Votes: g.Count(), Last: g.Max(v => v.At)))
             .OrderByDescending(b => b.Votes).ThenByDescending(b => b.Last).ThenBy(b => b.Number, StringComparer.Ordinal)
             .ToList();
