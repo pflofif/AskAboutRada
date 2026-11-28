@@ -30,9 +30,12 @@ public sealed class McpFixture : IAsyncLifetime
         await _postgres.InitializeAsync();
         Database = await _postgres.CreateMigratedDatabaseAsync();
         await FixturePipeline.RunAsync(Database, _review, analyse: true);
-        Server = Host();
-        ServerWithConclusions = Host(("Mcp:ServeModelConclusions", "true"));
+        // The tools' own tests make many calls a minute from one address; the guards are tested on hosts of their own.
+        Server = Host(Unlimited);
+        ServerWithConclusions = Host([.. Unlimited, ("Mcp:ServeModelConclusions", "true")]);
     }
+
+    private static readonly (string, string)[] Unlimited = [("Mcp:Limits:CallsPerMinute", "100000"), ("Mcp:Limits:CallsPerMinutePerAddress", "100000")];
 
     public WebApplicationFactory<McpProgram> Host(params (string Key, string Value)[] settings) =>
         new WebApplicationFactory<McpProgram>().WithWebHostBuilder(host =>

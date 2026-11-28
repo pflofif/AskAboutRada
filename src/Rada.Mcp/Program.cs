@@ -19,6 +19,7 @@ builder.Services.AddSingleton<McpData>();
 
 var settings = builder.Configuration.GetSection("Mcp").Get<McpSettings>() ?? new McpSettings();
 builder.Services.Configure<McpSettings>(builder.Configuration.GetSection("Mcp"));
+builder.AddMcpGuards(settings);
 
 var mcp = builder.Services
     .AddMcpServer(options =>
@@ -48,8 +49,8 @@ if (settings.ServeModelConclusions)
 
 var app = builder.Build();
 
-app.MapDefaultEndpoints();
-app.MapMcp("/mcp");
+app.UseMcpGuards(settings);
+app.MapMcpEndpoints();
 
 app.Run();
 
