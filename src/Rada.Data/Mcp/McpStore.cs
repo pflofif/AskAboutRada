@@ -166,12 +166,13 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
         // need every vote of the filter; without them, the database counts and pages.
         int total;
         List<DeputyVoteFacts> votes;
+        List<DeputyVoteFacts>? matching = null;
         if (againstMajorityOnly)
         {
             var all = await ReadVotesAsync(connection, Filter, order, parameters, limit: null, offset: 0, cancellationToken);
-            var deviations = all.Where(v => DeputyProjection.Verdict(v) == "against").ToList();
-            total = deviations.Count;
-            votes = [.. deviations.Skip(offset).Take(limit)];
+            matching = [.. all.Where(v => DeputyProjection.Verdict(v) == "against")];
+            total = matching.Count;
+            votes = [.. matching.Skip(offset).Take(limit)];
         }
         else
         {
@@ -197,7 +198,7 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
             }
         }
 
-        return new DeputyVotesFacts(pageId, name, total, votes, titles, await FactionNamesAsync(connection, cancellationToken));
+        return new DeputyVotesFacts(pageId, name, total, votes, titles, await FactionNamesAsync(connection, cancellationToken), matching);
     }
 
     /// <summary>Deputies by any name they carried, the closest first.</summary>

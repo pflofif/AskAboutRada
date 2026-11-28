@@ -60,6 +60,7 @@ internal sealed class DeputyTools(McpData data)
     [Description("""
         A deputy's roll-call votes as a table, each with what "for" meant (for_means), the deputy's choice, their faction at the moment of the vote, how many of the faction's members present voted for, and whether the deputy went with or against the faction's majority.
         Filter by bill (any number of the family; then oldest first), by dates, to deciding votes only (for or against a bill, not procedure or amendments), and to votes against the faction majority only. Without bill, newest first. Paged.
+        With against_faction_majority, the first page also summarises all of them by year and by bill, so a question of "when" needs no paging.
         """)]
     public async Task<CallToolResult> GetDeputyVotes(
         [Description("The deputy's rada_id, from search_deputies.")][Range(1, 100_000)] int rada_id,

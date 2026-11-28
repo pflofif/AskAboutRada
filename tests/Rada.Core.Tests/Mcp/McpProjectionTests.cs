@@ -152,6 +152,20 @@ public sealed class McpProjectionTests
     }
 
     [Fact]
+    public void The_votes_against_the_faction_majority_are_summarised_by_year_and_by_bill()
+    {
+        DeputyVoteFacts Vote(int id, int year, string family) => new(id, new DateTime(year, 3, 1).AddDays(id), family, family, "basis", 1, VoteChoice.Against, 1, null);
+        var votes = new[] { Vote(1, 2020, "2178"), Vote(2, 2020, "2178"), Vote(3, 2021, "5599"), Vote(4, 2021, "2178"), Vote(5, 2023, "9419") };
+
+        var summary = DeputyProjection.Summary(votes);
+
+        Assert.Equal(new Dictionary<string, int> { ["2020"] = 2, ["2021"] = 2, ["2023"] = 1 }, summary.ByYear);
+        Assert.Equal(["2178", "9419", "5599"], summary.ByBill.Rows.Select(r => (string)r[0]!));
+        Assert.Equal(3, summary.ByBill.Rows[0][1]);
+        Assert.Equal(3, summary.Bills);
+    }
+
+    [Fact]
     public void A_long_speech_is_paged_paragraph_by_paragraph_within_the_budget()
     {
         var paragraphs = Enumerable.Range(0, 120).Select(i => new SpeechParagraph($"seg{i}", "uk", null, new string('л', 900), i == 3 ? ["(Шум у залі)"] : [])).ToList();

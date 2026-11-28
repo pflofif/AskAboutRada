@@ -216,6 +216,7 @@ public sealed record DeputyVotesAnswer(
     IReadOnlyList<string> Columns,
     IReadOnlyList<IReadOnlyList<object?>> Rows,
     int Total,
+    DeviationSummary? Summary,
     int From,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] string? NextCursor,
     string Order,
@@ -225,6 +226,12 @@ public sealed record DeputyVotesAnswer(
     DataStamp Data);
 
 public sealed record DeputyRef(int RadaId, string Name);
+
+/// <summary>All the votes against the faction majority at a glance, so that "when" needs no paging through them.</summary>
+/// <param name="ByYear">Votes by year.</param>
+/// <param name="ByBill">The bill families with the most such votes: [number, votes, last vote].</param>
+/// <param name="Bills">Bill families in all.</param>
+public sealed record DeviationSummary(IReadOnlyDictionary<string, int> ByYear, McpTable ByBill, int Bills);
 
 // ── search_speeches, get_speech ──────────────────────────────────────────────
 

@@ -75,6 +75,7 @@ public static class DeputyProjection
             ["vote_event_id", "at", "number", "kind", "for_means", "choice", "faction", "faction_for_of_present", "vs_faction_majority"],
             rows,
             votes.Total,
+            from == 0 && votes.Matching is { Count: > 0 } matching ? Summary(matching) : null,
             from,
             McpCursor.Next([from + shown], [votes.Total]),
             ascending ? "oldest first" : "newest first",
@@ -82,6 +83,22 @@ public static class DeputyProjection
             "vs_faction_majority: " + McpTerms.FactionMajorityRule + "; null when not counted",
             Sources.Vote,
             data.Stamp);
+    }
+
+    /// <summary>How many bill families the summary of the votes against the faction majority lists.</summary>
+    public const int SummaryBills = 15;
+
+    public static DeviationSummary Summary(IReadOnlyList<DeputyVoteFacts> votes)
+    {
+        var byBill = votes
+            .GroupBy(v => v.FamilyKey ?? v.Number ?? "?", StringComparer.Ordinal)
+            .Select(g => (Number: g.Key, Votes: g.Count(), Last: g.Max(v => v.At)))
+            .OrderByDescending(b => b.Votes).ThenByDescending(b => b.Last).ThenBy(b => b.Number, StringComparer.Ordinal)
+            .ToList();
+        return new DeviationSummary(
+            votes.GroupBy(v => v.At.Year).OrderBy(g => g.Key).ToDictionary(g => g.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), g => g.Count()),
+            new McpTable(["number", "votes", "last"], [.. byBill.Take(SummaryBills).Select(b => (IReadOnlyList<object?>)[b.Number, b.Votes, b.Last])]),
+            byBill.Count);
     }
 
     public static string? Verdict(DeputyVoteFacts vote) =>

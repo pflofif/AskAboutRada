@@ -67,13 +67,15 @@ public sealed record DeputyVoteFacts(
 
 /// <summary>A page of a deputy's votes and how many match the filter in all.</summary>
 /// <param name="FamilyTitles">The titles of the bill families the shown votes belong to.</param>
+/// <param name="Matching">Every vote that matches the filter, when it had to be read whole (the votes against the faction majority).</param>
 public sealed record DeputyVotesFacts(
     int RadaId,
     string Name,
     int Total,
     IReadOnlyList<DeputyVoteFacts> Votes,
     IReadOnlyDictionary<string, string> FamilyTitles,
-    IReadOnlyDictionary<int, string> FactionNames);
+    IReadOnlyDictionary<int, string> FactionNames,
+    IReadOnlyList<DeputyVoteFacts>? Matching = null);
 
 /// <summary>A deputy found by name.</summary>
 public sealed record DeputyFacts(

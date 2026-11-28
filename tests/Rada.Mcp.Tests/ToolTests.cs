@@ -307,6 +307,18 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_first_page_of_votes_against_the_faction_majority_summarises_them_all()
+    {
+        var against = await CallAsync("get_deputy_votes", new() { ["rada_id"] = 200, ["against_faction_majority"] = true });
+        var plain = await CallAsync("get_deputy_votes", new() { ["rada_id"] = 200 });
+
+        var summary = against.Json.GetProperty("summary");
+        Assert.Equal(against.Json.GetProperty("total").GetInt32(), summary.GetProperty("by_year").EnumerateObject().Sum(y => y.Value.GetInt32()));
+        Assert.Equal("5599", summary.GetProperty("by_bill").GetProperty("rows")[0][0].GetString());
+        Assert.False(plain.Json.TryGetProperty("summary", out _));
+    }
+
+    [Fact]
     public async Task A_deputys_votes_can_be_cut_to_a_period()
     {
         var answer = await CallAsync("get_deputy_votes", new() { ["rada_id"] = 200, ["from"] = "2021-09-23", ["to"] = "2021-09-23" });
