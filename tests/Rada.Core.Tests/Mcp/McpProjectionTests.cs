@@ -104,6 +104,7 @@ public sealed class McpProjectionTests
         Assert.Equal(("not a deputy on the date", (bool?)null), (rows[0].Note, rows[0].Guest));
         Assert.Equal(((string?)null, (bool?)true), (rows[1].Note, rows[1].Guest));
         Assert.Equal("Слуга народу", rows[2].Faction);
+        Assert.Equal("seg2", rows[2].ExcerptSegmentId);
         Assert.Equal("for", rows[2].OwnVotes!["15540"]);
     }
 

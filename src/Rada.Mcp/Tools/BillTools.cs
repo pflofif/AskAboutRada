@@ -66,7 +66,7 @@ internal sealed class BillTools(McpData data)
 
     [McpServerTool(Name = "get_debate", Title = "One debate: speakers and votes", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]
     [Description("""
-        One plenary debate of a bill: the speeches in order (speaker, faction at the time of the speech, type, a verbatim excerpt, the speaker's own votes) and every vote, the deciding ones with their faction breakdown.
+        One plenary debate of a bill: the speeches in order (speaker, faction at the time of the speech, type, a verbatim excerpt with the segment_id of its paragraph, the speaker's own votes) and every vote, the deciding ones with their faction breakdown.
         Give question_id (from get_bill), or number with stage (R1 first reading, R1W first reading and as a whole, R2 second reading, CANCEL resolution to cancel, REJECT, REPEAT, ADOPTION, OTHER) and, when several debates match, date.
         When the arguments match several debates, the answer lists them in matches instead. Paged: pass next_cursor back for the rest.
         for_means says what a vote "for" meant; on CANCEL and REJECT it is a vote against the bill.

@@ -124,6 +124,7 @@ public sealed record SpeechList(string Faction, int Total, int From, IReadOnlyLi
 /// <param name="Faction">At the time of the speech; <c>null</c> when the speaker was not a deputy then.</param>
 /// <param name="Note">Why there is no faction: "not a deputy on the date".</param>
 /// <param name="Guest">A speaker who was never a deputy of this convocation (a minister, an official).</param>
+/// <param name="ExcerptSegmentId">The paragraph the excerpt comes from, to cite it.</param>
 /// <param name="OwnVotes">The speaker's own choice in the deciding votes of this debate and on their amendment, by vote_event_id.</param>
 /// <param name="Alignment">fill when the speech was placed in the debate from its neighbours rather than by the chronology.</param>
 public sealed record SpeechSummary(
@@ -138,6 +139,7 @@ public sealed record SpeechSummary(
     int? AmendmentNo,
     int Words,
     string Excerpt,
+    string? ExcerptSegmentId,
     IReadOnlyDictionary<string, string>? OwnVotes,
     string? Alignment);
 

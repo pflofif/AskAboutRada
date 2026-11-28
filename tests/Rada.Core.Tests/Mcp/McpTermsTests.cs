@@ -78,7 +78,7 @@ public sealed class McpTermsTests
     public void Answers_write_cyrillic_as_is_and_leave_absent_fields_out_but_keep_a_missing_faction()
     {
         var row = new SpeechSummary("id", null, "Тимошенко Юлія Володимирівна", 362, null, "not a deputy on the date", null, "discussion", null, 240, "Шановні друзі",
-            null, null);
+            "ParlaMint-UA_2021-07-01-m1.u116.p1", null, null);
 
         var json = JsonSerializer.Serialize(row, McpJson.Answers.SpeechSummary);
 

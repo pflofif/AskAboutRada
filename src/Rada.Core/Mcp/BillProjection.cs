@@ -215,6 +215,7 @@ public static class BillProjection
             speech.AmendmentNo,
             speech.Words,
             speech.Excerpt,
+            speech.SegmentIds.Count > 0 ? speech.SegmentIds[0] : null,
             OwnVotes(speech.OwnVotes),
             speech.Alignment == "direct" ? null : speech.Alignment);
     }
