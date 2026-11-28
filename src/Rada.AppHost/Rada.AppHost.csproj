@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Rada.Api\Rada.Api.csproj" />
+    <ProjectReference Include="..\Rada.Mcp\Rada.Mcp.csproj" />
     <ProjectReference Include="..\Rada.Pipeline\Rada.Pipeline.csproj" />
     <ProjectReference Include="..\Rada.Web\Rada.Web.csproj" />
   </ItemGroup>

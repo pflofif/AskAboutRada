@@ -5,6 +5,7 @@
     <Project Path="src/Rada.AppHost/Rada.AppHost.csproj" />
     <Project Path="src/Rada.Core/Rada.Core.csproj" />
     <Project Path="src/Rada.Data/Rada.Data.csproj" />
+    <Project Path="src/Rada.Mcp/Rada.Mcp.csproj" />
     <Project Path="src/Rada.Pipeline/Rada.Pipeline.csproj" />
     <Project Path="src/Rada.ServiceDefaults/Rada.ServiceDefaults.csproj" />
     <Project Path="src/Rada.Web/Rada.Web.csproj" />
@@ -14,6 +15,7 @@
     <Project Path="tests/Rada.Api.Tests/Rada.Api.Tests.csproj" />
     <Project Path="tests/Rada.AppHost.Tests/Rada.AppHost.Tests.csproj" />
     <Project Path="tests/Rada.Core.Tests/Rada.Core.Tests.csproj" />
+    <Project Path="tests/Rada.Mcp.Tests/Rada.Mcp.Tests.csproj" />
     <Project Path="tests/Rada.Pipeline.Tests/Rada.Pipeline.Tests.csproj" />
     <Project Path="tests/Rada.Testing/Rada.Testing.csproj" />
     <Project Path="tests/Rada.Web.Tests/Rada.Web.Tests.csproj" />

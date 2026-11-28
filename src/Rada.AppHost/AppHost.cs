@@ -30,11 +30,20 @@ var web = builder.AddProject<Projects.Rada_Web>("web")
     .WaitFor(api)
     .WithExternalHttpEndpoints();
 
+// The MCP server for Claude (docs/en/mcp.md): read-only over the same pages, on a fixed local port so that Claude Code
+// can connect: `claude mcp add --transport http rada-local http://localhost:5300/mcp`.
+var mcp = builder.AddProject<Projects.Rada_Mcp>("mcp")
+    .WithReference(rada)
+    .WaitFor(rada)
+    .WithExternalHttpEndpoints();
+
 // The model's conclusions stay hidden until a gold set measures their quality (decision of 2026-10-31). The demo
-// switch shows them: `aspire run --launch-profile demo`, or `aspire run -- --Demo true`.
+// switch shows them on the site and offers them to Claude: `aspire run --launch-profile demo`, or
+// `aspire run -- --Demo true`.
 if (builder.Configuration.GetValue("Demo", defaultValue: false))
 {
     web.WithEnvironment("Site__ShowModelConclusions", "true");
+    mcp.WithEnvironment("Mcp__ServeModelConclusions", "true");
 }
 
 builder.Build().Run();

@@ -17,8 +17,13 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.20.1" />
   </ItemGroup>
   <ItemGroup Label="Analysis">
-    <!-- Already in the build through Aspire.Hosting; Rada.Analysis talks to Ollama itself (design M3 §3). -->
-    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.5.2" />
+    <!-- Rada.Analysis talks to Ollama itself (design M3 §3). 10.11 or later: the MCP SDK below requires it. -->
+    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.1" />
+  </ItemGroup>
+  <ItemGroup Label="MCP">
+    <PackageVersion Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
+    <!-- The client side, for tools/mcp-smoke.cs. -->
+    <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.0" />
   </ItemGroup>
   <ItemGroup Label="Data and CLI">
     <PackageVersion Include="Npgsql" Version="10.0.3" />
