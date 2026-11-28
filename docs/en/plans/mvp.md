@@ -4,7 +4,7 @@
 
 > The active plan from 2026-11-27. The full roadmap ([roadmap.md](../roadmap.md), M4–M7) waits until this is done. State and pitfalls are in [../progress.md](../progress.md), the M3 design in [m3-speech-analysis.md](m3-speech-analysis.md).
 >
-> **Where we are (2026-11-27, session 4):** S1, S2 and S4–S7 are done; `v3` and `main` are on GitHub with a green CI. S3 waits for the user's review (0 of 54 rows); S8 has not started.
+> **Where we are (2026-11-27, session 4):** S1, S2 and S4–S7 are done; `main` is on GitHub with a green CI. S3 waits for the user's review (0 of 54 rows); S8 has not started.
 
 ## 1. Goal
 
@@ -38,7 +38,7 @@ The hard part is behind us; the MVP is packaging, not new features.
 - M5: the full pass over all bills (≈ 5 days of GPU at k = 1), discrepancies, the argument map;
 - M6: embeddings, open questions, the bot;
 - M7: a public deployment, scheduled updates, transcripts after 2023-11, an English interface;
-- prompt v3 (claims cut at a `"`; design M3 §1) and the technical debt that the demo does not show (progress §6).
+- prompt version 3, `speech-analysis.v3` (claims cut at a `"`; design M3 §1) and the technical debt that the demo does not show (progress §6).
 
 ## 4. Steps
 
@@ -52,7 +52,7 @@ Estimates are rough and assume a session works on one step at a time.
 | S4 ✅ | **Screenshots** (the `rada-site` skill; done 2026-11-27: 20 PNG of five pages, the first reading of 5599 added; how to retake them is in the skill): the 5599 bill page, a speech with the analysis, a deputy page, the home page; desktop and phone, light and dark | PNG files in `docs/images/`, committed, nothing wider than the screen | 30 min |
 | S5 ✅ | **README for a first-time reader**, both languages (done 2026-11-27; `LICENSE`: MIT, the user's decision). The first screen: what and why in three sentences, 2–3 screenshots, the pipeline in four steps with the existing diagram, the headline numbers, how to run; the 1,000-line design stays below it. The status line (now "M2") updated; a licence for the code | A reader understands the project without scrolling past the first screen; `LICENSE` exists; links are not broken | 2 h |
 | S6 ✅ | **Demo script** (done 2026-11-27) `docs/en/demo.md` / `docs/uk/demo.md`: the clicks of section 5, what to say at each, the engineering decisions worth naming, the limits, likely questions | The walkthrough fits in 5–7 minutes when read aloud | 1 h |
-| S7 ✅ | **CI and push** (done 2026-11-27: CI green on its first run, 1 min 26 s; `main` fast-forwarded to `v3`; the badge in the README). Push `v3`, see `.github/workflows/ci.yml` pass on `ubuntu-latest` (integration tests in Docker); then merge into `main` | A green CI badge in the README; `main` is the MVP | 1 h + waiting |
+| S7 ✅ | **CI and push** (done 2026-11-27: CI green on its first run, 1 min 26 s; the badge in the README). Push to GitHub, see `.github/workflows/ci.yml` pass on `ubuntu-latest` (integration tests in Docker); `main` is what the repository shows | A green CI badge in the README; `main` is the MVP | 1 h + waiting |
 | S8 | *(should)* **A demo without the full data.** A command that builds the database from `tests/fixtures/` (the two days of 5599) and loads the stored answers of the model for those speeches, exported from the full database, so `verify-quotes` and `materialize` show real conclusions with no GPU | A fresh clone shows 5599 with the analysis in a few minutes; tests | half a day |
 
 **Total:** about 1–1.5 days of sessions for S1–S7 plus 1–2 hours of the user's time for S3.
@@ -71,7 +71,7 @@ Estimates are rough and assume a session works on one step at a time.
 | Decision | Recommendation |
 |---|---|
 | Where to show the demo | On your own laptop with the full database (S1–S7); S8 only if there is time |
-| Push `v3` and make the repository public | Yes, after a green CI: it is the portfolio |
+| Push to GitHub and make the repository public | Yes, after a green CI: it is the portfolio |
 | Licence for the code | MIT; the data keep their licences (ParlaMint CC BY 4.0, Rada open data) with attribution as now |
 | The manual review | All 54 speeches of 5599; if there is no time, the 10 examples in the M3 report, and say so |
 | Model's conclusions on the site | On only in the demo switch; off by default until a gold set measures them |

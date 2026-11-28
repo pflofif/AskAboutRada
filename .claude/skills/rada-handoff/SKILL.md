@@ -1,6 +1,6 @@
 ---
 name: rada-handoff
-description: Close or pause an AskAboutRada work session properly - record what was done and measured in docs/en/progress.md, the active plan and the design, regenerate reports whose inputs changed, commit in the repository's style, and write the prompt that starts the next fresh session. Use when the user wants to finish or pause, asks for a document for the next phase or a prompt for a new session, asks whether to continue here or start a new session, or when a stage of the plan is complete.
+description: Close or pause an AskAboutRada work session properly - record what was done and measured in docs/en/progress.md, the active plan and the design, regenerate reports whose inputs changed, commit in the repository's style straight to main and push it once the tests are green, and write the prompt that starts the next fresh session. Use when the user wants to finish or pause, asks for a document for the next phase or a prompt for a new session, asks whether to continue here or start a new session, or when a stage of the plan is complete.
 ---
 
 # Session handoff
@@ -46,9 +46,10 @@ Editing tips: in big Ukrainian files use Edit with a unique anchor. For many rep
 scratchpad that asserts each old string occurs exactly once works well. Never put escape sequences (`\n`,
 ` `) in a Bash heredoc: the Bash tool decodes them into the file.
 
-## 2. Commit
+## 2. Commit and push
 
-- Branch `v3`; check with `git status --short` first.
+- Commit straight to `main` (AGENTS.md, "Workflow"): no feature branch, no pull request. Check with
+  `git status --short` first.
 - Logical commits: code with its tests in one commit; the docs and the numbers that record a stage in a separate
   "record ..." commit.
 - Message: English, lower case, imperative, in the style of `git log --oneline -20`. Examples from history:
@@ -59,7 +60,9 @@ scratchpad that asserts each old string occurs exactly once works well. Never pu
 - Stage explicit paths (`git add src/... tests/...`), not `git add -A`. Commit with `git commit -q -F - <<'EOF'`.
   "LF will be replaced by CRLF" warnings are harmless.
 - `data/` is ignored. Commit an `eval/review/*.csv` only when the user wants it: it may hold their verdicts.
-- Never push. Never touch `stash@{0}`, the tag `v1-prototype`, `backup_rada.sql`, or the Docker volumes
+- Once everything is committed and `rada-verify` is green (build and all tests), push: `git push origin main`.
+  Never force-push. If the build or a test is red, do not push; say so in the handoff.
+- Never touch `stash@{0}`, the tag `v1-prototype`, `backup_rada.sql`, or the Docker volumes
   `askaboutrada_postgres_data` and `askaboutrada_redis_data` without the user's consent.
 
 ## 3. Continue here or start fresh?

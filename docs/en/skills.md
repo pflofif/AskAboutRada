@@ -29,7 +29,7 @@ Each time the agent pieced the same commands together again, and sometimes hit k
 | `rada-site` | Looking at the site in a browser: screenshots at 1280 and 390 px in light and dark themes, the benchmark | `docs/{en,uk}/reports/web-performance.md` (benchmark only); `docs/images/` (screenshots for the README) | `scripts/stop-site.ps1` |
 | `rada-long-run` | Any model run in Ollama: preparation, time estimate, start, progress, stop, resume, the steps after the run | Runs in the database, `data/logs/`, `eval/reports/`, `eval/review/` | `scripts/gpu-check.sh`, `scripts/eta.py` |
 | `rada-prompt-iteration` | A defect in the model's analysis or a proposed prompt change; releasing a new prompt version | The spike, `src/Rada.Analysis/Prompts/`, `PromptCatalog`, tests, docs | — |
-| `rada-handoff` | End or pause of a session, a finished stage of the plan, a request for the prompt of a new session | `docs/`, commits | `next-session-prompt.md` (template) |
+| `rada-handoff` | End or pause of a session, a finished stage of the plan, a request for the prompt of a new session | `docs/`, commits, the push of `main` | `next-session-prompt.md` (template) |
 | `csharp-15` | New features of C# 15 and the compiler errors that come with them | — | — |
 
 `csharp-15` is a general language reference, not tied to the project. The others have the `rada-` prefix and know the specifics of this repository.

@@ -1,6 +1,6 @@
 **English** · [Українська](docs/uk/agents.md)
 
-# AGENTS.md — AskAboutRada v3
+# AGENTS.md — AskAboutRada
 
 Guidance for coding agents working in this repository. The design lives in [docs/en/](docs/en/): [design](docs/en/design.md), [data](docs/en/data.md), [architecture](docs/en/architecture.md), [algorithms](docs/en/algorithms.md), [API](docs/en/api.md), [evaluation](docs/en/evaluation.md); read the relevant section before changing a stage. `README.md` is only the idea and the main points. The audit of v1 and the domain knowledge map are in [docs/en/analysis/](docs/en/analysis/).
 
@@ -74,7 +74,7 @@ The guide for people, with the scripts and how to run them by hand, is [docs/en/
 | `rada-site` | To run the API and the site locally and look at pages: screenshots at 1280 / 390 px, light / dark, the benchmark |
 | `rada-long-run` | For any Ollama run: preflight, estimate, start, progress and time left, stop and resume, the steps after the run |
 | `rada-prompt-iteration` | To change the speech-analysis prompt: one edit per spike draft, measurement, the acceptance rule, a new prompt version |
-| `rada-handoff` | At the end of a session: docs, commits, the prompt for the next session |
+| `rada-handoff` | At the end of a session: docs, commits, the push of `main`, the prompt for the next session |
 | `csharp-15` | For C# 15 / .NET 11 language features and their compiler errors (not project-specific) |
 
 Skills are in English and point to `docs/en/progress.md` and this file instead of copying them. When a workflow
@@ -98,6 +98,17 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
 - **Tests** accompany every change to `Rada.Core`, `Rada.Data`, `Rada.Pipeline`, `Rada.Api` and `Rada.Web`. Test names read as sentences (`Missing_patronymic_gives_a_single_initial`). `Rada.Pipeline` has a public `Program` too, so test projects reference the API and the site under `extern alias` (`api::Program`, `web::Program`).
 - **Prompt changes** (M3+) ship with a new evaluation report in `eval/reports/`.
 - **Neutral by design:** no faction- or person-specific rules or prompts.
+
+## Workflow
+
+- **Work straight in `main`.** The project has one developer, so there are no feature branches and no pull requests.
+  A branch is only for brainstorming or a throwaway experiment; what is kept from it lands on `main`.
+- **Logical commits:** code with its tests in one commit; the docs and numbers that record a stage in a separate
+  "record ..." commit. Messages in English, lower case, in the style of `git log --oneline`.
+- **Push `main` at the end of a session**, once the build and all tests are green (`rada-verify`). Never force-push.
+  CI runs on every push to `main`.
+- **Documents describe `main`.** Never refer to a working branch in a document: once the branch is deleted, the
+  reference is dead.
 
 ## Languages
 

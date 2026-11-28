@@ -4,7 +4,7 @@ The user pastes this into a fresh session. Write it in the user's language (Ukra
 sections; fill every `<...>`; drop what does not apply. Aim for one screen per section at most.
 
 ```text
-Hi! We continue AskAboutRada v3, my portfolio project: <one line on what the system does>. Stack: <.NET / Aspire /
+Hi! We continue AskAboutRada, my portfolio project: <one line on what the system does>. Stack: <.NET / Aspire /
 PostgreSQL versions>. <Milestones done>. Now: <milestone and phase>.
 
 Talk to me in <language>. Code, identifiers and code comments in English only; every document in English (docs/en/)
@@ -14,7 +14,7 @@ and Ukrainian (docs/uk/), both updated in the same commit (AGENTS.md, "Languages
 1. Read docs/en/progress.md in full, <the active plan: docs/plans/<...>-implementation.md> and AGENTS.md. From the
    design <file>, read sections <...>.
 2. Check the state:
-   - `git status`, `git log --oneline -10` (branch v3);
+   - `git status`, `git log --oneline -10` (branch main);
    - `dotnet build AskAboutRada.slnx`, `dotnet test AskAboutRada.slnx`: <N> green expected; integration tests
      start pgvector:pg18 in Docker;
    - the container with the full database is running;
@@ -45,8 +45,9 @@ and Ukrainian (docs/uk/), both updated in the same commit (AGENTS.md, "Languages
   and docs/en/reports/data-quality.md (`report` writes both languages) if the data changed.
 
 ## 5. Working rules
-- Branch v3, logical commits; messages in English, lower case, in the style of the history, with the trailer
-  `<Co-Authored-By line>`. Push nothing unless I ask.
+- Work straight in main (no feature branches, no pull requests), logical commits; messages in English, lower
+  case, in the style of the history, with the trailer `<Co-Authored-By line>`. Push main at the end of the
+  session once the build and all tests are green; never force-push.
 - Do not edit applied migrations; add new files.
 - Without my consent, do not touch: stash@{0}, tag v1-prototype, backup_rada.sql, Docker volumes
   askaboutrada_postgres_data and askaboutrada_redis_data. Never print an API key.

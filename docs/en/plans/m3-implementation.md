@@ -21,7 +21,7 @@
 - **`Rada.Analysis` exists** (stage E): prompt v1 and the schema are embedded byte for byte as the spike's draft6 (a test recomputes the spike's hash), our own `OllamaChatClient`, `SpeechAnalyzer`.
 - **The `analyze` and `verify-quotes` commands exist** (stage F); `--dry-run` on the full data: 5599 — 54 calls, the M3 set at k = 3 — 1,203.
 - **Pages, the API and the site show the analysis** (stage G); the site only with the `Site:ShowModelConclusions` flag.
-- Branch `v3`, 390 tests green (233 core + 71 pipeline + 28 analysis + 21 API + 37 site); nothing pushed.
+- 390 tests green (233 core + 71 pipeline + 28 analysis + 21 API + 37 site); nothing pushed.
 
 ## 2. Decisions in force
 
