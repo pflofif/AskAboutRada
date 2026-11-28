@@ -287,7 +287,7 @@ public sealed class PagesStore(NpgsqlDataSource dataSource)
         await using var row = await meta.ExecuteReaderAsync(cancellationToken);
         await row.ReadAsync(cancellationToken);
         return new SiteMeta(Text(row, 0), row.IsDBNull(1) ? null : row.GetFieldValue<DateTimeOffset>(1), snapshots, row.GetInt32(2), row.GetInt32(3),
-            Date(row, 4), Date(row, 5), Date(row, 6), Date(row, 7), "docs/reports/data-quality.md");
+            Date(row, 4), Date(row, 5), Date(row, 6), Date(row, 7), "docs/en/reports/data-quality.md");
     }
 
     private sealed record DeputyVoteRow(int VoteEventId, int? Polarity, int Choice, int? FactionCode, FactionVoteCounts? Faction, FactionVerdict Verdict);

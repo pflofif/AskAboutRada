@@ -62,9 +62,9 @@ Everything (a few minutes; run it in the background if a model run slows the mac
 dotnet test AskAboutRada.slnx --no-build -v q -nologo 2>&1 | grep -E "Passed!|Failed!|\[FAIL\]|error"
 ```
 
-Compare the total with the expected count in `docs/progress.md` §7 (its first subsection, immediate steps) and the per-project numbers in the
-`tests/` row of §3. Report a mismatch. When you add tests, update both numbers at handoff, in `progress.md` and
-`progress.uk.md`.
+Compare the total with the expected count in `docs/en/progress.md` §7 (its first subsection, immediate steps) and the per-project numbers in the
+`tests/` row of §3. Report a mismatch. When you add tests, update both numbers at handoff, in `docs/en/progress.md` and
+`docs/uk/progress.md`.
 
 ## Writing tests here
 

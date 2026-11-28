@@ -99,9 +99,9 @@ verifyQuotes.SetAction((_, ct) => PipelineHost.RunAsync("verify-quotes", needsDa
 var reportOutput = new Option<FileInfo>("--out")
 {
     Description = "Where to write the report",
-    DefaultValueFactory = _ => new FileInfo(Path.Combine("docs", "reports", "data-quality.md")),
+    DefaultValueFactory = _ => new FileInfo(Path.Combine("docs", "en", "reports", "data-quality.md")),
 };
-var report = new Command("report", "Write the data-quality report (docs/reports/data-quality.md)") { reportOutput };
+var report = new Command("report", "Write the data-quality report (docs/en/reports/data-quality.md and docs/uk/reports/data-quality.md)") { reportOutput };
 report.SetAction((parse, ct) => PipelineHost.RunAsync("report", needsDatabase: true,
     (services, token) => Stages.ReportAsync(services, parse.GetRequiredValue(dataOption), parse.GetRequiredValue(reportOutput), token), ct));
 
@@ -113,7 +113,7 @@ var analysisReportModel = AnalysedModel();
 var analysisReportTemperature = AnalysedTemperature();
 var analysisReportOutput = new Option<DirectoryInfo>("--out")
 {
-    Description = "Directory for the report",
+    Description = "Directory for the report: the English one goes to its en folder, the Ukrainian one to uk",
     DefaultValueFactory = _ => new DirectoryInfo(Path.Combine("eval", "reports")),
 };
 var analysisReport = new Command("analysis-report", "Write the evaluation report of an analysis configuration to eval/reports, without calls")
@@ -173,7 +173,7 @@ all.SetAction((parse, ct) => PipelineHost.RunAsync("all", needsDatabase: true, a
     await Stages.AlignAsync(services, data, token);
     await Stages.DebatesAsync(services, data, token);
     await Stages.MaterializeAsync(services, token);
-    await Stages.ReportAsync(services, data, new FileInfo(Path.Combine("docs", "reports", "data-quality.md")), token);
+    await Stages.ReportAsync(services, data, new FileInfo(Path.Combine("docs", "en", "reports", "data-quality.md")), token);
 }, ct));
 
 var root = new RootCommand("AskAboutRada build pipeline")

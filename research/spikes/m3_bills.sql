@@ -1,4 +1,4 @@
--- The M3 bill set (docs/plans/m3-speech-analysis.md, section 2): two families from each of the eight
+-- The M3 bill set (docs/en/plans/m3-speech-analysis.md, section 2): two families from each of the eight
 -- largest rubrics and one from each of the rest, 10-80 substantive speeches, at least one decisive vote.
 with fam as (
   select d.family_key,

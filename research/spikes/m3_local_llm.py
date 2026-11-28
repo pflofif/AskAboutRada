@@ -84,7 +84,7 @@ SCHEMA = {
     "required": ["arguments", "stance"],
 }
 
-# Draft 2: the fixes the first measurement asked for (docs/plans/m3-speech-analysis.md, section 1): the stance
+# Draft 2: the fixes the first measurement asked for (docs/en/plans/m3-speech-analysis.md, section 1): the stance
 # is about a named "предмет позиції" (for a cancelling resolution, the law itself), claims are impersonal and
 # only what was said, irony is not a demand, and unclear is a normal answer.
 SYSTEM_DRAFT2 = """Ти читаєш одну промову у Верховній Раді України і відповідаєш JSON за заданою схемою.
@@ -108,7 +108,7 @@ SYSTEM_DRAFT2 = """Ти читаєш одну промову у Верховні
    unclear — нормальна відповідь, якщо промова ні закликає підтримати, ні закликає відхилити. Не вгадуй.
 4. Не приписуй промовцю мотивів і не оцінюй його."""
 
-# Drafts 3+: draft 1 plus one edit at a time, each measured on the quick test (docs/plans/m3-implementation.md,
+# Drafts 3+: draft 1 plus one edit at a time, each measured on the quick test (docs/en/plans/m3-implementation.md,
 # stage A). An edit is a list of (old, new) replacements in the draft 1 system prompt and, for "cancel", a different
 # user message; the texts of drafts 1 and 2 stay as they are, because their hashes are cited in the design.
 SYSTEM_DRAFT1 = SYSTEM

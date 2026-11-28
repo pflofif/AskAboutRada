@@ -111,12 +111,12 @@ for c in materialize analysis-report "export-review --bills 5599" report; do ech
 
 - `materialize` puts on the pages only the configuration in `Analysis:Pages` (`src/Rada.Pipeline/appsettings.json`).
   Another configuration needs an override, for example `Analysis__Pages__Temperature=0`.
-- `analysis-report` writes `eval/reports/<date>-<sha>-<prompt>-<model>-t<T>.md` and its Ukrainian `.uk.md`.
+- `analysis-report` writes `eval/reports/en/<date>-<sha>-<prompt>-<model>-t<T>.md` and the same name in `eval/reports/uk/`.
   Commit both; a prompt change without a new report breaks the rules in AGENTS.md.
 - `export-review` writes `eval/review/<families>-<prompt>-<model>-t<T>.csv` and never overwrites a file, which may
   already hold the user's verdicts. Rename the old one if a fresh file is needed.
-- `report` regenerates `docs/reports/data-quality.md` and `data-quality.uk.md`.
+- `report` regenerates `docs/en/reports/data-quality.md` and `docs/uk/reports/data-quality.md`.
 
 Check the gates of the milestone plan (M3: invalid ≤ 1 %, rejected ≤ 5 %, a rerun makes 0 calls), record the
-numbers in `docs/progress.md` and the plan (both languages), and tell the user what is left for them, such as the
+numbers in `docs/en/progress.md` and the plan (both languages), and tell the user what is left for them, such as the
 manual review.

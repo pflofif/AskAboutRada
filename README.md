@@ -1,4 +1,4 @@
-**English** · [Українська](README.uk.md)
+**English** · [Українська](docs/uk/README.md)
 
 # 🏛️ AskAboutRada
 
@@ -58,8 +58,8 @@ The pipeline is a .NET 11 CLI with one idempotent command per stage; Aspire 13 r
 |---|---|
 | Transcripts | 433 sittings, 29.08.2019 – 10.11.2023, 27,775 speeches |
 | Votes | 22,666 votes with 9.37 million roll-call records, up to 16.10.2026 |
-| Pages | 3,308 bills and 465 deputies; every bill page opens in under 80 ms, p99 12 ms ([report](docs/reports/web-performance.md)) |
-| The model's reading | 21 bills, 401 speeches × 3 runs of `qwen3:8b`, local, $0: no invalid output; of 3,039 quotes, 95.7 % found in the transcript and 4.3 % rejected and not shown ([report](eval/reports/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md)) |
+| Pages | 3,308 bills and 465 deputies; every bill page opens in under 80 ms, p99 12 ms ([report](docs/en/reports/web-performance.md)) |
+| The model's reading | 21 bills, 401 speeches × 3 runs of `qwen3:8b`, local, $0: no invalid output; of 3,039 quotes, 95.7 % found in the transcript and 4.3 % rejected and not shown ([report](eval/reports/en/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md)) |
 | Accuracy of the reading | Not measured yet: a person is reviewing the 54 speeches on 5599; gold sets come at M4 |
 | Tests | 416: unit tests, and integration tests of the pipeline, the API and the site on PostgreSQL in Docker |
 
@@ -74,13 +74,13 @@ aspire run --launch-profile demo   # the same, and the site shows the model's co
 dotnet test AskAboutRada.slnx      # needs Docker
 ```
 
-The model's reading is a separate command for a local GPU with Ollama and `qwen3:8b`: `dotnet run --project src/Rada.Pipeline -- analyze --bills 5599 --runs 3 --temperature 0.7`, then `materialize`. For 5599 that is 162 calls, about an hour on a 6 GB laptop GPU. Every command and its time on the full data are in [§12](#12-running); how to show it in six minutes is in [docs/demo.md](docs/demo.md).
+The model's reading is a separate command for a local GPU with Ollama and `qwen3:8b`: `dotnet run --project src/Rada.Pipeline -- analyze --bills 5599 --runs 3 --temperature 0.7`, then `materialize`. For 5599 that is 162 calls, about an hour on a 6 GB laptop GPU. Every command and its time on the full data are in [§12](#12-running); how to show it in six minutes is in [docs/en/demo.md](docs/en/demo.md).
 
 ---
 
-> **About this document.** Below is the design of v3. It replaces the [v2 plan](docs/history/README_v2_plan.md): it keeps its principles and corrects the assumptions that the data did not confirm.
+> **About this document.** Below is the design of v3. It replaces the [v2 plan](docs/en/history/v2-plan.md): it keeps its principles and corrects the assumptions that the data did not confirm.
 > - The v1 prototype (Python, CrewAI) is kept in the tag `v1-prototype`.
-> - The v1 audit and the knowledge map: [docs/analysis/v1_audit_and_knowledge_map.md](docs/analysis/v1_audit_and_knowledge_map.md).
+> - The v1 audit and the knowledge map: [docs/en/analysis/v1_audit_and_knowledge_map.md](docs/en/analysis/v1_audit_and_knowledge_map.md).
 > - The scripts that measured the numbers in this document: [research/spikes/](research/spikes/). Data snapshot: 2026-10-24.
 
 ## Contents
@@ -153,7 +153,7 @@ AskAboutRada shows how the Verkhovna Rada passed specific laws and what deputies
 
 ### Lessons of v1
 
-The full audit is in [docs/analysis/v1_audit_and_knowledge_map.md](docs/analysis/v1_audit_and_knowledge_map.md). In short:
+The full audit is in [docs/en/analysis/v1_audit_and_knowledge_map.md](docs/en/analysis/v1_audit_and_knowledge_map.md). In short:
 
 - **Retrieving the top 15 similar paragraphs from the whole corpus** mixed up sittings, bills and speakers. An answer about a law passed in 2021 picked up a speech the President gave in 2022.
 - **The LLM copied speaker metadata.** Hence invented IDs (`sn21`, `1`, `2`), «Невідомий спікер» ("Unknown speaker") and other people's quotes: Zelenskyi's words were attributed to Stefanchuk, a phrase of the chair to Venislavskyi.
@@ -508,7 +508,7 @@ For a sense of scale: in the overlap period, "shortened procedure" accounts for 
 
 **Prompts** are files in `src/Rada.Analysis/Prompts/` with a semantic version. The prompt hash is stored with every result.
 
-**Models** are connected through `IChatClient` from Microsoft.Extensions.AI. Decision of 2026-10-31: **only local models through Ollama** (`qwen3:8b`; other local models for comparison in E1), at no cost. There is no cloud provider, but the abstraction allows one to be connected later. The measurement and the plan are in [docs/plans/m3-speech-analysis.md](docs/plans/m3-speech-analysis.md).
+**Models** are connected through `IChatClient` from Microsoft.Extensions.AI. Decision of 2026-10-31: **only local models through Ollama** (`qwen3:8b`; other local models for comparison in E1), at no cost. There is no cloud provider, but the abstraction allows one to be connected later. The measurement and the plan are in [docs/en/plans/m3-speech-analysis.md](docs/en/plans/m3-speech-analysis.md).
 
 ### 7.8 Quote verification
 
@@ -779,7 +779,7 @@ AskAboutRada/
 │   ├── Rada.Testing/            # shared: PostgreSQL container, fixtures, stages run on them
 │   ├── Rada.Analysis.Tests/     # structured-output contracts, a fake IChatClient
 │   └── fixtures/                # 3–5 ParlaMint sittings and the matching chronology days
-├── tools/bench-pages.cs         # measures the speed of every page → docs/reports/web-performance.md
+├── tools/bench-pages.cs         # measures the speed of every page → docs/en/reports/web-performance.md
 ├── tools/screenshots.cs         # screenshots of pages at 1280 and 390 px, light and dark theme (Edge / Chrome over DevTools)
 ├── eval/                        # Python (uv): Rada.Eval
 │   ├── pyproject.toml
@@ -841,7 +841,7 @@ dotnet test AskAboutRada.slnx                      # integration tests start pgv
 | `align` | utterance → agenda question; vote → «За-NNN» paragraph | 26 s |
 | `debates` | meanings of votes, debates with stages, speeches with types | 32 s |
 | `materialize` | faction breakdown of votes at the moment of voting; bill and deputy pages | 3,308 + 465 pages — 20 s |
-| `report` | [`docs/reports/data-quality.md`](docs/reports/data-quality.md) | 6 s |
+| `report` | [`docs/en/reports/data-quality.md`](docs/en/reports/data-quality.md) | 6 s |
 | `bill 5599 [--out file]` | the bill family page, built from the database as it is, without an LLM | 3 s |
 | `sample-gold` | gold set templates in `eval/gold/` (does not overwrite) | — |
 | `analyze --bills 5599 \| --set m3 \| --all` | arguments and stance of speeches by a local model, then `verify-quotes`; not part of `all` | 5599 — 54 calls, ≈ 30 min of GPU |
@@ -853,7 +853,7 @@ A rerun of ingestion reads only the files whose SHA-256 has changed. Source erro
 
 In the Aspire dashboard the `postgres`, `api` and `web` resources start automatically, and `pipeline` starts with the **Start** button. The site opens at `http://localhost:5290`, the API at `http://localhost:5280` (`/api/meta`, `/openapi/v1.json` in Development).
 
-**Page speed** is measured by `tools/bench-pages.cs`: one after another, it requests every bill page, every separate debate of the large families, every deputy, their votes, a sample of speeches and search. The result is in [`docs/reports/web-performance.md`](docs/reports/web-performance.md).
+**Page speed** is measured by `tools/bench-pages.cs`: one after another, it requests every bill page, every separate debate of the large families, every deputy, their votes, a sample of speeches and search. The result is in [`docs/en/reports/web-performance.md`](docs/en/reports/web-performance.md).
 
 ```bash
 # API and site in Release against the full database, then:
@@ -972,9 +972,9 @@ Secrets are set with `dotnet user-secrets` in the AppHost project (`Parameters:l
 Done at M0 (branch `v3`):
 
 1. The `v1-prototype` tag is on the last v1 commit (`a3ecffd`). Uncommitted changes from `main` (comments removed in three files) were kept in `git stash`, not discarded.
-2. `results/deoligarchization/` was moved to [`docs/analysis/v1_runs/`](docs/analysis/v1_runs/) as the "before" artifact.
+2. `results/deoligarchization/` was moved to [`docs/v1-runs/`](docs/v1-runs/) as the "before" artifact.
 3. The v1 application was removed: the Python code in `src/`, `tests/`, `migrations/`, `knowledge/`, `scripts/`, `Dockerfile`, `docker-compose.yml`, `pyproject.toml`, `uv.lock`. The CrewAI reference in `AGENTS.md` was replaced with the v3 rules.
-4. The v2 plan was moved to [`docs/history/`](docs/history/), and this document became `README.md`.
+4. The v2 plan was moved to [`docs/en/history/`](docs/en/history/), and this document became `README.md`.
 5. `.gitignore` was updated for .NET.
 
 Still ahead:
@@ -991,7 +991,7 @@ What carries over from v1 as ideas rather than code:
 
 ## 14. Roadmap
 
-> **The current goal (2026-11-27) is the MVP:** a proof of concept to show at an interview, on bill 5599 — [docs/plans/mvp.md](docs/plans/mvp.md). M0–M3 below are done apart from the manual review of 5599, which is step S3 of the MVP; M4–M7 come after the MVP.
+> **The current goal (2026-11-27) is the MVP:** a proof of concept to show at an interview, on bill 5599 — [docs/en/plans/mvp.md](docs/en/plans/mvp.md). M0–M3 below are done apart from the manual review of 5599, which is step S3 of the MVP; M4–M7 come after the MVP.
 
 The targets are starting values; the first evaluation report calibrates them.
 
@@ -1009,7 +1009,7 @@ Checked locally: PostgreSQL 18.6 + pgvector from the AppHost, `migrate` creates 
 - [x] `ingest-parlamint`, `ingest-rada`: incremental by file SHA-256, `--force` rereads everything
 - [x] `link-persons`, `align` (with the monotonicity constraint), vote anchors
 - [x] Bill families, stages, vote semantics, speeches and speech types (`debates`)
-- [x] Data-quality report ([`docs/reports/data-quality.md`](docs/reports/data-quality.md)), gold set templates (`sample-gold`)
+- [x] Data-quality report ([`docs/en/reports/data-quality.md`](docs/en/reports/data-quality.md)), gold set templates (`sample-gold`)
 - [ ] Manual labelling of the gold sets G1, G4, G2b ([`eval/gold/`](eval/gold/))
 - [x] **Milestone:** the facts about 5599 (`bill 5599`) match the manual trace (§2): 8 speakers at the first reading, 4 votes on 01.07.2021, 13 amendments and «в цілому» ("as a whole") on 23.09.2021, 12 resolutions cancelling the decision on 19.10.2021
 
@@ -1035,7 +1035,7 @@ The share of direct matches for deputies' utterances is 98.3 %, below the protot
 - of the 1,618 pages, none is slower than the target: p50 is 2 ms, p99 is 14 ms, the slowest (2178) takes 68 ms;
 - other pages of the site take no longer than 134 ms (search for «бюджет», "budget");
 - the first request to a freshly started site takes about 3 s (JIT) and does not count against the target;
-- details are in [`docs/reports/web-performance.md`](docs/reports/web-performance.md).
+- details are in [`docs/en/reports/web-performance.md`](docs/en/reports/web-performance.md).
 
 **Caveats:**
 - families with more than 150 votes or speeches (16 of 3,308) show each debate as a separate page: on a single page, 2178 would be 9 MB of HTML;
@@ -1044,12 +1044,12 @@ The share of direct matches for deputies' utterances is 98.3 %, below the protot
 **Visual check** (`tools/screenshots.cs`, 1280 and 390 px, light and dark theme, 9 pages): fixed empty CSS when started from `bin/` outside Development, 404 pages without the header, tables overflowing on a phone (up to 798 px on a 390 px screen), words run together and numbers broken across lines. Now none of the checked pages is wider than the screen.
 
 ### M3. Speech analysis
-Design: [docs/plans/m3-speech-analysis.md](docs/plans/m3-speech-analysis.md) — structure, prompt, schema, masking, cache, migration, commands, quote verification, tests and measurements of the local model. Order of work: [docs/plans/m3-implementation.md](docs/plans/m3-implementation.md). Decision of 2026-10-31: local models only.
+Design: [docs/en/plans/m3-speech-analysis.md](docs/en/plans/m3-speech-analysis.md) — structure, prompt, schema, masking, cache, migration, commands, quote verification, tests and measurements of the local model. Order of work: [docs/en/plans/m3-implementation.md](docs/en/plans/m3-implementation.md). Decision of 2026-10-31: local models only.
 
 - [x] `Rada.Analysis`: prompt v2 (v1 + an edit that halved the rejected quotes; M3 design §1), structured output, k runs, cache
 - [x] Quote verification (§7.8) with the v1 tests as the specification
-- [x] A run on 5599 and 20 bills on different topics (2026-11-17: 401 speeches × 3 runs, `qwen3:8b`, T = 0.7; 0 % invalid, 4.3 % of quotes rejected; report: [eval/reports/](eval/reports/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md))
-- [ ] Manual review of 5599 by the user — [eval/review/](eval/review/README.md)
+- [x] A run on 5599 and 20 bills on different topics (2026-11-17: 401 speeches × 3 runs, `qwen3:8b`, T = 0.7; 0 % invalid, 4.3 % of quotes rejected; report: [eval/reports/](eval/reports/en/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md))
+- [ ] Manual review of 5599 by the user — [eval/review/](docs/en/manual-review.md)
 
 **Done when:** `rejected` ≤ 5 %, invalid structured output ≤ 1 %, the manual review of 5599 finds no gross errors.
 

@@ -1,8 +1,8 @@
-**English** · [Українська](AGENTS.uk.md)
+**English** · [Українська](docs/uk/agents.md)
 
 # AGENTS.md — AskAboutRada v3
 
-Guidance for coding agents working in this repository. The design lives in [README.md](README.md); read the relevant section before changing a stage. The audit of v1 and the domain knowledge map are in [docs/analysis/](docs/analysis/).
+Guidance for coding agents working in this repository. The design lives in [README.md](README.md); read the relevant section before changing a stage. The audit of v1 and the domain knowledge map are in [docs/en/analysis/](docs/en/analysis/).
 
 ## What this is
 
@@ -21,15 +21,15 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | `src/Rada.ServiceDefaults` | OpenTelemetry, health checks, HTTP resilience |
 | `tests/` | xUnit; `Rada.Pipeline.Tests`, `Rada.Api.Tests` and `Rada.Web.Tests` run on a database built from `tests/fixtures/` in Testcontainers PostgreSQL (needs Docker); `Rada.Testing` holds the shared container, fixtures and stage runner; `Rada.AppHost.Tests` checks the AppHost's application model without starting it |
 | `tests/fixtures/` | Two real plenary days around bill 5599 in the same layout as `data/` (rebuild with `make_fixtures.py`) |
-| `tools/bench-pages.cs` | Times every page through the site and the API → `docs/reports/web-performance.md` and `.uk.md` |
+| `tools/bench-pages.cs` | Times every page through the site and the API → `docs/{en,uk}/reports/web-performance.md` |
 | `tools/screenshots.cs` | Screenshots of site pages at phone and desktop width, light and dark, through the Edge or Chrome already installed (DevTools protocol, no packages); reports content wider than the screen |
 | `eval/gold/` | Manual gold sets; templates come from `sample-gold` |
 | `eval/review/` | A person's verdicts on the model's analysis (`export-review`), e.g. the M3 gate on 5599 |
-| `eval/reports/` | Evaluation reports of analysis configurations (`analysis-report`); a prompt change ships with a new one |
-| `docs/reports/` | Generated reports committed to git (`data-quality.md` and `.uk.md`) |
+| `eval/reports/` | Evaluation reports of analysis configurations (`analysis-report`), in `en/` and `uk/`; a prompt change ships with a new one |
+| `docs/en/`, `docs/uk/` | The documentation, the same tree and file names in each language (see "Languages"); `reports/` holds the generated reports committed to git (`data-quality.md`, `web-performance.md`); `docs/images/` holds the screenshots |
 | `research/spikes/` | One-off Python scripts that produced the numbers in README.md — not production code |
 | `data/` | Not in git: `parlamint/`, `rada/`, `manifest.json`, `review/*.csv` |
-| `.claude/skills/` | Agent skills for the repeated workflows of this repository (see "Skills" below; guide for people: [docs/skills.md](docs/skills.md)) |
+| `.claude/skills/` | Agent skills for the repeated workflows of this repository (see "Skills" below; guide for people: [docs/en/skills.md](docs/en/skills.md)) |
 
 ## Commands
 
@@ -49,7 +49,7 @@ dotnet run --project src/Rada.Pipeline -- sample-gold                # eval/gold
 
 # Speech analysis (M3, local Ollama, not part of `all`): calls, then the quotes checked again without calls
 dotnet run --project src/Rada.Pipeline -- analyze --set m3 --runs 3 --temperature 0.7 --dry-run
-dotnet run --project src/Rada.Pipeline -- analysis-report            # eval/reports/<date>-<commit>-<prompt>-<model>-t<T>.md and .uk.md, pages' configuration by default
+dotnet run --project src/Rada.Pipeline -- analysis-report            # eval/reports/{en,uk}/<date>-<commit>-<prompt>-<model>-t<T>.md, pages' configuration by default
 dotnet run --project src/Rada.Pipeline -- export-review --bills 5599 # eval/review CSV for a person to judge, never overwrites
 
 # Page speed: API and site in Release against the full database, then
@@ -64,7 +64,7 @@ dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <dir> home=
 Repeated workflows of this repository are written down as skills in `.claude/skills/<name>/SKILL.md`, with the
 commands that work on this machine and the traps already hit. Claude Code loads a skill when the task matches its
 description, or on `/<name>`. Other agents: read the matching `SKILL.md` before the task; it is plain Markdown.
-The guide for people, with the scripts and how to run them by hand, is [docs/skills.md](docs/skills.md).
+The guide for people, with the scripts and how to run them by hand, is [docs/en/skills.md](docs/en/skills.md).
 
 | Skill | Use it |
 |---|---|
@@ -77,9 +77,9 @@ The guide for people, with the scripts and how to run them by hand, is [docs/ski
 | `rada-handoff` | At the end of a session: docs, commits, the prompt for the next session |
 | `csharp-15` | For C# 15 / .NET 11 language features and their compiler errors (not project-specific) |
 
-Skills are in English and point to `docs/progress.md` and this file instead of copying them. When a workflow
+Skills are in English and point to `docs/en/progress.md` and this file instead of copying them. When a workflow
 changes (a command, a path, a gate), update its skill in the same commit; a new skill gets a row here and in
-`docs/skills.md` / `docs/skills.uk.md`.
+`docs/en/skills.md` / `docs/uk/skills.md`.
 
 ## Rules
 
@@ -102,17 +102,21 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
 ## Languages
 
 - **Documentation is bilingual, and both languages are required.** English is the common language of developers;
-  Ukrainian is the language of the project's audience. Every document exists twice, side by side: `name.md` in
-  English and `name.uk.md` in Ukrainian (`README.md` / `README.uk.md`, `docs/progress.md` / `docs/progress.uk.md`).
-  - Both versions have the same sections with the same numbers, so a reference such as "README §7.8" means the
+  Ukrainian is the language of the project's audience. Every document exists twice, in language folders with the
+  same tree and the same file names: `docs/en/<path>.md` in English and `docs/uk/<path>.md` in Ukrainian
+  (`docs/en/progress.md` / `docs/uk/progress.md`, `docs/en/plans/mvp.md` / `docs/uk/plans/mvp.md`). Two files stay
+  at the root, where tools look for them: `README.md`, whose Ukrainian version is `docs/uk/README.md`, and
+  `AGENTS.md`, whose Ukrainian version is `docs/uk/agents.md`.
+  - Both versions have the same sections with the same numbers, so a reference such as "progress §4" means the
     same in either language.
-  - The first line of each file switches language: `**English** · [Українська](name.uk.md)` and
-    `[English](name.md) · **Українська**`.
+  - The first line of each file switches language: `**English** · [Українська](../uk/<path>.md)` and
+    `[English](../en/<path>.md) · **Українська**`, with one more `../` for every folder below `en` or `uk`.
   - A change to one version is made to the other in the same commit. A document that exists in one language only
     is unfinished.
   - Links in an English document point to English documents, links in a Ukrainian document to Ukrainian ones.
-- **Generated reports are bilingual too:** `report`, `analysis-report` and `tools/bench-pages.cs` write
-  `<name>.md` and `<name>.uk.md` from the same numbers.
+  - Files that are not text in a language stay outside the language folders: `docs/images/`, `docs/v1-runs/`.
+- **Generated reports are bilingual too:** `report`, `analysis-report` and `tools/bench-pages.cs` write the same
+  file name under `en/` and `uk/` from the same numbers (`docs/{en,uk}/reports/`, `eval/reports/{en,uk}/`).
 - **Data is never translated.** Quotes from transcripts and speeches, bill titles, faction names, the chair's
   phrases, the model's output and the model's prompts (`src/Rada.Analysis/Prompts/`, whose hash is part of every
   stored run) stay exactly as they are. An English document may add a translation in parentheses. In English prose,
@@ -123,5 +127,5 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
   edited.
 - **The site's text** (`Rada.Web`) is Ukrainian: it is the product for its audience.
 - **Agent-only instructions** (`CLAUDE.md`, `.claude/skills/`) are in English only. `AGENTS.md` is read by people
-  as well, so it has a Ukrainian version, `AGENTS.uk.md`.
+  as well, so it has a Ukrainian version, `docs/uk/agents.md`.
 - **Talk to the project owner in Ukrainian.**

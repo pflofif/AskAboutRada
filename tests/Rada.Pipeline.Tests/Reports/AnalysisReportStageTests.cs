@@ -44,8 +44,9 @@ public sealed class AnalysisReportStageTests(PostgresFixture postgres) : IAsyncL
         var quotes = await CountAsync("SELECT count(*) FROM arguments JOIN analysis_runs USING (run_id) WHERE settings_hash = $1", configuration.SettingsHash);
         var exact = await CountAsync("SELECT count(*) FROM arguments JOIN analysis_runs USING (run_id) WHERE settings_hash = $1 AND verification = 'exact'", configuration.SettingsHash);
         Assert.Matches(@"^2026-11-16-([0-9a-f]{7}|dev)-speech-analysis-v2-qwen3-8b-t0\.md$", Path.GetFileName(path));
-        Assert.StartsWith($"**English** · [Українська]({Path.GetFileNameWithoutExtension(path)}.uk.md)\n\n# Speech analysis: ollama:qwen3:8b, prompt speech-analysis.v2 (2.0.0), T = 0, k = 1", english, StringComparison.Ordinal);
-        Assert.StartsWith($"[English]({Path.GetFileName(path)}) · **Українська**\n\n# Аналіз промов: ollama:qwen3:8b, промпт speech-analysis.v2 (2.0.0), T = 0, k = 1", ukrainian, StringComparison.Ordinal);
+        Assert.Equal(Path.Combine(_reports.FullName, "en", Path.GetFileName(path)), path);
+        Assert.StartsWith($"**English** · [Українська](../uk/{Path.GetFileName(path)})\n\n# Speech analysis: ollama:qwen3:8b, prompt speech-analysis.v2 (2.0.0), T = 0, k = 1", english, StringComparison.Ordinal);
+        Assert.StartsWith($"[English](../en/{Path.GetFileName(path)}) · **Українська**\n\n# Аналіз промов: ollama:qwen3:8b, промпт speech-analysis.v2 (2.0.0), T = 0, k = 1", ukrainian, StringComparison.Ordinal);
         Assert.Contains("| Invalid output | ≤ 1.0 % | 0.0 % | ✅ |", english, StringComparison.Ordinal);
         Assert.Contains("| Невалідний вихід | ≤ 1.0 % | 0.0 % | ✅ |", ukrainian, StringComparison.Ordinal);
         Assert.Matches(@"\| \*\*total\*\* \| families: 1 \| \d+ \| \d+ \| \d+ \| 0 \| 0 \|", english);

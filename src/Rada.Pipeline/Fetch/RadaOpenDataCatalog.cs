@@ -6,7 +6,7 @@ namespace Rada.Pipeline.Fetch;
 /// <param name="Unzip">Extract the archive next to it, into a folder with the same name.</param>
 public sealed record RadaFile(string Path, string UrlPath, bool Unzip = false);
 
-/// <summary>The IX convocation datasets the pipeline uses. See docs/analysis/v1_audit_and_knowledge_map.md §6.2.</summary>
+/// <summary>The IX convocation datasets the pipeline uses. See docs/en/analysis/v1_audit_and_knowledge_map.md §6.2.</summary>
 public static class RadaOpenDataCatalog
 {
     public static Uri BaseUri { get; } = new("https://data.rada.gov.ua/ogd/");

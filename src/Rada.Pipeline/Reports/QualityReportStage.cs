@@ -6,7 +6,7 @@ namespace Rada.Pipeline.Reports;
 
 /// <summary>
 /// <c>report</c>: a markdown data-quality report built from the database and the last run of each stage, in English
-/// and Ukrainian (docs/reports/data-quality.md and data-quality.uk.md). It is committed, so the history of every
+/// and Ukrainian (docs/en/reports/data-quality.md and docs/uk/reports/data-quality.md). It is committed, so the history of every
 /// number is in git.
 /// </summary>
 public sealed partial class QualityReportStage(ReportStore store, TimeProvider time, ILogger<QualityReportStage> logger)
@@ -39,7 +39,7 @@ public sealed partial class QualityReportStage(ReportStore store, TimeProvider t
         ["substantive speeches to analyse (not procedural, in bills)"] = "змістовні промови для аналізу (не процедурні, у законопроєктах)",
     };
 
-    /// <summary>Writes the report to <paramref name="output"/> (English) and its <c>.uk.md</c> sibling; returns the English path.</summary>
+    /// <summary>Writes the report to <paramref name="output"/> (English, in an <c>en</c> folder) and the same name in the sibling <c>uk</c> folder; returns the English path.</summary>
     public async Task<string> RunAsync(FileInfo output, DirectoryInfo reviewDirectory, CancellationToken cancellationToken)
     {
         var md = new BilingualMarkdown();
@@ -148,8 +148,8 @@ public sealed partial class QualityReportStage(ReportStore store, TimeProvider t
         md.Line("## Speech analysis", "## Аналіз промов").Blank();
         md.Line("Model calls by configuration (model, prompt, settings); k is the number of runs per speech.",
                 "Виклики моделі за конфігураціями (модель, промпт, налаштування); k — прогонів на промову.")
-          .Line("`analysis-report` writes the report of each configuration to [`eval/reports/`](../../eval/reports/).",
-                "Звіт про кожну конфігурацію пише `analysis-report` у [`eval/reports/`](../../eval/reports/).").Blank();
+          .Line("`analysis-report` writes the report of each configuration to [`eval/reports/en/`](../../../eval/reports/en/).",
+                "Звіт про кожну конфігурацію пише `analysis-report` у [`eval/reports/uk/`](../../../eval/reports/uk/).").Blank();
         await TableAsync(md,
             [new("Model", "Модель"), new("Prompt", "Промпт"), "T", "k", new("Calls", "Викликів"), new("Valid at the first try", "Валідні з першої спроби"),
              new("After repair", "Після виправлення"), new("Invalid", "Невалідні"), new("Errors", "Помилки"), new("Speeches with a stance", "Промов з позицією"),
@@ -169,7 +169,7 @@ public sealed partial class QualityReportStage(ReportStore store, TimeProvider t
 
         md.Line("## Pages", "## Сторінки").Blank();
         md.Line("What the last `materialize` built; the speed of the pages is in [`web-performance.md`](web-performance.md).",
-                "Що побудував останній `materialize`; швидкість сторінок — у [`web-performance.uk.md`](web-performance.uk.md).").Blank();
+                "Що побудував останній `materialize`; швидкість сторінок — у [`web-performance.md`](web-performance.md).").Blank();
         await TableAsync(md, [new("Measure", "Показник"), new("Value", "Значення")], StatsSql("materialize"), cancellationToken);
 
         md.Line("## Reports for manual review", "## Звіти для ручного розбору").Blank();

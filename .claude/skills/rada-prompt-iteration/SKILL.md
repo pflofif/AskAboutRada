@@ -15,7 +15,7 @@ description: Change the AskAboutRada speech-analysis prompt the measured way - o
 - Claude's reading (`research/spikes/m3_quick_test/claude_reading.tsv`) is a debugging aid, not gold. Gold is
   labelled by a person (`eval/gold/`, `eval/review/`).
 - Existing drafts in `research/spikes/m3_local_llm.py` are frozen: their hashes are cited in
-  `docs/plans/m3-speech-analysis.md`. Always add a new draft.
+  `docs/en/plans/m3-speech-analysis.md`. Always add a new draft.
 - One edit per draft, measured before the next.
 - A shipped prompt change comes with a new report in `eval/reports/` (AGENTS.md).
 
@@ -68,7 +68,7 @@ rejected quotes ≤ 5 %, and must not be worse than the baseline on the same sam
 the end of its log.
 
 Record the numbers of every edit, rejected ones included, in section 1 of the design and in
-`research/spikes/README.md`, each in both languages (`.md` and `.uk.md`).
+`docs/en/research-spikes.md`, each in both languages (`docs/en/` and `docs/uk/`).
 
 ## 5. Promote to a prompt version
 
@@ -81,13 +81,13 @@ Record the numbers of every edit, rejected ones included, in section 1 of the de
    the draft's hash from the spike log and the version is `N.0.0`; update tests that pin the version string (for
    example `QualityReportStageTests`). Build and run the tests (rada-verify).
 4. Docs, in English and Ukrainian: design §5 (text and hash) and §1 (numbers), `README.md` §14,
-   `docs/progress.md`. The prompt text itself is data: quote it in Ukrainian in both versions of the design; the
+   `docs/en/progress.md`. The prompt text itself is data: quote it in Ukrainian in both versions of the design; the
    English one may add a translation, marked as such.
 
 ## 6. Run and report
 
 1. Run `analyze` on the set with the new prompt (rada-long-run).
-2. Run `analysis-report`, which writes the new report to `eval/reports/` in English and Ukrainian (`.md` and
-   `.uk.md`), and `export-review` for the user's manual review.
+2. Run `analysis-report`, which writes the new report to `eval/reports/` in English and Ukrainian (`en/` and
+   `uk/`), and `export-review` for the user's manual review.
 3. Commit the code and tests as one commit ("add prompt vN: ..."), and the report and docs as another
    ("record ...").

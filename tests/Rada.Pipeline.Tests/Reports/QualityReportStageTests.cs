@@ -70,18 +70,20 @@ public sealed class QualityReportStageTests(PostgresFixture postgres) : IAsyncLi
     {
         var (english, ukrainian) = await ReportAsync();
 
-        Assert.StartsWith("**English** · [Українська](data-quality.uk.md)\n\n# Data quality\n", english, StringComparison.Ordinal);
-        Assert.StartsWith("[English](data-quality.md) · **Українська**\n\n# Якість даних\n", ukrainian, StringComparison.Ordinal);
+        Assert.StartsWith("**English** · [Українська](../uk/data-quality.md)\n\n# Data quality\n", english, StringComparison.Ordinal);
+        Assert.StartsWith("[English](../en/data-quality.md) · **Українська**\n\n# Якість даних\n", ukrainian, StringComparison.Ordinal);
         Assert.Equal(Numbers(english), Numbers(ukrainian));
         Assert.Contains("](web-performance.md)", english, StringComparison.Ordinal);
-        Assert.Contains("](web-performance.uk.md)", ukrainian, StringComparison.Ordinal);
+        Assert.Contains("](web-performance.md)", ukrainian, StringComparison.Ordinal);
+        Assert.Contains("](../../../eval/reports/en/)", english, StringComparison.Ordinal);
+        Assert.Contains("](../../../eval/reports/uk/)", ukrainian, StringComparison.Ordinal);
         // Below the switch, the English report has Cyrillic only in quoted data such as «(№5599) - за основу».
         Assert.DoesNotMatch("[А-Яа-яІіЇїЄєҐґ]", Regex.Replace(english.Split('\n', 2)[1], "«[^»]*»", ""));
     }
 
     private async Task<(string English, string Ukrainian)> ReportAsync()
     {
-        var output = new FileInfo(Path.Combine(_review.FullName, "data-quality.md"));
+        var output = new FileInfo(Path.Combine(_review.FullName, "en", "data-quality.md"));
         await new QualityReportStage(new ReportStore(_database), TimeProvider.System, NullLogger<QualityReportStage>.Instance)
             .RunAsync(output, _review, CancellationToken.None);
         return (await File.ReadAllTextAsync(output.FullName), await File.ReadAllTextAsync(BilingualMarkdown.UkrainianPath(output.FullName)));

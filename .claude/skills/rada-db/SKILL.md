@@ -34,7 +34,7 @@ The script finds the `pgvector/pgvector:pg18` container named `postgres-<hash>` 
 
 ## Know the data before you query it
 
-Read `docs/progress.md` §4 (data quirks) before you draw a conclusion. The most expensive mistakes so far:
+Read `docs/en/progress.md` §4 (data quirks) before you draw a conclusion. The most expensive mistakes so far:
 
 - A faction at a moment comes from `faction_memberships`, bounded by the mandate. It never comes from
   `vote_records.faction_code`, which is wrong for 13 % of votes before 2023-11.
@@ -60,7 +60,7 @@ Tables by origin (run `q -c '\d+ <table>'` before using an unfamiliar one):
    and the filter.
 2. Look at sample rows, not only at counts.
 3. When the source data is wrong, the pipeline reports it in `data/review/*.csv` and its numbers go to the stage
-   statistics. Record the quirk in `docs/progress.md` §4 (both languages). Do not hide it.
+   statistics. Record the quirk in `docs/en/progress.md` §4 (both languages). Do not hide it.
 
 ## Rerun stages with numbers before and after
 
@@ -83,9 +83,9 @@ the stages build:
    A stage that ends within 10 minutes runs in the foreground. `ingest-* --force` and `all` run in the background
    with a log.
 4. Take the snapshot after the rerun and diff them with a Python script in the scratchpad: rows changed, cases
-   now right, new mismatches. Run `git diff docs/reports/data-quality.md`.
+   now right, new mismatches. Run `git diff docs/en/reports/data-quality.md`.
 5. Report the numbers before and after to the user, including what got worse. Record them in
-   `docs/progress.md` §3 and §4 and in the plan, in both languages (`.md` and `.uk.md`).
+   `docs/en/progress.md` §3 and §4 and in the plan, in both languages (`docs/en/` and `docs/uk/`).
 
 Side effects to check:
 - `debates` changes the `speech_id` of amendment speeches. Exports from the old database state (for example the

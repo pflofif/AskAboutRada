@@ -7,11 +7,11 @@ sections; fill every `<...>`; drop what does not apply. Aim for one screen per s
 Hi! We continue AskAboutRada v3, my portfolio project: <one line on what the system does>. Stack: <.NET / Aspire /
 PostgreSQL versions>. <Milestones done>. Now: <milestone and phase>.
 
-Talk to me in <language>. Code, identifiers and code comments in English only; every document in English (name.md)
-and Ukrainian (name.uk.md), both updated in the same commit (AGENTS.md, "Languages").
+Talk to me in <language>. Code, identifiers and code comments in English only; every document in English (docs/en/)
+and Ukrainian (docs/uk/), both updated in the same commit (AGENTS.md, "Languages").
 
 ## 1. Orient yourself (no code changes)
-1. Read docs/progress.md in full, <the active plan: docs/plans/<...>-implementation.md> and AGENTS.md. From the
+1. Read docs/en/progress.md in full, <the active plan: docs/plans/<...>-implementation.md> and AGENTS.md. From the
    design <file>, read sections <...>.
 2. Check the state:
    - `git status`, `git log --oneline -10` (branch v3);
@@ -19,7 +19,7 @@ and Ukrainian (name.uk.md), both updated in the same commit (AGENTS.md, "Languag
      start pgvector:pg18 in Docker;
    - the container with the full database is running;
    - Ollama answers on localhost:11434 and <model> is entirely in VRAM (`/api/ps`: size_vram == size).
-3. Report briefly and flag everything that differs from docs/progress.md. Then work without waiting, unless
+3. Report briefly and flag everything that differs from docs/en/progress.md. Then work without waiting, unless
    something blocks you.
 
 ## 2. My decisions
@@ -41,8 +41,8 @@ and Ukrainian (name.uk.md), both updated in the same commit (AGENTS.md, "Languag
   it is not there. A prompt change ships with a new report in eval/reports/.
 - Long runs go in the background with a log (a terminal command is limited to 10 minutes); one GPU run at a time;
   no builds while Rada.Api.dll / Rada.Web.dll run.
-- At the end, update docs/progress.md, the plan's stage status, the design if it changed (each in both languages),
-  and docs/reports/data-quality.md (`report` writes both languages) if the data changed.
+- At the end, update docs/en/progress.md, the plan's stage status, the design if it changed (each in both languages),
+  and docs/en/reports/data-quality.md (`report` writes both languages) if the data changed.
 
 ## 5. Working rules
 - Branch v3, logical commits; messages in English, lower case, in the style of the history, with the trailer

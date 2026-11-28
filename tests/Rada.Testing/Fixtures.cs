@@ -1,6 +1,6 @@
 namespace Rada.Testing;
 
-/// <summary>Paths into tests/fixtures: two real plenary days around bill 5599, see tests/fixtures/README.md.</summary>
+/// <summary>Paths into tests/fixtures: two real plenary days around bill 5599, see docs/en/test-fixtures.md.</summary>
 public static class Fixtures
 {
     public static DirectoryInfo Root { get; } = FindRoot();

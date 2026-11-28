@@ -2,9 +2,10 @@
 // each deputy, a deputy's votes, a sample of speeches and a few searches, through the site and the
 // API. Requests go one at a time; the time is to the last byte of the response.
 //
-//   dotnet run tools/bench-pages.cs -- --api http://localhost:5280 --web http://localhost:5290 --out docs/reports/web-performance.md
+//   dotnet run tools/bench-pages.cs -- --api http://localhost:5280 --web http://localhost:5290 --out docs/en/reports/web-performance.md
 //
-// Writes the report in English to --out and in Ukrainian next to it (web-performance.uk.md).
+// Writes the report in English to --out, which must be in an en folder, and in Ukrainian under the same name in the
+// sibling uk folder (docs/uk/reports/web-performance.md).
 //
 // Run the API and the site in Release against the full database first (README §12).
 
@@ -15,6 +16,26 @@ using System.Text;
 using System.Text.Json;
 
 var options = Options.Parse(args);
+// The report is bilingual (AGENTS.md, "Languages"): <out> in English and the same path under the sibling uk folder in
+// Ukrainian, from the same samples (docs/en/reports/web-performance.md → docs/uk/reports/web-performance.md).
+var outPath = Path.GetFullPath(options.Out);
+List<string> belowEn = [Path.GetFileName(outPath)];
+var enFolder = Path.GetDirectoryName(outPath);
+while (!string.IsNullOrEmpty(enFolder) && Path.GetFileName(enFolder) != "en")
+{
+    belowEn.Insert(0, Path.GetFileName(enFolder));
+    enFolder = Path.GetDirectoryName(enFolder);
+}
+
+if (string.IsNullOrEmpty(enFolder))
+{
+    Console.Error.WriteLine($"--out must be under an 'en' folder: {options.Out}");
+    return 2;
+}
+
+var outUk = Path.Combine([Path.GetDirectoryName(enFolder)!, "uk", .. belowEn]);
+var switchUp = string.Concat(Enumerable.Repeat("../", belowEn.Count));
+var samePath = string.Join('/', belowEn);
 using var http = new HttpClient(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.None }) { Timeout = TimeSpan.FromMinutes(2) };
 var started = DateTimeOffset.UtcNow;
 
@@ -86,12 +107,11 @@ foreach (var (key, speeches) in families.Where(f => f.Speeches > 0))
     samples.Add(await Measure.GetAsync(http, "web_bill_with_speeches_again", options.Web, "/bills/" + Uri.EscapeDataString(key)));
 }
 
-// The report is bilingual (AGENTS.md, "Languages"): <out> in English and <out>.uk.md in Ukrainian, from the same samples.
 var finished = DateTimeOffset.UtcNow;
-var outUk = Path.ChangeExtension(options.Out, null) + ".uk.md";
-var english = $"**English** · [Українська]({Path.GetFileName(outUk)})\n\n" + Report.Write(options, meta, startup, samples, started, finished, ukrainian: false);
-var ukrainian = $"[English]({Path.GetFileName(options.Out)}) · **Українська**\n\n" + Report.Write(options, meta, startup, samples, started, finished, ukrainian: true);
-Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(options.Out))!);
+var english = $"**English** · [Українська]({switchUp}uk/{samePath})\n\n" + Report.Write(options, meta, startup, samples, started, finished, ukrainian: false);
+var ukrainian = $"[English]({switchUp}en/{samePath}) · **Українська**\n\n" + Report.Write(options, meta, startup, samples, started, finished, ukrainian: true);
+Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+Directory.CreateDirectory(Path.GetDirectoryName(outUk)!);
 await File.WriteAllTextAsync(options.Out, english.ReplaceLineEndings("\n"));
 await File.WriteAllTextAsync(outUk, ukrainian.ReplaceLineEndings("\n"));
 Console.WriteLine(english);
@@ -107,7 +127,7 @@ internal sealed record Options(Uri Api, Uri Web, string Out, int Speeches, int I
         return new Options(
             new Uri(Value("--api", "http://localhost:5280")),
             new Uri(Value("--web", "http://localhost:5290")),
-            Value("--out", Path.Combine("docs", "reports", "web-performance.md")),
+            Value("--out", Path.Combine("docs", "en", "reports", "web-performance.md")),
             int.Parse(Value("--speeches", "500"), CultureInfo.InvariantCulture),
             // Rada.Web Bill.razor InlineLimit: larger families show each debate on its own page.
             int.Parse(Value("--inline-limit", "150"), CultureInfo.InvariantCulture));

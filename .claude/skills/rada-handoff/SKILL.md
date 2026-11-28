@@ -1,21 +1,21 @@
 ---
 name: rada-handoff
-description: Close or pause an AskAboutRada work session properly - record what was done and measured in docs/progress.md, the active plan and the design, regenerate reports whose inputs changed, commit in the repository's style, and write the prompt that starts the next fresh session. Use when the user wants to finish or pause, asks for a document for the next phase or a prompt for a new session, asks whether to continue here or start a new session, or when a stage of the plan is complete.
+description: Close or pause an AskAboutRada work session properly - record what was done and measured in docs/en/progress.md, the active plan and the design, regenerate reports whose inputs changed, commit in the repository's style, and write the prompt that starts the next fresh session. Use when the user wants to finish or pause, asks for a document for the next phase or a prompt for a new session, asks whether to continue here or start a new session, or when a stage of the plan is complete.
 ---
 
 # Session handoff
 
 A session ends with a finished step and updated docs, never with a half-done stage and stale docs. The next
-session, and anyone else, starts from `docs/progress.md`.
+session, and anyone else, starts from `docs/en/progress.md`.
 
 ## 1. Update the docs
 
-Every document exists in English (`name.md`) and Ukrainian (`name.uk.md`) with the same sections and numbers
+Every document exists in English (`docs/en/<path>.md`) and Ukrainian (`docs/uk/<path>.md`) with the same sections and numbers
 (AGENTS.md, "Languages"). Update both versions of every document you touch, in the same commit; identifiers stay in
-backticks, and data (speech quotes, bill titles, prompts) is never translated. Below, `docs/progress.md` means both
-`docs/progress.md` and `docs/progress.uk.md`, and so on.
+backticks, and data (speech quotes, bill titles, prompts) is never translated. Below, `docs/en/progress.md` means both
+`docs/en/progress.md` and `docs/uk/progress.md`, and so on.
 
-**`docs/progress.md`**
+**`docs/en/progress.md`**
 - Header blockquote: put a new dated summary of this session first (same wording pattern as the existing one:
   updated on <yyyy-mm-dd>, session N, what was done) and keep the older days after it, shorter.
 - §2 environment: SDK, containers, models, Ollama, anything left uncommitted.
@@ -24,10 +24,10 @@ backticks, and data (speech quotes, bill titles, prompts) is never translated. B
 - §7, its first subsection (immediate steps): the expected test count and the very next step, precise enough to
   start from.
 
-**Active plan** (`docs/plans/*-implementation.md`): mark the stage "— ✅ <date>", add a "done" blockquote
+**Active plan** (`docs/en/plans/*-implementation.md`): mark the stage "— ✅ <date>", add a "done" blockquote
 in the style of the stages already marked, with commits and numbers, and update section 1 (where we are now).
 
-**Design** (`docs/plans/m3-speech-analysis.md` or the milestone's design): only where what was built differs from
+**Design** (`docs/en/plans/m3-speech-analysis.md` or the milestone's design): only where what was built differs from
 the design; measurements go to its section 1.
 
 **Other files, only when their subject changed**

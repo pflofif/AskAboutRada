@@ -1,6 +1,6 @@
 ---
 name: rada-site
-description: Run the AskAboutRada API and site locally against the full database and look at the pages - screenshots at phone and desktop width in light and dark themes, a check for content wider than the screen, the model's conclusions behind Site:ShowModelConclusions, and the page-speed benchmark. Use to see a change to Rada.Web, Rada.Api or the page contract in a real browser, to check layout at 390 px, to start or stop the local site, or to refresh docs/reports/web-performance.md.
+description: Run the AskAboutRada API and site locally against the full database and look at the pages - screenshots at phone and desktop width in light and dark themes, a check for content wider than the screen, the model's conclusions behind Site:ShowModelConclusions, and the page-speed benchmark. Use to see a change to Rada.Web, Rada.Api or the page contract in a real browser, to check layout at 390 px, to start or stop the local site, or to refresh docs/en/reports/web-performance.md.
 ---
 
 # Run the site and look at it
@@ -93,8 +93,8 @@ Run it with the API and the site in Release, the cache warm, and no build or mod
 dotnet run tools/bench-pages.cs -c Release -- --api http://localhost:5280 --web http://localhost:5290
 ```
 
-It writes `docs/reports/web-performance.md` (English) and `web-performance.uk.md` (Ukrainian). Compare with
-`git diff` and put the headline numbers (p50, p99, slowest page) in `docs/progress.md` §3, in both languages.
+It writes `docs/en/reports/web-performance.md` (English) and `docs/uk/reports/web-performance.md` (Ukrainian). Compare with
+`git diff` and put the headline numbers (p50, p99, slowest page) in `docs/en/progress.md` §3, in both languages.
 
 ## Stop
 
