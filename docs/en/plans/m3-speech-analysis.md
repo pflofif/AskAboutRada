@@ -146,7 +146,52 @@ Half as many quotes are rejected, `not_found` 11 → 3: the model no longer fits
 4. **Argument polarity**: a description of the problem the law solves is labelled `con` in a speech in support (#6).
 5. **Contradictory rationale in cancellation** (#5: «проти скасування», "against the cancellation", while the label is `con` on the law): a known defect from section 1; the label is correct.
 
-The remaining gate is "manual review of 5599 without gross errors": the CSV is `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv` (54 speeches), the instructions are in [docs/en/manual-review.md](../manual-review.md).
+### Manual review of 5599 (2026-11-29)
+
+The CSV with the verdicts is `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv` (54 speeches), the rules are in [docs/en/manual-review.md](../manual-review.md). How it was done: the owner went through rows 1–15 together with Claude, and the rules were worked out on them (the line between procedure and substance, a gross error judged by what the site shows, the tags `polarity`, `flip`, `def:procedure`, `def:cancel`). Rows 16–54 were proposed by eight Claude subagents under those rules, 4–5 rows each; the owner read their reports and decided the disputed questions. So this is a review in which Claude proposes the verdicts and a person confirms them, not independent labelling. Besides, 5599 is a dev set: v1 and v2 were tuned on it (all 30 quick-test speeches are among these 54) and the rules were worked out on it. The numbers below are therefore optimistic, and they are not used for the README or for comparing prompt versions (manual-review.md, "Dev set and the number for the report").
+
+| What | Result (95 % Wilson interval) |
+|---|---|
+| Stance matches (`procedure` and `other_bill` → `unclear`) | 43 / 54 = 80 % [67–88 %]; `pro` ↔ `con` mixed up in 4 speeches |
+| `target` matches | 49 / 54 = 91 % [80–96 %] |
+| **Gross errors** | **14 / 54 = 26 % [16–39 %]**: rows 5, 9, 13, 19, 25, 26, 37, 38, 39, 43, 47, 50, 53, 54 |
+| The quote supports the claim | `yes` 78 / 144 = 54 % [46–62 %], `partly` 49, `no` 17 |
+| Procedural arguments with polarity `pro` / `con` (`polarity`) | 60 / 144 = 42 % [34–50 %] |
+| Substantive arguments with reversed polarity (`flip`) | 8 / 144 = 6 % [3–11 %] |
+| Difference of definition (`def:procedure` / `def:cancel`) | 1 / 3 |
+
+| Group | Speeches | Stance matches | Gross errors |
+|---|---|---|---|
+| First reading and alternatives | 10 | 9 | 2 |
+| Second reading, discussion | 12 | 8 | 2 |
+| Second reading, committee amendments | 13 | 11 | 2 |
+| Cancellation (`CANCEL`) | 19 | 15 | **8** |
+| Runs agree 3 / 3 | 42 | 36 | 6 |
+| Runs agree 2 / 3 | 12 | 7 | **8** |
+
+**The M3 gate "manual review of 5599 without gross errors" is not passed.** Causes of the gross errors (one row can have several):
+1. **Double negation in the cancellation debates**: 8 of 19 speeches (37, 38, 39, 43, 47, 50, 53, 54). The model was given the resolution as the subject, and the prompt does not say that the stance is towards the law. In rows 47 and 53 the label describes the attitude to the resolution (`def:cancel`), and the stance on the site is reversed. In rows 37, 38, 39, 43 and 54 the label is right, but the rationale or an argument reverses the speaker's attitude to the resolution. A separate line «Предмет позиції: закон № 5599» was tested earlier only on the labels of 10 speeches and not accepted (§5). The rationale and the arguments were not measured then.
+2. **Sarcasm retold as the speaker's real view**: rows 5, 9, 38 («ББО», «глибоке занепокоєння Путіну», «Гончаренко Центри»).
+3. **The stance reversed in a long or procedural speech**: rows 13 and 19. In row 19 the speech is about removing the chair, and the model read it as "against the law".
+4. **Inverted word order in the Rules formula**: rows 25, 26. The model read «відхиленими вважаються поправки X…» ("deemed rejected are amendments X…") as the rejection of the committee's own amendment.
+5. **Someone else's view given as the speaker's**: row 50. The co-reporter retells the resolutions' authors, and the model dropped «як зазначає більшість авторів» ("as most authors note"). The prompt's ban on «вважає» ("believes") in `claim` probably pushes it there.
+
+Other defects that are not gross errors: the quote is often taken from the sentence next to the one that carries the claim (hence 34 % `partly`). The model almost never follows the rule "procedure → empty list of arguments": in 12 procedural speeches it returned arguments with polarity every time. In three rows `text` merges two speeches (rows 14, 15, 16; a data defect, not a model error).
+
+**What follows.** Without changing the prompt, in code:
+- do not show a conclusion when the runs disagree (`2/3`). On the dev set this would remove 8 of the 14 gross errors at the cost of 12 of 54 speeches;
+- in the MCP filter by polarity, ignore the arguments of speeches whose `target ≠ bill` (the owner's idea). It will not help fully, because the model sometimes gets `target` wrong too (row 11), but it closes most `polarity` cases;
+- in `CANCEL`, flag a label that contradicts most of the argument polarities (would catch row 53).
+
+Candidates for prompt v3, each as a separate edit measured on a held-out sample:
+- the subject of the stance in `CANCEL` (measuring the rationale and arguments too, not only the label);
+- sarcasm;
+- an empty list for procedure;
+- the Rules formula in amendment speeches;
+- attribution of other people's views in `claim`;
+- the `procedure` rule from manual-review.md instead of "mostly".
+
+The claims cut off at `"` quotes (defect 1 above) also remain.
 
 ## 2. Scope of M3
 

@@ -8,7 +8,7 @@
 
 AskAboutRada joins the transcripts of the Verkhovna Rada of Ukraine to the Rada's official roll-call votes. A bill page shows who spoke at each stage, word for word, and how every faction voted at that moment. A local language model reads the speeches for the speaker's stance and arguments; code finds each of its quotes in the transcript and drops the ones it cannot find, and no fact (a vote, a faction, a date) ever comes from the model.
 
-> **Status, 2026-11-27:** an MVP on bill 5599. The facts (transcripts, votes, bill and deputy pages) are built for 2019–2023; the model has read the speeches on 21 bills, and a person is reviewing its reading of 5599. Next: measuring its accuracy ([roadmap](docs/en/roadmap.md)).
+> **Status, 2026-11-29:** an MVP on bill 5599. The facts (transcripts, votes, bill and deputy pages) are built for 2019–2023; the model has read the speeches on 21 bills, and a person has reviewed its reading of 5599, which served as the dev set. Next: measuring its accuracy on speeches it was not tuned on ([roadmap](docs/en/roadmap.md)).
 
 <table>
   <tr>
@@ -68,7 +68,7 @@ The pipeline is a .NET 11 CLI with one idempotent command per stage; Aspire 13 r
 | Votes | 22,666 votes with 9.37 million roll-call records, up to 16.10.2026 |
 | Pages | 3,308 bills and 465 deputies; every bill page opens in under 80 ms, p99 12 ms ([report](docs/en/reports/web-performance.md)) |
 | The model's reading | 21 bills, 401 speeches × 3 runs of `qwen3:8b`, local, $0: no invalid output; of 3,039 quotes, 95.7 % found in the transcript and 4.3 % rejected and not shown ([report](eval/reports/en/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md)) |
-| Accuracy of the reading | Not measured yet: a person is reviewing the 54 speeches on 5599; gold sets come next |
+| Accuracy of the reading | Dev set only (54 speeches on 5599, which the prompt was tuned on): stance right in 43 of 54, gross errors in 14 of 54, so the M3 gate is not passed ([what failed](docs/en/plans/m3-speech-analysis.md)). A number on speeches the prompt never saw comes next |
 | Tests | 520: unit tests, and integration tests of the pipeline, the API, the site and the MCP server on PostgreSQL in Docker |
 
 ## Run it

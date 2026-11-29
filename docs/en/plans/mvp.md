@@ -4,7 +4,7 @@
 
 > The active plan from 2026-11-27. The full roadmap ([roadmap.md](../roadmap.md), M4–M7) waits until this is done. State and pitfalls are in [../progress.md](../progress.md), the M3 design in [m3-speech-analysis.md](m3-speech-analysis.md).
 >
-> **Where we are (2026-11-27, session 4):** S1, S2 and S4–S7 are done; `main` is on GitHub with a green CI. S3 waits for the user's review (0 of 54 rows); S8 has not started.
+> **Where we are (2026-11-29, session 7):** S1–S7 are done; `main` is on GitHub with a green CI. S3 is closed on the 5599 dev set: 14 of 54 gross errors, the M3 gate is not passed (design M3 §1). Next: S3b (an honest number on a held-out sample) and S8, which has not started.
 
 ## 1. Goal
 
@@ -13,7 +13,7 @@ In 5–10 minutes at a job interview, show a working system end to end on one bi
 **Done when:**
 - the demo (section 5) runs on the author's laptop from `aspire run` with no manual steps in between;
 - the repository is presentable: a README whose first screen explains the project with screenshots, a licence, green CI;
-- there is one honest number about the quality of the model's reading on 5599, measured by a person.
+- there is one honest number about the quality of the model's reading, measured by a person on speeches seen neither while tuning the prompt nor while working out the rules (5599 is a dev set, so the number comes from S3b).
 
 ## 2. What is already done
 
@@ -48,7 +48,8 @@ Estimates are rough and assume a session works on one step at a time.
 |---|---|---|---|
 | S1 ✅ | **Demo switch** (done 2026-11-27: `aspire run --launch-profile demo`). The AppHost passes `Site__ShowModelConclusions=true` to `web` when started for a demo (a launch profile or a parameter); the default stays off | `aspire run` with the demo switch shows the stance, arguments and highlighted quotes on `/bills/5599` and on a speech page, with the label «висновок моделі» ("model's conclusion") | 30 min |
 | S2 ✅ | **Home page as a showcase** (done 2026-11-27: «Добірка обговорень», `/api/analysed-bills`). Next to the 20 latest bills, a list of the analysed families with 5599 first, with the counts of speeches and votes (closes the first item of the progress §6 debt) | The home page leads to 5599 in one click; tests for the API and the page; screenshots at 1280 / 390 px | 1–2 h |
-| S3 | **One number about quality.** The user fills `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv` (54 rows; instructions in `docs/en/manual-review.md`); a session tallies it: label and target match, arguments whose quote supports the claim, gross errors | The number is in the M3 report, the design §1 and the README; the CSV is committed with the verdicts; the M3 gate is closed or the failure is named | user 1–2 h, session 30 min |
+| S3 ✅ | **Review of 5599 (dev set).** Done 2026-11-29: the owner and Claude went through rows 1–15 together and worked out the rules on them (`docs/en/manual-review.md`); rows 16–54 were proposed by eight subagents and the owner decided the disputed points. Stance 43 / 54, gross errors **14 / 54 (26 %)**, the M3 gate is not passed; causes and next steps are in the design M3 §1. 5599 is a dev set (v1 and v2 were tuned and the rules worked out on it), so this number is not for the README as a measure of quality | The number is in the design §1 and in the README marked "dev set"; the CSV is committed with the verdicts; the failure is named | done |
+| S3b | **An honest number on a held-out sample.** Pick a family from the M3 set already read by v2 (no GPU needed), without speeches from the quick test or the measurement samples; freeze the rules of `manual-review.md`; the owner first sets stance and `target` without seeing the model's conclusion (a CSV without the model's columns), then judges the arguments; a session tallies the same as in S3 | The number is in the README as the quality of v2, with its interval and sample size; v3 is measured on the same sample | user 1–2 h, session 1 h |
 | S4 ✅ | **Screenshots** (the `rada-site` skill; done 2026-11-27: 20 PNG of five pages, the first reading of 5599 added; how to retake them is in the skill): the 5599 bill page, a speech with the analysis, a deputy page, the home page; desktop and phone, light and dark | PNG files in `docs/images/`, committed, nothing wider than the screen | 30 min |
 | S5 ✅ | **README for a first-time reader**, both languages (done 2026-11-27; `LICENSE`: MIT, the user's decision). The first screen: what and why in three sentences, 2–3 screenshots, the pipeline in four steps with the existing diagram, the headline numbers, how to run; the 1,000-line design stays below it. The status line (now "M2") updated; a licence for the code | A reader understands the project without scrolling past the first screen; `LICENSE` exists; links are not broken | 2 h |
 | S6 ✅ | **Demo script** (done 2026-11-27) `docs/en/demo.md` / `docs/uk/demo.md`: the clicks of section 5, what to say at each, the engineering decisions worth naming, the limits, likely questions | The walkthrough fits in 5–7 minutes when read aloud | 1 h |
@@ -78,7 +79,7 @@ Estimates are rough and assume a session works on one step at a time.
 
 ## 7. Limits to say out loud
 
-- The quality of the model's reading is checked on one bill by one person; there is no gold set yet (M4).
+- The quality of the model's reading is checked only on the 5599 dev set (54 speeches, verdicts proposed by Claude and confirmed by one person): 26 % gross errors, most of them in the cancellation debates. There is no number on a held-out sample yet (S3b), and no gold set (M4).
 - An 8B local model: it reads sarcasm literally and does not always recognise procedural speeches (design M3 §1).
 - Transcripts end in 2023-11 (ParlaMint-UA 4.0.1); after that the site has votes only.
 - The full pass over all bills has not been run: on this laptop it is about 5 days of GPU.
