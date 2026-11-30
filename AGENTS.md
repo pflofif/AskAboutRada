@@ -29,6 +29,7 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | `eval/gold/` | Manual gold sets; templates come from `sample-gold` |
 | `eval/review/` | A person's verdicts on the model's analysis (`export-review`), e.g. the M3 gate on 5599 |
 | `eval/reports/` | Evaluation reports of analysis configurations (`analysis-report`), in `en/` and `uk/`; a prompt change ships with a new one |
+| `eval/mcp-scenarios/` | Claude Code's answers to the questions of the MCP plan, model output kept once (the report is `docs/{en,uk}/reports/mcp-scenarios.md`) |
 | `docs/en/`, `docs/uk/` | The documentation, the same tree and file names in each language (see "Languages"); `reports/` holds the generated reports committed to git (`data-quality.md`, `web-performance.md`); `docs/images/` holds the screenshots |
 | `research/spikes/` | One-off Python scripts that produced the numbers in the design docs (`docs/en/data.md`, `docs/en/design.md`) — not production code; their guide is `docs/en/research-spikes.md` |
 | `data/` | Not in git: `parlamint/`, `rada/`, `manifest.json`, `review/*.csv` |

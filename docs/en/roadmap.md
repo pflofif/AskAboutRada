@@ -2,7 +2,7 @@
 
 # Roadmap
 
-> The milestones, the risks and the decisions still open. The state of the work, session by session, is in [progress.md](progress.md).
+> The milestones, the risks and the decisions still open. The state of the work is in [progress.md](progress.md).
 
 ## 1. Milestones
 
@@ -64,7 +64,7 @@ Design: [docs/en/plans/m3-speech-analysis.md](plans/m3-speech-analysis.md) — s
 - [x] `Rada.Analysis`: prompt v2 (v1 + an edit that halved the rejected quotes; M3 design §1), structured output, k runs, cache
 - [x] Quote verification ([algorithms](algorithms.md) §8) with the v1 tests as the specification
 - [x] A run on 5599 and 20 bills on different topics (2026-11-17: 401 speeches × 3 runs, `qwen3:8b`, T = 0.7; 0 % invalid, 4.3 % of quotes rejected; report: [eval/reports/](../../eval/reports/en/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md))
-- [ ] Manual review of 5599 by the user — [eval/review/](manual-review.md)
+- [x] Manual review of 5599 (2026-11-29: 14 gross errors in 54 speeches, a dev set; the gate is not passed) — [eval/review/](manual-review.md)
 
 **Done when:** `rejected` ≤ 5 %, invalid structured output ≤ 1 %, the manual review of 5599 finds no gross errors.
 
@@ -72,8 +72,8 @@ Design: [docs/en/plans/m3-speech-analysis.md](plans/m3-speech-analysis.md) — s
 Plan: [docs/en/plans/mcp.md](plans/mcp.md) (2026-11-28); the server: [mcp.md](mcp.md). Claude asks the facts itself, through a remote MCP server: the server calls no model, and the model's conclusions are offered only when switched on.
 
 - [x] `src/Rada.Mcp`: eleven tools over the stored pages, stateless Streamable HTTP, guards for a public endpoint; tested end to end, on the full database and with Claude Code (2026-11-28)
-- [x] The plugin `askaboutrada` ([plugin.md](plugin.md), plan [plans/plugin.md](plans/plugin.md)): the server with the skill `ask` (routing, the answer's format, the rules), the server's `check_answer` for every quote and vote number, this repository as its marketplace, 17 eval cases for `claude plugin eval` (2026-11-30)
-- [ ] The serving snapshot (`publish`) and the deployment to Azure Container Apps with PostgreSQL Flexible Server (decisions D1–D7 of the plan accepted on 2026-11-28; the deployment comes later, at the user's word)
+- [x] The plugin `askaboutrada` ([plugin.md](plugin.md)): the server with the skill `ask` (routing, the answer's format, the rules), the server's `check_answer` for every quote and vote number, this repository as its marketplace, 17 eval cases for `claude plugin eval` (2026-11-30)
+- [ ] The serving snapshot (`publish`) and the deployment to Azure Container Apps with PostgreSQL Flexible Server (decisions D1–D7 of the plan accepted on 2026-11-28; when to deploy is not decided yet)
 - [ ] claude.ai as a custom connector; the scenarios of the plan in claude.ai
 
 **Done when:** claude.ai answers the questions of the plan from the public URL, and one command brings the cloud up and one tears it down.

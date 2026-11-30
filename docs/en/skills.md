@@ -10,7 +10,7 @@
 The list comes from the transcripts of the sessions of 2026-10-24 … 2026-11-17 (M3). What repeated most:
 
 - connecting to the database in the container and running SQL — about 87 commands, in every working session;
-- watching a long model run (the tail of the log, counting what is left) — about 73 commands; on top of that, the user asked seven times how a run was going, or asked to stop or continue it;
+- watching a long model run (the tail of the log, counting what is left) — about 73 commands, plus seven questions about how a run was going or requests to stop or continue it;
 - checking `progress.md` and reporting "where we are" — six such questions;
 - building and testing with filtered output — about 90 runs;
 - runs of prompt drafts in the spike and `compare.py` — about 70;
@@ -97,7 +97,7 @@ The skills were written for the author's machine: Windows, an RTX 4050 with 6 GB
 ## How to add or change a skill
 
 1. A folder `.claude/skills/<name>/` with a `SKILL.md` file; next to it, `scripts/` and reference files if they are needed.
-2. Frontmatter: `name` is the folder name (kebab-case; project skills start with `rada-`), and `description` says what the skill does and when to use it. The agent decides from this description whether to load the skill, so list the situations and the user's typical questions.
+2. Frontmatter: `name` is the folder name (kebab-case; project skills start with `rada-`), and `description` says what the skill does and when to use it. The agent decides from this description whether to load the skill, so list the situations and the typical questions people ask.
 3. The language is English: the skill's text, its scripts and their comments. The documents the skill points to are bilingual (AGENTS.md, "Languages"), and this guide for people has both versions: `docs/en/skills.md` and `docs/uk/skills.md`.
 4. Do not copy the state of the project or the rules: point to `docs/en/progress.md`, `AGENTS.md` and the plans. A skill describes the way of working and the traps that the code does not show.
 5. Scripts are read-only by default, never print passwords or connection strings, and are tested on real data before a commit. `.sh` files are stored in git with LF (`.gitattributes`).
@@ -106,4 +106,4 @@ The skills were written for the author's machine: Windows, an RTX 4050 with 6 GB
 ## Limits
 
 - A skill is an instruction, not a guarantee. If a request does not match the description, the agent may not load it; then name the skill explicitly.
-- Skills do not replace the user's decisions: expensive or long runs, model downloads, network access and the manual labelling of gold sets are agreed with the user, as before.
+- Skills do not replace decisions: expensive or long runs, model downloads, network access and the manual labelling of gold sets are agreed in advance, as before.

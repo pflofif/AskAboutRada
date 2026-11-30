@@ -5,8 +5,8 @@
 > 2026-11-30. `claude plugin eval` (Claude Code 2.1.332) ran the 17 cases of `plugins/askaboutrada/evals/` against the
 > plugin 0.1.0 at `39b8ee1`, one run per case, without a no-plugin arm (without the plugin there is no data), the MCP
 > server real (`--mocks off`): `Rada.Mcp` of the `aspire run --launch-profile demo` over the full database, so
-> `get_model_conclusions` was offered. The model under test: claude-opus-5-5. The plan is [../plans/plugin.md](../plans/plugin.md),
-> the plugin [../plugin.md](../plugin.md); the bare connector's run of the same 15 questions is
+> `get_model_conclusions` was offered. The model under test: claude-opus-5-5. The plugin:
+> [../plugin.md](../plugin.md); the bare connector's run of the same 15 questions is
 > [mcp-scenarios.md](mcp-scenarios.md).
 
 ## 1. Summary

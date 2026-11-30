@@ -7,7 +7,7 @@ namespace Rada.Mcp.Tests;
 /// <summary>
 /// The plugin (plugins/askaboutrada) against the server it wraps: its manifests agree, its skill names only tools the
 /// server has and every tool it has, and it is written for the contract the server states. The plugin is text, so a
-/// renamed tool or a raised contract would otherwise reach users without a failing build (docs/en/plans/plugin.md).
+/// renamed tool or a raised contract would otherwise reach users without a failing build (docs/en/plugin.md §7).
 /// </summary>
 [Trait("Category", "Integration")]
 [Collection(McpServerGroup.Name)]

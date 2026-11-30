@@ -8,11 +8,11 @@
 > data come from queries to the full database the same day; the example answers in §9 come from a prototype of the
 > projection run on the full database (a scratch script, not in the repository).
 >
-> **Phase B, 2026-11-28 (night).** The user accepted the plan and every recommendation of §14, and asked for the
+> **Phase B, 2026-11-28 (night).** The plan and every recommendation of §14 were accepted: the
 > local part first, the deployment later. Done: steps 1, 2 and 6–10 and the local half of step 11; the server and its
 > guards are described in [../mcp.md](../mcp.md), Claude Code's answers in
-> [../reports/mcp-scenarios.md](../reports/mcp-scenarios.md). Steps 3–5 and the public half of 11 wait for the user's
-> word. What changed on the way: §16.
+> [../reports/mcp-scenarios.md](../reports/mcp-scenarios.md). Steps 3–5 and the public half of 11 wait for a
+> decision. What changed on the way: §16.
 
 ## 1. Goal
 
@@ -24,7 +24,7 @@ and who spoke and voted how.
 
 The server calls no model. It is a deterministic read layer, like `Rada.Api`: the LLM still lives only in
 `Rada.Analysis`, the pipeline and the analysis stay local (Ollama, $0 for models), and the cloud only serves data that
-is already computed. Hosting costs money; the budget is the user's decision (§14), and this plan gives the estimate
+is already computed. Hosting costs money; the budget is decision D2 (§14), and this plan gives the estimate
 (§5).
 
 **Done when:**
@@ -158,7 +158,7 @@ advisory for the SDK or `Microsoft.Extensions.AI` was found; NuGet audit checks 
 | Dependencies | the MCP SDK and its `Microsoft.Extensions.AI.Abstractions` land in the site's API | only in `Rada.Mcp` | only in `Rada.Mcp` |
 
 **Recommendation: (b).** The cloud then runs exactly one small service; the public surface is the MCP server and
-nothing else; the site's API stays private until the user decides otherwise (§14, D5); the SDK's dependencies stay out
+nothing else; the site's API stays private unless decided otherwise (§14, D5); the SDK's dependencies stay out
 of the API and the site. The price is one more host project of about 30 lines, which is less than the coupling of (a).
 Option (c) pays twice for compute and parses the 3.4 MB page to throw most of it away.
 
@@ -324,8 +324,8 @@ the AppHost and the deployment.
   schemas; `default_transaction_read_only = on`, `statement_timeout = 5s`, `idle_in_transaction_session_timeout`. The
   connection is a managed identity, not a password. Aspire may make the app's identity an administrator of the server
   by default (step 4 reads the generated Bicep); if so, the app gets its own Entra role with `SELECT` only
-  (`pgaadauth_create_principal` and `GRANT`), and the administrator stays the user's. The pipeline never connects to
-  the cloud; `publish` uses that administrator login, which only the user holds.
+  (`pgaadauth_create_principal` and `GRANT`), and the administrator stays a person's account. The pipeline never connects
+  to the cloud; `publish` uses that administrator login, which only that person holds.
 - **Rate limits** (the ASP.NET Core rate limiter): requests from claude.ai and the Messages API all come from
   Anthropic's two ranges, so a limit per IP would throttle every Claude user together. Hence a **global** token bucket
   (for example 120 calls a minute) and a concurrency limit (8) protect the budget; a per-IP limit (for example 30 a
@@ -458,7 +458,7 @@ The questions are in Ukrainian, as users will ask them; the English gloss is in 
 | claude.ai | about 150,000 characters | — |
 
 The token numbers are an estimate (Cyrillic characters / 2.2 + other characters / 3.2), conservative for Ukrainian
-text. Step 1 replaces them with what Claude Code reports (and with the token-counting API if the user provides a key).
+text. Step 1 replaces them with what Claude Code reports (and with the token-counting API if a key is provided).
 
 Measured on the prototype, full database:
 
@@ -482,454 +482,9 @@ Measured on the prototype, full database:
 For comparison, the stored page of 5599 is 273,614 bytes (the model's analyses 114,651 of them), and of 2178
 3,478,419 bytes.
 
-### 9.3 Every answer on 5599
+### 9.3 The answers on 5599
 
-Real data from the full database (snapshot built 2026-11-17). Long lists are cut here with `"… N more"`; the server
-cuts only at the budget, with a cursor.
-
-**`search_bills`** (`query: "№ 5599"`)
-
-```json
-{
-  "query": "№ 5599",
-  "read_as": {
-    "number": "5599"
-  },
-  "bills": [
-    {"number": "5599", "title": "Проект Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів)", "family_numbers": 20, "last_debate": "2021-10-19", "debates": 17, "speeches": 61, "transcripts": "yes"}
-  ],
-  "next": "get_bill(number) for the overview of a family",
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`get_bill`** (`number: "5599"`)
-
-```json
-{
-  "bill": {
-    "number": "5599",
-    "title": "Проект Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів)",
-    "initiator": "Президент України",
-    "registered": "2021-06-02",
-    "rubric": "Безпека і оборона",
-    "status": "Закон підписано",
-    "status_date": "2021-11-08",
-    "card_url": "http://w1.c1.rada.gov.ua/pls/zweb2/webproc4_1?pf3511=72105",
-    "source": "rada_data"
-  },
-  "family": {
-    "source": "rada_data",
-    "columns": ["number", "role", "status", "status_date", "title"],
-    "rows": [
-      ["5599-1", "alternative", "Заслухано та знято з розгляду", "2021-07-01", "про деолігархізацію, сприяння конкуренції, очищення влади від корупційних впливів і соціальну відповідальність бізнесу"],
-      ["5599-2", "alternative", "Заслухано та знято з розгляду", "2021-07-01", "про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів)"],
-      ["5599-3", "alternative", "Заслухано та знято з розгляду", "2021-07-01", "про чесну політику та чесну владу"],
-      ["5599-П", "resolution", "Відхилено та знято з розгляду", "2021-10-19", null],
-      "… 15 more"
-    ]
-  },
-  "register_steps": {
-    "source": "rada_data",
-    "number": "5599",
-    "rows": [
-      ["2021-06-02", "Передано на розгляд керівництву"],
-      ["2021-06-02", "Одержано Верховною Радою України"],
-      ["2021-06-02", "Визначено Президентом як невідкладний"],
-      ["2021-06-03", "Направлено на розгляд Комітету"],
-      ["2021-06-04", "Надано для ознайомлення"],
-      ["2021-07-01", "Прийнято в першому читанні"],
-      ["2021-07-01", "Включено до порядку денного"],
-      ["2021-07-01", "Надано подання Комітету про розгляд"],
-      ["2021-09-23", "Закон прийнято"],
-      ["2021-09-23", "Надано порівняльну таблицю (друге читання)"],
-      ["2021-11-02", "Надано пропозиції щодо усунення неузгодженостей"],
-      ["2021-11-03", "Прийнято пропозиції щодо усунення неузгодженостей"],
-      ["2021-11-04", "Повернуто з підписом Голови Верховної Ради України"],
-      ["2021-11-05", "Повернуто з підписом від Президента України"],
-      ["2021-11-05", "Закон направлено на підпис Президенту України"]
-    ]
-  },
-  "debates": {
-    "source": "parlamint+vote",
-    "result_columns": ["for", "against", "abstain", "not_voting", "absent"],
-    "rows": [
-      {"question_id": 20210701183, "date": "2021-07-01", "number": "5599", "stage": "R1", "stage_name": "first reading", "speeches": 8, "votes": 4, "deciding_votes": [{"vote_event_id": 14273, "at": "2021-07-01T17:56:55", "kind": "basis", "for_means": "for the bill", "result": [275, 39, 19, 8, 81], "adopted": true}]},
-      {"question_id": 20210701184, "date": "2021-07-01", "number": "5599-1", "stage": "OTHER", "stage_name": "no deciding vote", "speeches": 1, "votes": 0},
-      {"question_id": 20210701185, "date": "2021-07-01", "number": "5599-2", "stage": "OTHER", "stage_name": "no deciding vote", "speeches": 1, "votes": 0},
-      {"question_id": 20210701186, "date": "2021-07-01", "number": "5599-3", "stage": "OTHER", "stage_name": "no deciding vote", "speeches": 1, "votes": 0},
-      {"question_id": 202109232, "date": "2021-09-23", "number": "5599", "stage": "R2", "stage_name": "second reading", "speeches": 28, "votes": 17, "deciding_votes": [{"vote_event_id": 15540, "at": "2021-09-23T13:50:30", "kind": "whole", "for_means": "for the bill", "result": [279, 54, 27, 19, 43], "adopted": true}]},
-      {"question_id": 202110195, "date": "2021-10-19", "number": "5599-П", "stage": "CANCEL", "stage_name": "resolution to cancel the adoption", "speeches": 10, "votes": 1, "deciding_votes": [{"vote_event_id": 15916, "at": "2021-10-19T13:24:52", "kind": "cancel_resolution", "for_means": "against the bill", "result": [67, 58, 176, 53, 67], "adopted": false}]},
-      "… 11 more"
-    ]
-  },
-  "transcripts": [
-    {"date": "2021-07-01", "url": "https://www.rada.gov.ua/meeting/stenogr/show/7770.html"},
-    {"date": "2021-09-23", "url": "https://www.rada.gov.ua/meeting/stenogr/show/7828.html"},
-    {"date": "2021-10-19", "url": "https://www.rada.gov.ua/meeting/stenogr/show/7854.html"}
-  ],
-  "coverage": "Transcripts 2019-08-29…2023-11-10 (ParlaMint-UA 4.0.1); every debate of this family is inside it.",
-  "next": ["get_debate(number, question_id) for speakers and every vote of one debate", "get_vote(vote_event_id) for the faction breakdown and the roll call"],
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`get_debate`** (`number: "5599", stage: "R1"`): whole
-
-```json
-{
-  "debate": {
-    "question_id": 20210701183,
-    "date": "2021-07-01",
-    "number": "5599",
-    "stage": "R1",
-    "stage_name": "first reading",
-    "title": "Проект Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів)",
-    "transcript_url": "https://www.rada.gov.ua/meeting/stenogr/show/7770.html",
-    "parlamint_sitting": "ParlaMint-UA_2021-07-01-m1"
-  },
-  "speeches": {
-    "source": "parlamint",
-    "faction": "at the time of the speech (official membership)",
-    "total": 8,
-    "rows": [
-      {"speech_id": "20210701183:20210701:ДенисЛеонтійовичМалюська.1981:0", "at": "2021-07-01T17:32:55", "speaker": "Малюська Денис Леонтійович", "rada_id": 221, "faction": null, "note": "not a deputy on the date", "type": "report", "words": 258, "excerpt": "Доброго дня, колеги! Вашій увазі з розрахуванням на вашу підтримку пропонується президентський законопроект 5599 щодо олігархів. Я думаю, що його зміст уже відомий багатьом народним депутатам. Тому я лише коротко окреслю основні положення…"},
-      {"speech_id": "20210701183:20210701:ОлександрАнатолійовичКачура.1990:0", "at": "2021-07-01T17:42:36", "speaker": "Качура Олександр Анатолійович", "rada_id": 248, "faction": "Слуга народу", "type": "procedural", "words": 11, "excerpt": "Олександр Качура, фракція \"Слуга народу\". Прошу передати слово Петру Олексійовичу Порошенку.", "own_votes": {"14273": "for"}},
-      {"speech_id": "20210701183:20210701:АннаКостянтинівнаСкороход.1990:0", "at": "2021-07-01T17:43:08", "speaker": "Скороход Анна Костянтинівна", "rada_id": 75, "faction": "Партія За майбутнє", "type": "discussion", "words": 247, "excerpt": "Шановні колеги, депутатська група \"Партія \"За майбутнє\" обов’язково підтримає законопроект проти олігархів. Тому, що такої \"казки\" ми всі з вами чекали, адже один з ваших колег в прямому ефірі на одному з телеканалів сказав, що ж очікує на…", "own_votes": {"14273": "for"}},
-      {"speech_id": "20210701183:20210701:ЮліяВолодимирівнаТимошенко.1960:0", "at": "2021-07-01T17:45:46", "speaker": "Тимошенко Юлія Володимирівна", "rada_id": 362, "faction": "Батьківщина", "type": "discussion", "words": 240, "excerpt": "Шановні друзі, чесно кажучи, приємно читати подібні законопроекти, це просто такий треш, що хочеться сміятися реально. Чесно кажучи, мене важко обвинуватити в тому, що я десь там за олігархів, я єдиний політик, якого. Я рада, що вам це…", "own_votes": {"14273": "abstain"}},
-      {"speech_id": "20210701183:20210701:ІринаВолодимирівнаГеращенко.1971:0", "at": "2021-07-01T17:47:59", "speaker": "Геращенко Ірина Володимирівна", "rada_id": 388, "faction": "Європейська солідарність", "type": "discussion", "words": 285, "excerpt": "Хотіла передати слово другу Кіркорова, олігарху Зеленському, але він побоявся прийти до парламенту представити цей законопроект. Тому Гео Леросу слово, будь ласка.", "own_votes": {"14273": "against"}},
-      {"speech_id": "20210701183:20210701:ГеоБагратовичЛерос.1989:0", "at": "2021-07-01T17:50:57", "speaker": "Лерос Гео Багратович", "rada_id": 223, "faction": "Позафракційні", "type": "discussion", "words": 100, "excerpt": "Шановні депутати! Найвідоміше подружжя України вирішило, що вони готові до наступного кроку: Зеленський та Єрмак хочуть офіційно стати олігархами. Це схоже єдина мета цього законопроекту, бо це повний фарс, давайте розберемося в цьому…", "own_votes": {"14273": "against"}},
-      {"speech_id": "20210701183:20210701:СергійІвановичРахманін.1969:0", "at": "2021-07-01T17:52:17", "speaker": "Рахманін Сергій Іванович", "rada_id": 416, "faction": "Голос", "type": "vote_motive", "words": 168, "excerpt": "Шановні друзі, була така розумна людина, двічі спікер Верховної Ради Іван Плющ, який свого часу вчив молодих законотворців. Він казав, що ви маєте писати все, що завгодно і мають бути три критерії: вашим нащадкам не має бути страшно, не має…", "own_votes": {"14273": "against"}},
-      {"speech_id": "20210701183:20210701:ОлександрМихайловичЗавітневич.1973:0", "at": "2021-07-01T17:53:49", "speaker": "Завітневич Олександр Михайлович", "rada_id": 238, "faction": "Слуга народу", "type": "co_report", "words": 236, "excerpt": "Шановні колеги, Комітет Верховної Ради України з питань національної безпеки, оборони та розвідки на своєму засіданні 30 червня 2021 року розглянув проект Закону України про запобігання загрозам національній безпеці, пов’язаним із надмірним…", "own_votes": {"14273": "for"}}
-    ]
-  },
-  "votes": {
-    "source": "vote",
-    "result_columns": ["for", "against", "abstain", "not_voting", "absent"],
-    "faction": "membership at the time of the vote",
-    "total": 4,
-    "rows": [
-      {"vote_event_id": 14271, "at": "2021-07-01T17:32:16", "kind": "include_in_agenda", "for_means": "procedural decision", "result": [264, 37, 23, 21, 77], "adopted": true},
-      {"vote_event_id": 14272, "at": "2021-07-01T17:32:38", "kind": "shortened_procedure", "for_means": "procedural decision", "result": [256, 4, 63, 22, 77], "adopted": true},
-      {"vote_event_id": 14273, "at": "2021-07-01T17:56:55", "kind": "basis", "for_means": "for the bill", "result": [275, 39, 19, 8, 81], "adopted": true, "by_faction": {"Слуга народу": [231, 1, 0, 1, 11], "Опозиційна платформа-за життя": [0, 0, 0, 0, 44], "Європейська солідарність": [0, 24, 0, 2, 1], "Батьківщина": [0, 0, 16, 1, 8], "Партія За майбутнє": [18, 0, 0, 1, 3], "Позафракційні": [8, 1, 3, 1, 7], "Голос": [0, 13, 0, 1, 6], "Довіра": [18, 0, 0, 1, 1]}},
-      {"vote_event_id": 14274, "at": "2021-07-01T17:57:52", "kind": "shorten_deadline", "for_means": "procedural decision", "result": [216, 41, 48, 34, 83], "adopted": false}
-    ]
-  },
-  "next_cursor": null,
-  "next": ["get_speech(speech_id) for a full text", "get_vote(vote_event_id) for the roll call"],
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`get_vote`** (`vote_event_id: 15540`)
-
-```json
-{
-  "vote": {
-    "vote_event_id": 15540,
-    "at": "2021-09-23T13:50:30",
-    "title": "Поіменне голосування про проект  Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів) (№5599) - у другому читанні та в цілому",
-    "number": "5599",
-    "stage": "R2",
-    "kind": "whole",
-    "for_means": "for the bill",
-    "result": [279, 54, 27, 19, 43],
-    "adopted": true,
-    "anchor_segment_id": "ParlaMint-UA_2021-09-23-m0.u76.p9",
-    "transcript_url": "https://www.rada.gov.ua/meeting/stenogr/show/7828.html",
-    "source": "vote"
-  },
-  "result_columns": ["for", "against", "abstain", "not_voting", "absent"],
-  "by_faction": {
-    "Слуга народу": {"result": [229, 1, 0, 4, 10], "majority": "for"},
-    "Опозиційна платформа-за життя": {"result": [0, 20, 1, 9, 14], "majority": "not for"},
-    "Європейська солідарність": {"result": [0, 23, 1, 0, 3], "majority": "not for"},
-    "Батьківщина": {"result": [0, 0, 20, 2, 3], "majority": "not for"},
-    "Партія За майбутнє": {"result": [18, 0, 1, 0, 3], "majority": "for"},
-    "Позафракційні": {"result": [6, 5, 1, 0, 8], "majority": null},
-    "Голос": {"result": [11, 5, 1, 1, 2], "majority": "for"},
-    "Довіра": {"result": [15, 0, 2, 3, 0], "majority": "for"}
-  },
-  "against_faction_majority": {
-    "rule": "for vs not for among members present; ties, non-affiliated and factions under 5 present are not counted",
-    "columns": ["name", "rada_id", "faction", "choice"],
-    "rows": [
-      ["Буймістер Людмила Анатоліївна", 200, "Слуга народу", "against"],
-      ["Володіна Дар’я Артемівна", 264, "Слуга народу", "not_voting"],
-      ["Медяник В’ячеслав Анатолійович", 18, "Слуга народу", "not_voting"],
-      ["Петруняк Євген Васильович", 287, "Слуга народу", "not_voting"],
-      ["Юнаков Іван Сергійович", 263, "Слуга народу", "not_voting"],
-      ["Василенко Леся Володимирівна", 424, "Голос", "against"],
-      "… 12 more"
-    ]
-  },
-  "note": "Factions are the official membership at 2021-09-23 13:50:30. The portal's own faction code differs for 63 of 422 deputies in this vote (it reflects membership when the file was generated).",
-  "next": "get_vote(15540, deputies=\"all\") lists every deputy by faction and choice",
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`search_deputies`** (`query: "Веніславський"`)
-
-```json
-{
-  "query": "Веніславський",
-  "deputies": [
-    {"rada_id": 285, "name": "Веніславський Федір Володимирович", "mandate": ["2019-08-29", null], "faction_now": "Слуга народу", "speeches": 133}
-  ],
-  "next": "get_deputy(rada_id)",
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`get_deputy`** (`rada_id: 285`)
-
-```json
-{
-  "deputy": {
-    "rada_id": 285,
-    "name": "Веніславський Федір Володимирович",
-    "other_names": [],
-    "mandate": ["2019-08-29", null],
-    "profile_url": "http://itd.rada.gov.ua/mps/info/page/21009",
-    "source": "rada_data"
-  },
-  "factions": [
-    ["Позафракційні", "2019-08-29T12:00:00", "2019-08-29T14:16:37"],
-    ["Слуга народу", "2019-08-29T14:16:37", null]
-  ],
-  "votes_by_year": {
-    "columns": ["year", "for", "against", "abstain", "not_voting", "absent"],
-    "rows": [
-      [2019, 1011, 23, 393, 103, 160],
-      [2020, 1642, 240, 1841, 123, 308],
-      [2021, 2115, 171, 2902, 195, 305],
-      [2022, 1704, 1, 348, 161, 18],
-      [2023, 1739, 6, 559, 294, 248],
-      [2024, 1503, 2, 328, 278, 204],
-      [2025, 1474, 12, 238, 292, 262],
-      [2026, 882, 29, 71, 202, 3]
-    ],
-    "source": "vote"
-  },
-  "against_faction_majority": {
-    "all_votes": "1036 of 20878",
-    "deciding_votes": "227 of 5137",
-    "rule": "for vs not for among faction members present; ties, non-affiliated and factions under 5 present not counted",
-    "latest_deciding": [
-      [35771, "2026-10-13T12:58:51", "15555", "basis", "not_voting", "182 of 207 for"],
-      [35484, "2026-09-01T13:38:45", "15112-6", "return_or_reject", "for", "70 of 196 for"],
-      [35482, "2026-09-01T13:38:02", "15112-6", "basis", "for", "73 of 195 for"],
-      [35481, "2026-09-01T13:37:39", "15112-5", "return_or_reject", "for", "68 of 195 for"],
-      [35479, "2026-09-01T13:36:56", "15112-5", "basis", "for", "84 of 196 for"]
-    ]
-  },
-  "speeches": {
-    "total": 133,
-    "bills": 110,
-    "top_bills_columns": ["number", "speeches", "last", "title"],
-    "top_bills": [
-      ["5599", 16, "2021-10-19", "Проект Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів)"],
-      ["3475", 2, "2022-02-17", "Пропозиції Президента до Закону \"Про адміністративну процедуру\""],
-      ["6302", 2, "2022-01-27", "Проект Закону про внесення змін до деяких законодавчих актів України щодо уточнення завдань та основ підготовки і ведення національного спротиву"],
-      "… 7 more"
-    ]
-  },
-  "coverage": "Speeches 2019-08-29…2023-11-10 (transcripts end there); votes until 2026-10-16.",
-  "next": ["get_deputy_votes(rada_id, bill, against_faction_majority, ...)", "search_speeches(number, speaker_rada_id)"],
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`get_deputy_votes`** (`rada_id: 200, bill: "5599"`)
-
-```json
-{
-  "deputy": {
-    "rada_id": 200,
-    "name": "Буймістер Людмила Анатоліївна"
-  },
-  "filter": {
-    "bill": "5599"
-  },
-  "bills": {
-    "5599": "Проект Закону про запобігання загрозам національній безпеці, пов'язаним із надмірним впливом осіб, які мають значну економічну або політичну вагу в суспільному житті (олігархів)"
-  },
-  "columns": ["vote_event_id", "at", "number", "kind", "for_means", "choice", "faction", "faction_for_of_present", "vs_faction_majority"],
-  "rows": [
-    [14271, "2021-07-01T17:32:16", "5599", "include_in_agenda", "procedural decision", "absent", "Слуга народу", "226/232", null],
-    [14272, "2021-07-01T17:32:38", "5599", "shortened_procedure", "procedural decision", "absent", "Слуга народу", "220/232", null],
-    [14273, "2021-07-01T17:56:55", "5599", "basis", "for the bill", "against", "Слуга народу", "231/233", "against"],
-    [14274, "2021-07-01T17:57:52", "5599", "shorten_deadline", "procedural decision", "against", "Слуга народу", "207/231", "against"],
-    [15524, "2021-09-23T12:48:11", "5599", "procedural", "procedural decision", "against", "Слуга народу", "215/228", "against"],
-    [15525, "2021-09-23T13:03:18", "5599", "procedural", "procedural decision", "against", "Слуга народу", "186/226", "against"],
-    "… 27 more"
-  ],
-  "total": 33,
-  "next_cursor": null,
-  "source": "vote",
-  "faction": "membership at the time of each vote",
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`search_speeches`** (`bill: "5599", speaker_rada_id: 285, stage: "R2"`)
-
-```json
-{
-  "filter": {
-    "bill": "5599",
-    "speaker_rada_id": 285,
-    "stage": "R2"
-  },
-  "speaker": {
-    "name": "Веніславський Федір Володимирович",
-    "rada_id": 285,
-    "faction": "Слуга народу"
-  },
-  "speeches": [
-    {"speech_id": "202109232:20210923:ФедірВолодимировичВеніславський.1969:0", "date": "2021-09-23", "type": "report", "amendment_no": null, "paragraphs": [["ParlaMint-UA_2021-09-23-m0.u6.p1", "Шановні колеги! Оскільки Президент України визнав законопроект 5599 невідкладним, я пропоную прийняти процедурне рішення у Верховній Раді ad hoc, відповідно до частини третьої статті 50 та до частини третьої статті 101 про скорочення строку надання народним депутатам України законопроекту до другого читання наполовину."], ["ParlaMint-UA_2021-09-23-m0.u20.p1", "Шановні колеги, Комітет Верховної Ради з питань національної безпеки, оборони і розвідки на своєму засіданні визначив, що цей законопроект варто розглядати структурними частинами, а саме визначивши: структурними частинами є статті відповідно до частини третьої статті 119 Конституції України, відповідно до частини другої і третьої статті 45 Конституції України може процедурне рішення розглядати цей законопроект на пленарному засіданні Верховної Ради України по структурних частинах, які визначив Комітет Верховної Ради України з прав людини. У випадку голосування позитивного за ту чи іншу структурну частину відповідна правка вважається схваленою і вона має, оскільки зумовлюючи вирішальний характер по відношенню до інших, інші не розглядаються і на голосування не ставляться."], ["ParlaMint-UA_2021-09-23-m0.u20.p2", "Дякую."]]},
-    {"speech_id": "202109232:20210923:ФедірВолодимировичВеніславський.1969:10", "date": "2021-09-23", "type": "amendment", "amendment_no": 10, "paragraphs": [["ParlaMint-UA_2021-09-23-m0.u50.p1", "Дякую, Руслан Олексійович. Комітет Верховної Ради з питань національної безпеки, оборони та розвідки визначив 13 зумовлюючих, вирішальних поправок, які врахували ті пропозиції народних депутатів України, які покращували цей закон. І перша така поправка, яку комітет Верховної Ради рекомендує вважати вирішальною, зумовлюючою по відношенню до інших, це поправка номер 10 щодо назви статті закону."], ["ParlaMint-UA_2021-09-23-m0.u50.p2", "Суть цієї поправки полягає в тому, що в назві статті закону словосполучник \"або\" – \"економічний або політичний вплив\" – замінити \"та\", тобто поєднати два впливи."], ["ParlaMint-UA_2021-09-23-m0.u50.p3", "Голосування позитивне за цю правку номер 10 означатиме, що Верховна Рада України розглянула і відхилила шляхом голосування правки з 1-ї по 9-у та з 11-ї по 14-у."], ["ParlaMint-UA_2021-09-23-m0.u50.p4", "Дякую."]]},
-    "… 12 more"
-  ],
-  "total_speeches": 14,
-  "next_cursor": null,
-  "source": "parlamint",
-  "transcript_url": "https://www.rada.gov.ua/meeting/stenogr/show/7828.html",
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`get_speech`** (`speech_id: "202109232:20210923:ФедірВолодимировичВеніславський.1969:0"`)
-
-```json
-{
-  "speech": {
-    "speech_id": "202109232:20210923:ФедірВолодимировичВеніславський.1969:0",
-    "date": "2021-09-23",
-    "at": "2021-09-23T12:37:08",
-    "number": "5599",
-    "stage": "R2",
-    "question_id": 202109232,
-    "type": "report",
-    "words": 149,
-    "speaker": "Веніславський Федір Володимирович",
-    "rada_id": 285,
-    "faction": "Слуга народу",
-    "own_votes": {
-      "15540": "for"
-    },
-    "transcript_url": "https://www.rada.gov.ua/meeting/stenogr/show/7828.html",
-    "alignment": "direct",
-    "source": "parlamint"
-  },
-  "paragraphs": [
-    ["ParlaMint-UA_2021-09-23-m0.u6.p1", "Шановні колеги! Оскільки Президент України визнав законопроект 5599 невідкладним, я пропоную прийняти процедурне рішення у Верховній Раді ad hoc, відповідно до частини третьої статті 50 та до частини третьої статті 101 про скорочення строку надання народним депутатам України законопроекту до другого читання наполовину."],
-    ["ParlaMint-UA_2021-09-23-m0.u20.p1", "Шановні колеги, Комітет Верховної Ради з питань національної безпеки, оборони і розвідки на своєму засіданні визначив, що цей законопроект варто розглядати структурними частинами, а саме визначивши: структурними частинами є статті відповідно до частини третьої статті 119 Конституції України, відповідно до частини другої і третьої статті 45 Конституції України може процедурне рішення розглядати цей законопроект на пленарному засіданні Верховної Ради України по структурних частинах, які визначив Комітет Верховної Ради України з прав людини. У випадку голосування позитивного за ту чи іншу структурну частину відповідна правка вважається схваленою і вона має, оскільки зумовлюючи вирішальний характер по відношенню до інших, інші не розглядаються і на голосування не ставляться."],
-    ["ParlaMint-UA_2021-09-23-m0.u20.p2", "Дякую."]
-  ],
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  }
-}
-```
-
-**`get_model_conclusions`** (`bill: "5599", argument_polarity: "con"`; only if served, §10)
-
-```json
-{
-  "warning": "MODEL CONCLUSIONS, NOT FACTS. Read by a local 8B model; no person has measured their quality yet. A stance in a speech is not a vote.",
-  "model": "ollama:qwen3:8b",
-  "prompt_version": "2.0.0",
-  "runs_per_speech": 3,
-  "temperature": 0.7,
-  "analysed_at": "2026-11-17",
-  "filter": {
-    "bill": "5599",
-    "argument_polarity": "con"
-  },
-  "stance_columns": ["label", "target", "runs_agreeing"],
-  "argument_columns": ["claim (model's words)", "quote (verbatim transcript)", "segment_id", "quote_check"],
-  "speeches": [
-    {"speech_id": "20210701183:20210701:ЮліяВолодимирівнаТимошенко.1960:0", "date": "2021-07-01", "stage": "R1", "number": "5599", "speaker": "Тимошенко Юлія Володимирівна", "faction": "Батьківщина", "stance": ["con", "bill", "3/3"], "arguments": [["Цей закон легалізує олігархію.", "І тому, дорогі мої, цей закон це все одно, що легалізувати олігархію тут і, я думаю, що ви всі це розумієте", "ParlaMint-UA_2021-07-01-m1.u116.p2", "exact"], ["Олігархи є значною частиною парламенту і впливають на розглядання закону.", "Частина значна \"Слуг народу\", сформована олігархами, і значна частина цього парламенту", "ParlaMint-UA_2021-07-01-m1.u116.p2", "exact"], ["Покарання, передбачені законом, для олігархів є неправдоподібними.", "Тому що там ті покарання, в лапках, які для цих олігархів передбачили, це смішно, це все одне, що, знаєте, погрозити їм пальцем", "ParlaMint-UA_2021-07-01-m1.u116.p2", "exact"]]},
-    "… 9 more"
-  ],
-  "speeches_matching": 27,
-  "speeches_read": 54,
-  "source": "speech_llm",
-  "data": {
-    "version": "1.0.0+77e5ee5",
-    "built_at": "2026-11-17T14:47:39Z"
-  },
-  "next_cursor": "c10"
-}
-```
-
-**`get_coverage`**
-
-```json
-{
-  "pipeline_version": "1.0.0+77e5ee56de82c1cd3dd501dca601a57fa7c45afa",
-  "built_at": "2026-11-17T14:47:39Z",
-  "snapshots": {
-    "parlamint": "ParlaMint-UA 4.0.1 (7b5549a41ac110e2)",
-    "rada": "Rada open data fetched 2026-10-24 (021809bf2848a575)"
-  },
-  "transcripts": ["2019-08-29", "2023-11-10"],
-  "votes": ["2019-08-29", "2026-10-16"],
-  "convocation": 9,
-  "counts": {
-    "bill_families": 3308,
-    "with_transcripts": 1618,
-    "votes_only": 1690,
-    "deputies": 465,
-    "speeches": 27775,
-    "votes": 22390
-  },
-  "rules": {
-    "faction": "official membership at the moment (mps-trans_fr), never the portal's per-vote code (wrong for 13% before 2023-11)",
-    "times": "Kyiv local time, no offset",
-    "against_faction_majority": "for vs not for among members present; >half; non-affiliated, ties and <5 present not counted"
-  },
-  "model_conclusions": {
-    "served": true,
-    "model": "qwen3:8b (local)",
-    "speeches_read": 401,
-    "bills": 21,
-    "measured_by_a_person": false
-  },
-  "licences": {
-    "parlamint": "CC BY 4.0, ParlaMint-UA 4.0.1, CLARIN.SI http://hdl.handle.net/11356/1900",
-    "rada": "Verkhovna Rada open data, data.rada.gov.ua"
-  },
-  "report_errors": "https://github.com/pflofif/AskAboutRada/issues (label data-error, cite segment_id or vote_event_id)"
-}
-```
+The plan showed here the answers of a prototype of the projection on 5599 (built 2026-11-17). The server replaced it: its answers are checked against the stored pages by `Rada.Mcp.Tests`, their sizes are in [../mcp.md](../mcp.md) §4, and Claude's answers to the questions of §8 are in [../reports/mcp-scenarios.md](../reports/mcp-scenarios.md). The prototype's output is in the history of this file.
 
 ### 9.4 What Claude is told
 
@@ -969,7 +524,7 @@ open data) is in the instructions and in `get_coverage`.
 This is publication: the conclusions of an 8B model about real people, whose quality no person has measured yet (S3 is
 not done), would be available to anyone. Design §4 asks for exactly the safeguards the format of §9 carries (the
 quote, the share of agreeing runs, the label), but it also assumes that the quality is measured and published; for
-5599 it is not yet. The example in §9.3 shows the risk: the model's claim «Зеленський бере участь у зустрічах з
+5599 it is not yet. An example of the risk: the model's claim «Зеленський бере участь у зустрічах з
 олігархами, хоча це суперечить його обіцянкам» is a paraphrase, by the model, of a speaker's sarcasm about a third
 person; the quote is verbatim, but the claim is the model's.
 
@@ -979,7 +534,7 @@ person; the quote is verbatim, but the claim is the model's.
 | 2. Serve them with the label and the agreement share | the full product | an unmeasured reading about real people, citable by anyone |
 | 3. A server setting, `Mcp:ServeModelConclusions`, off by default | the public server matches the site's default; local and demo use can switch it on; turning it on later is a configuration change, not a release | one more setting to test |
 
-**Recommendation: 3, off on the public server until S3 is done and its number is acceptable to the user;** on in the
+**Recommendation: 3, off on the public server until S3 is done and its number is acceptable;** on in the
 local AppHost's demo profile (as `Site:ShowModelConclusions`). When it is off, the tool is not listed at all, and
 `get_coverage` says that the conclusions exist but are not served, and why.
 
@@ -1005,9 +560,9 @@ tool list, every tool on 5599 and 2178, the time with a cold start (after 30 min
 custom connector.
 
 **Scenarios:** the 15 questions of §8; for each, the number of calls, the size of the answers, and whether the answer
-matches the site (the facts checked against `/bills/5599` and the deputy pages). I run them in Claude Code against the
-local server and against the public URL; the user runs them (or a subset) in claude.ai and pastes the answers; I
-compare them with the site. The result goes to `docs/{en,uk}/reports/mcp-scenarios.md`.
+matches the site (the facts checked against `/bills/5599` and the deputy pages). They are run in Claude Code against the
+local server and against the public URL, and by hand (or a subset) in claude.ai; the answers are compared
+with the site. The result goes to `docs/{en,uk}/reports/mcp-scenarios.md`.
 
 ## 12. Place in the project
 
@@ -1017,7 +572,7 @@ compare them with the site. The result goes to `docs/{en,uk}/reports/mcp-scenari
   for Claude users; M6 keeps the embeddings and the hybrid search (they become one more MCP tool, `search_speeches`
   across the convocation) and the bot (which may itself become an MCP client later). A new milestone in the roadmap:
   **"MCP for Claude"** between M3 and M4.
-- **MVP.** S3 stays the user's task and gates the model's conclusions on the public server (§10); the MCP steps 1–9 do
+- **MVP.** S3 stays a manual task and gates the model's conclusions on the public server (§10); the MCP steps 1–9 do
   not depend on it. S8 (a demo without the full data) is partly answered by a public MCP server: anyone can ask Claude
   about 5599 without cloning anything; S8 as a local fresh-clone demo can wait.
 - **Documentation** (both languages, in the commits of the steps): `architecture.md` with the diagram (the `mcp`
@@ -1027,14 +582,14 @@ compare them with the site. The result goes to `docs/{en,uk}/reports/mcp-scenari
   `progress.md`.
 - **Skill:** `rada-deploy` (English, `.claude/skills/rada-deploy/`): deploy, publish data, smoke test, look at the cost,
   tear down; with its row in AGENTS.md and `docs/{en,uk}/skills.md`.
-- **CI/CD:** a decision for the user (D6). Recommended: by hand from the laptop at first, because the data is published
+- **CI/CD:** decision D6 (§14). Recommended: by hand from the laptop at first, because the data is published
   from the local database anyway; GitHub Actions with OIDC federation (no stored keys) for the code later, if it is
   worth it.
 
 ## 13. Steps
 
 One step is one logical commit (code with its tests). Steps marked ☁️ create or change cloud resources and run only
-after the user's separate "yes" for that step.
+after a separate agreement for that step.
 
 | # | Step | Done when | Estimate | Cloud |
 |---|---|---|---|---|
@@ -1048,12 +603,12 @@ after the user's separate "yes" for that step.
 | 8 ✅ | (done 2026-11-28, in step 1) `get_deputy`, `get_deputy_votes` with the filters | tests; questions 5, 6, 13 | 3 h | redeploy |
 | 9 ✅ | (done 2026-11-28, in step 1) `get_speech` (paged) and `search_speeches` (within a family) | tests, including the paging of a long speech; questions 4, 11 | 3 h | redeploy |
 | 10 ✅ | (done 2026-11-28, in step 1) `get_model_conclusions` behind `Mcp:ServeModelConclusions` (off by default; on in the demo profile) | the tool absent when off, present with the warning when on | 2 h | — (stays off in the cloud, D4) |
-| 11 ½ | (local half done 2026-11-28: the 15 questions in Claude Code, [report](../reports/mcp-scenarios.md); the public half waits for steps 3–5) Redeploy; the scenarios of §8 in Claude Code (local and public) and in claude.ai (the user); the Messages API checked once | `docs/{en,uk}/reports/mcp-scenarios.md` committed | 3 h + the user's hour | redeploy |
+| 11 ½ | (local half done 2026-11-28: the 15 questions in Claude Code, [report](../reports/mcp-scenarios.md); the public half waits for steps 3–5) Redeploy; the scenarios of §8 in Claude Code (local and public) and in claude.ai (by hand); the Messages API checked once | `docs/{en,uk}/reports/mcp-scenarios.md` committed | 3 h + an hour by hand | redeploy |
 | 12 ✅ | (done 2026-11-28 for the local part) Documentation and handoff (§12), the plan's steps marked ✅ | both languages; `main` pushed with green tests | 2 h | — |
 
-**Total:** about four or five sessions, plus the user's hour for claude.ai and the user's decisions.
+**Total:** about four or five sessions, plus an hour by hand in claude.ai and the decisions of §14.
 
-## 14. Decisions for the user
+## 14. Decisions
 
 | # | Decision | Recommendation |
 |---|---|---|
@@ -1063,10 +618,10 @@ after the user's separate "yes" for that step.
 | D4 | The model's conclusions on the public server | **A server setting, off on the public server until S3**, on locally (§10) |
 | D5 | Make the site public too | **Not now:** the MCP server only; links to our site appear in answers only when the site is public |
 | D6 | CI/CD | **By hand at first**; GitHub Actions with OIDC later if wanted |
-| D7 | Priority against S3 and S8 | **MCP steps 1–9 in parallel with your S3** (S3 is your 1–2 hours; it unlocks D4); S8 waits |
+| D7 | Priority against S3 and S8 | **MCP steps 1–9 in parallel with S3** (S3 is 1–2 hours of manual review; it unlocks D4); S8 waits |
 
-**Accepted by the user on 2026-11-28** («все приймаю», "I accept everything"): every recommendation above; the
-deployment (steps 3–5) comes later, at the user's word.
+**Accepted on 2026-11-28:** every recommendation above; the deployment (steps 3–5) comes later; its date is not
+decided yet.
 
 ## 15. Limits
 

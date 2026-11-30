@@ -5,7 +5,7 @@ using Rada.Core.Mcp;
 
 namespace Rada.Mcp.Tools;
 
-/// <summary>The check of a draft answer: its quotes and vote numbers against the data (docs/en/plans/plugin.md §5).</summary>
+/// <summary>The check of a draft answer: its quotes and vote numbers against the data (docs/en/plugin.md §3).</summary>
 [McpServerToolType]
 internal sealed class CheckTools(McpData data)
 {

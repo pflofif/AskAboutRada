@@ -6,7 +6,7 @@ namespace Rada.Core.Mcp;
 
 /// <summary>
 /// check_answer: the quotes and the vote numbers of a draft answer against the transcript and the roll calls
-/// (docs/en/plans/plugin.md §5). The model writes the answer; code says whether each quote is verbatim in the paragraph
+/// (docs/en/plugin.md §3). The model writes the answer; code says whether each quote is verbatim in the paragraph
 /// it cites and whether each number is the data's, so that a slip in copying (a row of one vote with the numbers of the
 /// next one) is caught before a person reads it. It checks only what it is given.
 /// </summary>

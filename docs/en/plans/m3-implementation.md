@@ -2,16 +2,16 @@
 
 # M3 — execution plan
 
-> For the agent that continues the work in a new session, and for the user. Written 2026-10-31.
+> Written 2026-10-31.
 > **What** we build and **why** is in [m3-speech-analysis.md](m3-speech-analysis.md) (design, measurements, lessons). The state of the environment, data quirks and pitfalls are in [../progress.md](../progress.md). This document holds **the order of work, the definitions of done and the working practice**. If this document and the design disagree, this one is right; fix the discrepancy in both.
 
 ## 1. Where we are
 
-> 2026-11-27: stage H's run and report are done (2026-11-17); the last gate, the user's manual review of 5599, is now step S3 of the [MVP plan](mvp.md), which is the active plan.
+> 2026-11-27: stage H's run and report are done (2026-11-17); the last gate, the manual review of 5599, is now step S3 of the [MVP plan](mvp.md), which is the active plan.
 >
-> Updated 2026-11-01, session 2: stages **D, E, F, G are done**. Stage **H** is left (the M3 set overnight, the report); before it, the prompt edit about quotes (stage A, caveat; draft7 is being measured).
+> Updated 2026-11-01: stages **D, E, F, G are done**. Stage **H** is left (the M3 set overnight, the report); before it, the prompt edit about quotes (stage A, caveat; draft7 is being measured).
 >
-> 2026-10-31, session 1: stages **A, B, C**.
+> 2026-10-31: stages **A, B, C**.
 
 - **M2 is done** and checked in a browser (`tools/screenshots.cs`).
 - **Prompt v1 is assembled** (stage A): draft 1 + the `claim` style + procedural speeches + irony — `research/spikes/m3_local_llm.py --prompt draft6`; the text is in design §5, the numbers for each edit in design §1. The edit «Предмет позиції: закон № N» ("Subject of the stance: law No. N") for cancellations was measured and **not accepted**. On 92 speeches: valid output 92 / 92, **rejected quotes 6.0 %, above the 5 % gate** (the first draft: 3.9 %); open until stage H.
@@ -27,9 +27,9 @@
 
 | Decision | Source |
 |---|---|
-| **Only local models through Ollama, $0.** No cloud SDKs or keys; `IChatClient` stays as the abstraction | user, 2026-10-31 |
-| Claude in the session is an assistant (code, prompt debugging, error analysis, reading small samples as a reference point), **not an analyser in the pipeline**; never edit the model's answers by hand, only the prompt or the code, followed by a rerun | user, 2026-10-31 |
-| Gold sets (G1, G2, G2b, G4) are labelled by a person | AGENTS.md, user |
+| **Only local models through Ollama, $0.** No cloud SDKs or keys; `IChatClient` stays as the abstraction | decided 2026-10-31 |
+| Claude is an assistant (code, prompt debugging, error analysis, reading small samples as a reference point), **not an analyser in the pipeline**; never edit the model's answers by hand, only the prompt or the code, followed by a rerun | decided 2026-10-31 |
+| Gold sets (G1, G2, G2b, G4) are labelled by a person | AGENTS.md |
 | Model `qwen3:8b`, `think: false`, context 4,096 (longer speeches: 8,192) | measurement |
 | The prompt is in Ukrainian; arguments are generated before the stance; `target ∈ {bill, procedure, other_bill}` — **do not rename** `bill` | design §5–6, quick test |
 | **Prompt v1 = `draft6`** (design §5); the user message as in draft 1 (`AnalysisInput`) | stage A, 2026-10-31 |
@@ -37,23 +37,23 @@
 | Resolution cancelling the decision: the stance is towards **the law itself**; the sign relative to the vote comes from polarity −1 in code; the input has **no** separate «Предмет позиції» ("Subject of the stance") line, since it changed nothing (8 / 10 both with and without it) | measurement (89 % / 11 %), stage A |
 | Speeches over 1,500 words are skipped in v1 (`skipped: too_long`, 60 of them) | design §4 |
 | Analysis tables have **no FK** to `speeches` / `segments`; cache by `input_hash` | design §8–9 |
-| **k = 3 at T = 0.7** for the M3 set, an overnight run | user, 2026-10-31 |
-| The model's conclusions on the site until M4 sit behind the `Site:ShowModelConclusions` flag, **off by default** | user, 2026-10-31 |
-| `aspire.config.json` is committed in a separate commit | user, 2026-10-31 |
+| **k = 3 at T = 0.7** for the M3 set, an overnight run | decided 2026-10-31 |
+| The model's conclusions on the site until M4 sit behind the `Site:ShowModelConclusions` flag, **off by default** | decided 2026-10-31 |
+| `aspire.config.json` is committed in a separate commit | decided 2026-10-31 |
 | The Ollama client is our own `OllamaChatClient` over `IChatClient` from `Microsoft.Extensions.AI.Abstractions` (already in the build through Aspire), **without** `OllamaSharp` and `Microsoft.Extensions.AI`: nothing to download, and it sends exactly what was measured in the spike. Reversible: another client can stand behind the same `IChatClient` | Claude, 2026-11-01 (design §3) |
 | Output still invalid after the repair attempt is final for its cache key (a rerun does not repeat it); `error` is repeated | Claude, 2026-11-01 (design §8) |
 
 ## 3. Stages
 
-Each stage is logical commits with tests; at the end of a stage, a short report to the user with numbers. Proposed split into sessions: **session 1 — A, B, C**; session 2 — D, E, F; session 3 — G, H. End a session with `docs/en/progress.md` and this document updated, even if the stage is not finished.
+Each stage is logical commits with tests; at the end of a stage, a short report with numbers. Work stops only with `docs/en/progress.md` and this document updated, even if the stage is not finished.
 
 ### A. Prompt v1 (spike, $0) — ✅ with a caveat, 2026-10-31
 
-> **Done:** v1 = `draft6` (edits 1, 2, 4 accepted, 3 not); the numbers are in design §1, the text in §5. **Caveat:** on 92 speeches validity is 100 %, but rejected quotes are 6.0 % (the first draft: 3.9 %): the ≤ 5 % gate is not passed; the likely cause is the `claim` edit. Check and fix before stage H (design §1, "What next"). 2026-11-01: the cause is the `claim` edit (the model skips words inside the quote); an edit about the quote (draft7) was measured and **not accepted**: `not_found` did not decrease, the labels got worse; the next options are in design §1. The doubtful edits (2, 3) were checked with three runs at T = 0.7 only on the speeches where the drafts disagreed or that the edit targets (9 and 10 speeches), not on all 30, which is ten times cheaper. The user can review Claude's reading (10 of 30) if they want.
+> **Done:** v1 = `draft6` (edits 1, 2, 4 accepted, 3 not); the numbers are in design §1, the text in §5. **Caveat:** on 92 speeches validity is 100 %, but rejected quotes are 6.0 % (the first draft: 3.9 %): the ≤ 5 % gate is not passed; the likely cause is the `claim` edit. Check and fix before stage H (design §1, "What next"). 2026-11-01: the cause is the `claim` edit (the model skips words inside the quote); an edit about the quote (draft7) was measured and **not accepted**: `not_found` did not decrease, the labels got worse; the next options are in design §1. The doubtful edits (2, 3) were checked with three runs at T = 0.7 only on the speeches where the drafts disagreed or that the edit targets (9 and 10 speeches), not on all 30, which is ten times cheaper. Claude's reading (10 of 30) can optionally be reviewed by a person.
 
 **Goal:** assemble prompt v1 from the first draft, one edit at a time, each one measured.
 
-1. Reproduce the baseline for comparison: sample → `sample.json` (commands in section 5), a run with `--prompt draft1 --ids research/spikes/m3_quick_test/ids30.txt`. The results of the 2026-10-24 session lie in a temporary folder and may disappear; it is easier to rerun (≈ 15 min).
+1. Reproduce the baseline for comparison: sample → `sample.json` (commands in section 5), a run with `--prompt draft1 --ids research/spikes/m3_quick_test/ids30.txt`. The 2026-10-24 results lie in a temporary folder and may disappear; it is easier to rerun (≈ 15 min).
 2. Add drafts 3, 4, … to the spike as new `--prompt` options (do not change the existing ones: their hashes are cited in the design). Each next draft = the previous best + **one** edit, in this order:
    1. the `claim` style from draft 2 (impersonal, without «Промовець…» ("The speaker…"), only what is said in the quoted paragraph);
    2. examples of procedural speeches for `target = procedure` (the Rules of Procedure, the order of consideration, removing the chair, «прошу поставити на голосування» ("please put it to a vote")); the most important edit: right now the model recognises 1 procedural speech of 6;
@@ -62,7 +62,7 @@ Each stage is logical commits with tests; at the end of a stage, a short report 
 3. For each edit, `compare.py` against the reading. **Acceptance rule:** label agreement (pro / con / other) does not drop, pro ↔ con errors do not increase, and what the edit targets is fixed. A difference of 1–2 speeches is the noise of a single run; if the result is doubtful, 3 runs at T = 0.7.
 4. Run the final draft on all 92 speeches of the sample and make sure that validity ≥ 99 % and rejected ≤ 5 % have not got worse.
 
-**Done when:** the text of v1 and its hash are in design §5, the numbers of all edits in design §1, the spike and `docs/en/research-spikes.md` are updated. If the user wishes, they review 10 of the 30 speeches to compare Claude's reading with their own.
+**Done when:** the text of v1 and its hash are in design §5, the numbers of all edits in design §1, the spike and `docs/en/research-spikes.md` are updated. Optionally, a person reviews 10 of the 30 speeches to compare Claude's reading with their own.
 
 > Stage A comes **before** stage B: fixing the linking will change the `speech_id` of speeches about amendments (the `speech_id` contains the amendment number), and 5 ids in `ids30.txt` will stop existing. After B, update them (lines 13–17; lines 14–17 are marked `data_error` in the reading, because they talk about a different amendment from the one they are linked to).
 
@@ -103,7 +103,7 @@ No packages and no models. Per design §4, §7, §11:
 
 > **Done:** commit `3100c25`. The network was not needed: `IChatClient` comes from `Microsoft.Extensions.AI.Abstractions` 10.5.2, which was already in the build; the Ollama client is our own (decision in section 2, design §3). The prompt and schema were exported from the spike by a script; a test recomputes the spike's hash `a87bebad693fc232` from them. `AnalysisJson` now rejects missing and `null` required fields (otherwise a `null` would reach a `NOT NULL` in the database); such output goes to repair. 28 tests: hash and schema against the C# types, one repair attempt with the error text, `invalid` without output, `error` without repair, cancellation is not recorded as `error`, call parameters, the request body to Ollama, the model's share in VRAM.
 
-Packages `Microsoft.Extensions.AI` and `OllamaSharp` (network: tell the user what and why; NuGet audit must pass; versions in `Directory.Packages.props`). A new project and the test project `tests/Rada.Analysis.Tests` in `AskAboutRada.slnx`. Prompt v1 is an embedded resource with a version; `PromptCatalog` computes the hash; `SpeechAnalyzer` makes the call with a schema from the types, one repair attempt, statuses `ok` / `invalid` / `error`; limits on calls and time. **Tests** with a fake `IChatClient` (design §13). The real model is never called in tests.
+Packages `Microsoft.Extensions.AI` and `OllamaSharp` (network: explain what and why before downloading; NuGet audit must pass; versions in `Directory.Packages.props`). A new project and the test project `tests/Rada.Analysis.Tests` in `AskAboutRada.slnx`. Prompt v1 is an embedded resource with a version; `PromptCatalog` computes the hash; `SpeechAnalyzer` makes the call with a schema from the types, one repair attempt, statuses `ok` / `invalid` / `error`; limits on calls and time. **Tests** with a fake `IChatClient` (design §13). The real model is never called in tests.
 
 ### F. The `analyze` and `verify-quotes` commands — ✅ 2026-11-01
 
@@ -124,18 +124,18 @@ Per design §10. **Speech selection:** besides `speech_type` and ≤ 1,500 words
 
 ### H. The M3 set and the report
 
-A run of the M3 set (421 speeches, k as the user decides) **overnight**, in the background with a log. A «Аналіз промов» ("Speech analysis") section in `report`; the report `eval/reports/<date>-<sha>-<prompt>-<model>-t<T>.md` (design §14); `export-review`, a CSV for the user's manual review of 5599. Update `docs/en/running.md`, `docs/en/roadmap.md` and `docs/en/progress.md`.
+A run of the M3 set (421 speeches, k as decided) **overnight**, in the background with a log. A «Аналіз промов» ("Speech analysis") section in `report`; the report `eval/reports/<date>-<sha>-<prompt>-<model>-t<T>.md` (design §14); `export-review`, a CSV for the manual review of 5599. Update `docs/en/running.md`, `docs/en/roadmap.md` and `docs/en/progress.md`.
 
-> **Code done 2026-11-16** (before the run): the «Аналіз промов» ("Speech analysis") section in `report`, the `analysis-report` command (a configuration's report in `eval/reports/`), the `export-review` command (a CSV in `eval/review/`, instructions in `docs/en/manual-review.md`); checked on real analyses of 5599 at T = 0 (54 speeches, 1.4 % rejected), tests on the fixtures. Left: the run of the M3 set, `analysis-report` and `export-review` for its configuration, the user's review of 5599.
+> **Code done 2026-11-16** (before the run): the «Аналіз промов» ("Speech analysis") section in `report`, the `analysis-report` command (a configuration's report in `eval/reports/`), the `export-review` command (a CSV in `eval/review/`, instructions in `docs/en/manual-review.md`); checked on real analyses of 5599 at T = 0 (54 speeches, 1.4 % rejected), tests on the fixtures. Left: the run of the M3 set, `analysis-report` and `export-review` for its configuration, the manual review of 5599.
 >
 > **Prompt v2 and the run, 2026-11-16.** Before the run, prompt v2 = draft8 was accepted (design §1, §5): `speech-analysis.v2`, `PromptCatalog.Current`; v1 stays in the catalogue for its own runs. The M3 set (`analyze --set m3 --runs 3 --temperature 0.7`, 1,203 calls) was started the same evening from a published Release build; the log is `data/logs/analyze-m3-2026-11-16.log`.
 >
-> **Run finished 2026-11-17** (stopped at 587 / 1,203 and resumed without loss): 0 % invalid, 4.3 % of quotes rejected, so the automatic gates are passed; `materialize` (401 analyses on the pages), the report `eval/reports/en/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md`, the review CSV `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv`, `report`. Numbers and flaws: design §1. **The user's manual review of 5599 is left.**
+> **Run finished 2026-11-17** (stopped at 587 / 1,203 and resumed without loss): 0 % invalid, 4.3 % of quotes rejected, so the automatic gates are passed; `materialize` (401 analyses on the pages), the report `eval/reports/en/2026-11-17-77e5ee5-speech-analysis-v2-qwen3-8b-t0.7.md`, the review CSV `eval/review/5599-speech-analysis-v2-qwen3-8b-t0.7.csv`, `report`. Numbers and flaws: design §1. **The manual review of 5599 is left.**
 
 ## 4. M3 gates
 
 - invalid output ≤ 1 %, `rejected` ≤ 5 % on the M3 set;
-- manual review of 5599 **by the user**: no gross errors;
+- manual review of 5599 **by a person**: no gross errors;
 - a rerun of `analyze` makes 0 calls; a rerun of `debates` loses no analyses;
 - a report in `eval/reports/`; all tests green, no warnings.
 
@@ -167,14 +167,14 @@ python -I -X utf8 research/spikes/m3_quick_test/compare.py research/spikes/m3_qu
 
 **Pitfalls** (in detail: `docs/en/progress.md` §5): in Git Bash, `MSYS_NO_PATHCONV=1` for `/bills/…` paths; a heredoc decodes `\n` and ` `, so make edits with escape sequences through Edit; do not build while `Rada.Api.dll` / `Rada.Web.dll` are running; after editing `app.css`, rebuild the site; do not edit applied migrations.
 
-**Network:** only for what is not available locally, and with an explanation of why (NuGet packages in stage E; Ollama models only with the user's consent: each one is gigabytes).
+**Network:** only for what is not available locally, and with an explanation of why (NuGet packages in stage E; Ollama models only when agreed in advance: each one is gigabytes).
 
 ## 6. Risks
 
 | Risk | What we do |
 |---|---|
 | The quality ceiling of an 8B model (procedural speeches, sarcasm, speculation in `claim`) | measured prompt edits (stage A); a rule in code for `target`; conclusions on the site behind a flag; accuracy on G2 in M4 |
-| Claude's reading is not a gold set | for debugging only; the user checks a sample; G2 is labelled by a person |
+| Claude's reading is not a gold set | for debugging only; a sample is checked and G2 is labelled by a person |
 | The amendment linking fix (stage B) will affect other speeches too | report all changes with before and after numbers; the 5599 fixtures as a regression test |
 | The GPU is busy with other programs / sleep | a VRAM check before starting, resuming from where it stopped. On 2026-10-31 a game client, Overwolf and WebView held ≈ 750 MiB: the model was 76–78 % in VRAM, 11–15 tokens/s instead of 27.5, ≈ 40 s per speech |
 | The full corpus locally takes ≈ 5 days at k = 1 | not in M3; a decision for M5 (k = 1 for all and k = 3 only for doubtful ones) |

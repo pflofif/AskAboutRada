@@ -5,8 +5,8 @@
 > 2026-11-30. `claude plugin eval` (Claude Code 2.1.332) прогнав 17 кейсів з `plugins/askaboutrada/evals/` проти
 > плагіна 0.1.0 на коміті `39b8ee1`, по одному разу, без гілки без плагіна (без плагіна немає даних), зі справжнім
 > MCP-сервером (`--mocks off`): `Rada.Mcp` з `aspire run --launch-profile demo` над повною базою, тому
-> `get_model_conclusions` був доступний. Модель, яку перевіряли: claude-opus-5-5. План — [../plans/plugin.md](../plans/plugin.md),
-> плагін — [../plugin.md](../plugin.md); прогін тих самих 15 питань через голий конектор —
+> `get_model_conclusions` був доступний. Модель, яку перевіряли: claude-opus-5-5. Плагін:
+> [../plugin.md](../plugin.md); прогін тих самих 15 питань через голий конектор —
 > [mcp-scenarios.md](mcp-scenarios.md).
 
 ## 1. Підсумок

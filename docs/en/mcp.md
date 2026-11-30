@@ -47,7 +47,7 @@ dotnet run --project src/Rada.Mcp                      # http://localhost:5300/m
 | `get_speech` | One speech in full, paragraph by paragraph | `speech_id`, `cursor` |
 | `get_coverage` | Sources, versions, period, counts, rules, licences, where to report an error | — |
 | `get_model_conclusions` | The model's reading of speeches, with the warning; offered only when switched on (§5) | `bill`, `stage`, `speaker_rada_id`, `stance`, `argument_polarity`, `cursor` |
-| `check_answer` | Whether the quotes and vote numbers of a draft answer are the data's: each quote verbatim in the paragraph it cites, each number (the totals, a faction's, a deputy's choice) as in the roll call; for every item that differs, the transcript's words and the data's numbers ([plans/plugin.md](plans/plugin.md) §5) | `quotes` (`segment_id`, `text`), `votes` (`vote_event_id`, `for` … `absent`, `faction`, `rada_id`, `choice`) |
+| `check_answer` | Whether the quotes and vote numbers of a draft answer are the data's: each quote verbatim in the paragraph it cites, each number (the totals, a faction's, a deputy's choice) as in the roll call; for every item that differs, the transcript's words and the data's numbers ([plugin.md](plugin.md) §3) | `quotes` (`segment_id`, `text`), `votes` (`vote_event_id`, `for` … `absent`, `faction`, `rada_id`, `choice`) |
 
 Every tool is annotated read-only, idempotent, not destructive and closed-world, with a title. The descriptions repeat
 the rules that concern each tool, because a client may not show the server's instructions to the model

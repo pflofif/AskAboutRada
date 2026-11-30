@@ -29,6 +29,7 @@
 | `eval/gold/` | Ручні еталонні набори; шаблони дає `sample-gold` |
 | `eval/review/` | Оцінки людиною аналізу моделі (`export-review`), наприклад ворота M3 на 5599 |
 | `eval/reports/` | Звіти оцінки конфігурацій аналізу (`analysis-report`), в `en/` і `uk/`; зміна промпту йде з новим звітом |
+| `eval/mcp-scenarios/` | Відповіді Claude Code на питання плану MCP, вихід моделі в одному примірнику (звіт — `docs/{en,uk}/reports/mcp-scenarios.md`) |
 | `docs/en/`, `docs/uk/` | Документація, те саме дерево й ті самі назви файлів у кожній мові (див. «Мови»); у `reports/` — згенеровані звіти, закомічені в git (`data-quality.md`, `web-performance.md`); у `docs/images/` — знімки екрана |
 | `research/spikes/` | Одноразові Python-скрипти, що дали цифри в документах дизайну (`docs/uk/data.md`, `docs/uk/design.md`), — не продакшн-код; їхній опис — `docs/uk/research-spikes.md` |
 | `data/` | Не в git: `parlamint/`, `rada/`, `manifest.json`, `review/*.csv` |
