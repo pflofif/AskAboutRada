@@ -1,0 +1,18 @@
+{
+  "name": "askaboutrada",
+  "owner": {
+    "name": "Bohdan Vivchar",
+    "url": "https://github.com/pflofif"
+  },
+  "metadata": {
+    "description": "AskAboutRada: how Ukraine's Verkhovna Rada debated and voted on bills, for Claude."
+  },
+  "plugins": [
+    {
+      "name": "askaboutrada",
+      "source": "./plugins/askaboutrada",
+      "description": "Ask how Ukraine's Verkhovna Rada debated and voted on bills: facts with sources, quotes and vote numbers checked against the data.",
+      "category": "research"
+    }
+  ]
+}

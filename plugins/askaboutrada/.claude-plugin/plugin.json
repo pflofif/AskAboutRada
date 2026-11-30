@@ -1,0 +1,13 @@
+{
+  "name": "askaboutrada",
+  "version": "0.1.0",
+  "description": "Ask how Ukraine's Verkhovna Rada debated and voted on bills: facts with sources from the transcripts and roll calls, with every quote and vote number checked against the data before it reaches the chat.",
+  "author": {
+    "name": "Bohdan Vivchar",
+    "url": "https://github.com/pflofif"
+  },
+  "homepage": "https://github.com/pflofif/AskAboutRada/blob/main/docs/en/plugin.md",
+  "repository": "https://github.com/pflofif/AskAboutRada",
+  "license": "MIT",
+  "keywords": ["verkhovna-rada", "ukraine", "parliament", "votes", "transcripts", "parlamint", "mcp"]
+}

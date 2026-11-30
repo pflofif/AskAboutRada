@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rada": {
+      "type": "http",
+      "url": "${ASKABOUTRADA_MCP_URL:-http://localhost:5300/mcp}"
+    }
+  }
+}

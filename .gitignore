@@ -23,3 +23,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 .idea/
+
+# Results of `claude plugin eval` (the report lives in docs/{en,uk}/reports/plugin-evals.md)
+/plugins/askaboutrada/evals/results/
