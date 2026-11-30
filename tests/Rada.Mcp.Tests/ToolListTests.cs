@@ -6,7 +6,7 @@ public sealed class ToolListTests(McpFixture fixture)
 {
     private static readonly string[] FactTools =
     [
-        "get_bill", "get_coverage", "get_debate", "get_deputy", "get_deputy_votes", "get_speech", "get_vote", "search_bills", "search_deputies", "search_speeches",
+        "check_answer", "get_bill", "get_coverage", "get_debate", "get_deputy", "get_deputy_votes", "get_speech", "get_vote", "search_bills", "search_deputies", "search_speeches",
     ];
 
     [Fact]

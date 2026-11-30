@@ -72,8 +72,15 @@ public static class McpTerms
         return plus >= 0 && pipelineVersion.Length > plus + 8 ? pipelineVersion[..(plus + 8)] : pipelineVersion;
     }
 
+    /// <summary>
+    /// The version of the answers' contract that a client's instructions (the plugin's skill, plugins/askaboutrada) are
+    /// written for, stated in every answer. Raised when a tool or a field they rely on is renamed or removed, or when
+    /// they come to rely on a new tool. 1: check_answer.
+    /// </summary>
+    public const int Contract = 1;
+
     public static DataStamp Stamp(string? pipelineVersion, DateTimeOffset? builtAt) =>
-        new(ShortVersion(pipelineVersion), builtAt?.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture));
+        new(ShortVersion(pipelineVersion), builtAt?.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture), Contract);
 
     /// <summary>The short names of a page's factions by code.</summary>
     public static IReadOnlyDictionary<int, string> FactionNames(IEnumerable<FactionInfo> factions) =>

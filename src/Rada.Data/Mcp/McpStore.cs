@@ -250,6 +250,35 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
         return paragraphs;
     }
 
+    /// <summary>
+    /// For each of <paramref name="segmentIds"/> that exists, every paragraph of the speech (the utterance) it belongs
+    /// to, in order: where check_answer looks for a quote that is not in the paragraph cited for it.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<string, IReadOnlyList<ParagraphText>>> GetSpeechParagraphsAsync(IReadOnlyList<string> segmentIds, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = Sql.Command(connection, """
+            SELECT c.segment_id, g.segment_id, g.text
+            FROM segments c JOIN segments g ON g.utterance_id = c.utterance_id
+            WHERE c.segment_id = ANY($1)
+            ORDER BY c.segment_id, g.ord
+            """, (object)segmentIds.ToArray());
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var speeches = new Dictionary<string, List<ParagraphText>>(StringComparer.Ordinal);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var cited = reader.GetString(0);
+            if (!speeches.TryGetValue(cited, out var paragraphs))
+            {
+                speeches[cited] = paragraphs = [];
+            }
+
+            paragraphs.Add(new ParagraphText(reader.GetString(1), reader.GetString(2), []));
+        }
+
+        return speeches.ToDictionary(s => s.Key, s => (IReadOnlyList<ParagraphText>)s.Value, StringComparer.Ordinal);
+    }
+
     /// <summary>What the pages were built from and the period they cover.</summary>
     public async Task<McpDataInfo> GetDataInfoAsync(CancellationToken cancellationToken)
     {

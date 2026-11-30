@@ -10,7 +10,8 @@ namespace Rada.Core.Mcp;
 /// <summary>Which build of the data an answer comes from, so that it can be cited and reproduced.</summary>
 /// <param name="Version">The pipeline version that built the pages, with the commit cut to seven characters.</param>
 /// <param name="BuiltAt">When the pages were built, UTC.</param>
-public sealed record DataStamp(string Version, string? BuiltAt);
+/// <param name="Contract">The version of the answers' contract (<see cref="McpTerms.Contract"/>), which a client's instructions are written for.</param>
+public sealed record DataStamp(string Version, string? BuiltAt, int Contract);
 
 /// <summary>A table: the column names once, then the rows as arrays in the same order.</summary>
 public sealed record McpTable(IReadOnlyList<string> Columns, IReadOnlyList<IReadOnlyList<object?>> Rows, string? Source = null);
@@ -344,3 +345,58 @@ public sealed record CoverageAnswer(
 /// <param name="Served">Whether get_model_conclusions is offered by this server.</param>
 /// <param name="SpeechesRead">Speeches with a valid analysis on the pages.</param>
 public sealed record ModelConclusionsCoverage(bool Served, string What, IReadOnlyList<string> Models, int SpeechesRead, int Bills, bool MeasuredByAPerson, string? Why = null);
+
+// ── check_answer ─────────────────────────────────────────────────────────────
+
+/// <summary>A quotation of a draft answer: the words inside the quotation marks and the paragraph cited for them.</summary>
+/// <param name="Text">The quoted words as the answer writes them; an ellipsis marks words left out.</param>
+public sealed record QuoteClaim(string SegmentId, string Text);
+
+/// <summary>
+/// The numbers a draft answer states about one vote: its totals, one faction's numbers (<paramref name="Faction"/>),
+/// or one deputy's choice (<paramref name="RadaId"/> with <paramref name="Choice"/>). Only the numbers given are checked.
+/// </summary>
+/// <param name="Choice">for | against | abstain | not_voting | absent.</param>
+public sealed record VoteClaim(
+    int VoteEventId,
+    string? Faction = null,
+    int? RadaId = null,
+    int? For = null,
+    int? Against = null,
+    int? Abstain = null,
+    int? NotVoting = null,
+    int? Absent = null,
+    string? Choice = null);
+
+/// <param name="AllMatch">Every quote is verbatim in the paragraph it cites and every number is the data's.</param>
+/// <param name="Checked">Quotes and votes checked.</param>
+/// <param name="Problems">Quotes and votes to fix before the answer is shown.</param>
+public sealed record CheckAnswer(
+    bool AllMatch,
+    int Checked,
+    int Problems,
+    IReadOnlyList<QuoteVerdict> Quotes,
+    IReadOnlyList<VoteVerdict> Votes,
+    IReadOnlyList<string> ResultColumns,
+    string Next,
+    DataStamp Data);
+
+/// <param name="Verdict">verbatim | verbatim_in_another_paragraph | not_verbatim | paragraph_not_found | empty.</param>
+/// <param name="SegmentIdFound">The paragraph of the same speech that has the words, when it is not the cited one: cite it instead.</param>
+/// <param name="Transcript">The transcript's own words nearest to a quote that is close but not verbatim: quote these instead.</param>
+public sealed record QuoteVerdict(string SegmentId, string Verdict, string? SegmentIdFound = null, string? Transcript = null);
+
+/// <param name="Verdict">match | mismatch | vote_not_found | faction_not_found | not_in_roll_call | nothing_to_check.</param>
+/// <param name="Wrong">The numbers that differ from the data, by their names in result_columns, or choice.</param>
+/// <param name="Result">The data's numbers in the order of result_columns: the vote's, or the faction's.</param>
+/// <param name="Choice">The deputy's choice in the roll call.</param>
+/// <param name="Factions">The factions of the vote, by the names the tools use, when the one given was not found.</param>
+public sealed record VoteVerdict(
+    int VoteEventId,
+    string Verdict,
+    string? Faction = null,
+    int? RadaId = null,
+    IReadOnlyList<string>? Wrong = null,
+    IReadOnlyList<int?>? Result = null,
+    string? Choice = null,
+    IReadOnlyList<string>? Factions = null);

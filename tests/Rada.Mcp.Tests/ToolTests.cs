@@ -2,6 +2,7 @@ using System.Text.Json;
 using ModelContextProtocol.Client;
 using Npgsql;
 using Rada.Core.Mcp;
+using Rada.Core.OpenData;
 using Rada.Core.Pages;
 using Rada.Core.Votes;
 using Rada.Data.Mcp;
@@ -27,7 +28,7 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
 
         var answer = await CallAsync("get_bill", new() { ["number"] = "5599" });
 
-        Assert.False(answer.IsError);
+        Assert.False(answer.IsError, answer.Text);
         var debates = answer.Json.GetProperty("debates").GetProperty("rows");
         Assert.Equal(page.Stages.Count, debates.GetArrayLength());
         var r1 = debates.EnumerateArray().Single(d => d.GetProperty("stage").GetString() == "R1");
@@ -151,7 +152,7 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
     {
         var answer = await CallAsync("get_debate", new() { ["number"] = "5599" });
 
-        Assert.False(answer.IsError);
+        Assert.False(answer.IsError, answer.Text);
         Assert.False(answer.Json.TryGetProperty("debate", out _));
         Assert.True(answer.Json.GetProperty("matches").GetArrayLength() >= 2);
     }
@@ -390,7 +391,7 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
         var answer = ToolAnswer.Of(await client.CallToolAsync("get_model_conclusions", new Dictionary<string, object?> { ["bill"] = "5599" }));
         var coverage = ToolAnswer.Of(await client.CallToolAsync("get_coverage", new Dictionary<string, object?>()));
 
-        Assert.False(answer.IsError);
+        Assert.False(answer.IsError, answer.Text);
         Assert.StartsWith("MODEL CONCLUSIONS, NOT FACTS", answer.Json.GetProperty("warning").GetString(), StringComparison.Ordinal);
         Assert.Equal("speech_llm", answer.Json.GetProperty("source").GetString());
         Assert.True(answer.Json.GetProperty("speeches_read").GetInt32() > 0);
@@ -411,6 +412,78 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
             Assert.DoesNotContain("speech_llm", answer.Text, StringComparison.Ordinal);
             Assert.DoesNotContain("\"stance\"", answer.Text, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    public async Task Check_answer_passes_the_datas_own_quote_and_numbers_and_names_each_slip()
+    {
+        var (segmentId, text) = await LongSegmentAsync();
+        var quote = string.Join(' ', text.Split(' ')[1..9]);
+        var vote = (await CallAsync("get_vote", new() { ["vote_event_id"] = 15540 })).Json;
+        var total = vote.GetProperty("vote").GetProperty("result").EnumerateArray().Select(n => n.GetInt32()).ToArray();
+        var servant = vote.GetProperty("by_faction").GetProperty("Слуга народу").GetProperty("result")[0].GetInt32();
+        var buimister = VoteChoice.Name((await RollCallAsync(15540)).Single(r => r.RadaId == 200).Choice);
+
+        var answer = await CallAsync("check_answer", new()
+        {
+            ["quotes"] = new object[]
+            {
+                new Dictionary<string, object?> { ["segment_id"] = segmentId, ["text"] = $"«{quote}»" },
+                new Dictionary<string, object?> { ["segment_id"] = segmentId, ["text"] = quote + " і ще слова, яких не було" },
+            },
+            ["votes"] = new object[]
+            {
+                new Dictionary<string, object?> { ["vote_event_id"] = 15540, ["for"] = total[0], ["against"] = total[1] },
+                new Dictionary<string, object?> { ["vote_event_id"] = 15540, ["faction"] = "«Слуга народу»", ["for"] = servant - 1 },
+                new Dictionary<string, object?> { ["vote_event_id"] = 15540, ["rada_id"] = 200, ["choice"] = buimister },
+                new Dictionary<string, object?> { ["vote_event_id"] = 999_999, ["for"] = 1 },
+            },
+        });
+
+        Assert.False(answer.IsError, answer.Text);
+        Assert.False(answer.Json.GetProperty("all_match").GetBoolean());
+        Assert.Equal(3, answer.Json.GetProperty("problems").GetInt32());
+        Assert.Equal(["verbatim", "not_verbatim"], answer.Json.GetProperty("quotes").EnumerateArray().Select(q => q.GetProperty("verdict").GetString()));
+        var votes = answer.Json.GetProperty("votes").EnumerateArray().ToList();
+        Assert.Equal(["match", "mismatch", "match", "vote_not_found"], votes.Select(v => v.GetProperty("verdict").GetString()));
+        Assert.Equal(servant, votes[1].GetProperty("result")[0].GetInt32());
+        Assert.Equal(McpTerms.Contract, answer.Json.GetProperty("data").GetProperty("contract").GetInt32());
+    }
+
+    [Fact]
+    public async Task Check_answer_finds_a_quote_in_another_paragraph_of_the_same_speech()
+    {
+        var (segmentId, text) = await LongSegmentAsync();
+        var other = await OtherParagraphAsync(segmentId);
+
+        var answer = await CallAsync("check_answer", new()
+        {
+            ["quotes"] = new object[] { new Dictionary<string, object?> { ["segment_id"] = other, ["text"] = string.Join(' ', text.Split(' ')[..6]) } },
+        });
+
+        var verdict = answer.Json.GetProperty("quotes")[0];
+        Assert.Equal("verbatim_in_another_paragraph", verdict.GetProperty("verdict").GetString());
+        Assert.Equal(segmentId, verdict.GetProperty("segment_id_found").GetString());
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"votes":[{"vote_event_id":15540,"rada_id":200,"choice":"maybe"}]}""")]
+    [InlineData("""{"quotes":[{"segment_id":"x","text":""}]}""")]
+    public async Task Check_answer_with_nothing_to_check_or_a_bad_item_is_answered_with_a_hint(string arguments)
+    {
+        var answer = await CallAsync("check_answer", JsonSerializer.Deserialize<Dictionary<string, object?>>(arguments)!);
+
+        Assert.True(answer.IsError);
+        Assert.Equal("invalid_argument", answer.Json.GetProperty("error").GetString());
+    }
+
+    [Fact]
+    public async Task Every_answer_states_the_contract_the_plugin_is_written_for()
+    {
+        var answer = await CallAsync("get_bill", new() { ["number"] = "5599" });
+
+        Assert.Equal(McpTerms.Contract, answer.Json.GetProperty("data").GetProperty("contract").GetInt32());
     }
 
     [Fact]
@@ -435,6 +508,30 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
 
     private async Task<IReadOnlyList<RollCallEntry>> RollCallAsync(int voteEventId) =>
         (await new McpStore(fixture.Database).GetVoteAsync(voteEventId, CancellationToken.None))!.RollCall;
+
+    /// <summary>A paragraph of the second reading of 5599 long enough to quote from, in a speech of several paragraphs.</summary>
+    private async Task<(string SegmentId, string Text)> LongSegmentAsync()
+    {
+        await using var command = fixture.Database.CreateCommand("""
+            SELECT g.segment_id, g.text FROM segments g
+            WHERE g.segment_id LIKE 'ParlaMint-UA_2021-09-23%' AND length(g.text) > 300
+              AND (SELECT count(*) FROM segments o WHERE o.utterance_id = g.utterance_id) > 1
+            ORDER BY g.segment_id LIMIT 1
+            """);
+        await using var reader = await command.ExecuteReaderAsync();
+        Assert.True(await reader.ReadAsync());
+        return (reader.GetString(0), reader.GetString(1));
+    }
+
+    private async Task<string> OtherParagraphAsync(string segmentId)
+    {
+        await using var command = fixture.Database.CreateCommand("""
+            SELECT o.segment_id FROM segments g JOIN segments o ON o.utterance_id = g.utterance_id AND o.segment_id <> g.segment_id
+            WHERE g.segment_id = $1 ORDER BY o.ord LIMIT 1
+            """);
+        command.Parameters.Add(new NpgsqlParameter { Value = segmentId });
+        return (string)(await command.ExecuteScalarAsync())!;
+    }
 
     private async Task<Dictionary<string, string>> SegmentTextsAsync(string[] segmentIds)
     {

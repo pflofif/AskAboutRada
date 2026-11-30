@@ -20,10 +20,15 @@ namespace Rada.Mcp;
 /// </summary>
 public static class McpResults
 {
-    /// <summary>The options the SDK binds the arguments of the tools with.</summary>
+    /// <summary>
+    /// The options the SDK binds the arguments of the tools with. The naming policy is the answers' own: the source-generated
+    /// metadata takes its names from the options at run time, so without it the fields of an argument object
+    /// (check_answer's <c>segment_id</c>) would not bind.
+    /// </summary>
     public static JsonSerializerOptions ToolOptions { get; } = new(McpJsonUtilities.DefaultOptions)
     {
         TypeInfoResolver = JsonTypeInfoResolver.Combine(McpJson.Default, McpJsonUtilities.DefaultOptions.TypeInfoResolver),
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 

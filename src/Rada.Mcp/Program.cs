@@ -41,6 +41,7 @@ var mcp = builder.Services
     .WithTools<DeputyTools>(McpResults.ToolOptions)
     .WithTools<SpeechTools>(McpResults.ToolOptions)
     .WithTools<CoverageTools>(McpResults.ToolOptions)
+    .WithTools<CheckTools>(McpResults.ToolOptions)
     .WithRequestFilters(filters => filters.AddCallToolFilter(ToolLog.Filter));
 if (settings.ServeModelConclusions)
 {

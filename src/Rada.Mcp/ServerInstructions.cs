@@ -18,6 +18,7 @@ public static class ServerInstructions
         6. Coverage: transcripts 2019-08-29…2023-11-10, votes until the date in get_coverage. Outside it, say the data is missing instead of guessing. "unclear" and null are normal answers.
         7. Quotes, titles and faction names are Ukrainian data: keep them as they are, and translate only around them.
         8. Read for_means: on a resolution to cancel an adoption (numbers such as 5599-П3) or a rejection, a vote "for" is a vote against the bill.
+        9. Before showing an answer, pass its quotes (with segment_id) and vote numbers (with vote_event_id) to check_answer, and fix what it reports.
 
         Start with search_bills or search_deputies when you have only words; get_bill for what happened to a bill; get_debate for who spoke and every vote of one debate; get_vote for a faction breakdown and who voted against their faction; get_deputy and get_deputy_votes for one deputy; search_speeches and get_speech for what was said; get_coverage for sources and limits. Long answers are paged: pass next_cursor back as it came.
         """;
