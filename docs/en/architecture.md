@@ -75,7 +75,7 @@ A rerun updates records by their natural keys and duplicates nothing.
 - **`Rada.Api`** (ASP.NET Core, read-only): prebuilt pages, search and, *planned for M6*, the open-question agent (algorithms §11) with limits and a cache.
 - **`Rada.Web`** (Blazor, static server-side rendering): bill, deputy and search pages. It is the project's main showcase.
 - **`Rada.Bot`** *(planned, M6)*: a thin client of the API. It finds a bill by number or title and shows cards with buttons.
-- **`Rada.Mcp`** (ASP.NET Core, read-only, a stateless MCP server over Streamable HTTP): the same facts for Claude as tools, in compact answers with sources and identifiers to cite; the model's conclusions only through their own tool, and only when switched on. It calls no model ([mcp.md](mcp.md)).
+- **`Rada.Mcp`** (ASP.NET Core, read-only, a stateless MCP server over Streamable HTTP): the same facts for Claude as tools, in compact answers with sources and identifiers to cite; the model's conclusions only through their own tool, and only when switched on. It calls no model ([mcp.md](mcp.md)). The plugin `plugins/askaboutrada` brings it to Claude with a skill that routes questions, shapes the answers and has every quote and vote number checked by the server's `check_answer` ([plugin.md](plugin.md)).
 
 ---
 

@@ -46,7 +46,8 @@ In the Aspire dashboard the `postgres`, `api`, `web` and `mcp` resources start a
 
 **The MCP server for Claude** (`mcp`) listens on `http://localhost:5300/mcp`. Connect Claude Code with
 `claude mcp add --transport http rada-local http://localhost:5300/mcp`; the tools, the format of the answers and the
-guards are in [mcp.md](mcp.md). `tools/mcp-smoke.cs` calls a running server the way Claude would and measures every
+guards are in [mcp.md](mcp.md). Or start Claude Code with the plugin, which brings the server and the rules of answering:
+`claude --plugin-dir plugins/askaboutrada` ([plugin.md](plugin.md)). `tools/mcp-smoke.cs` calls a running server the way Claude would and measures every
 answer:
 
 ```bash

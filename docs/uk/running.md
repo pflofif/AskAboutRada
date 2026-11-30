@@ -46,7 +46,8 @@ dotnet test AskAboutRada.slnx                      # інтеграційні т
 
 **MCP-сервер для Claude** (`mcp`) слухає на `http://localhost:5300/mcp`. Claude Code підключається командою
 `claude mcp add --transport http rada-local http://localhost:5300/mcp`. Інструменти, формат відповідей і захист описано
-в [mcp.md](mcp.md). `tools/mcp-smoke.cs` звертається до запущеного сервера так, як це робив би Claude, і міряє кожну
+в [mcp.md](mcp.md). Або запустіть Claude Code з плагіном, який приносить сервер разом із правилами відповіді:
+`claude --plugin-dir plugins/askaboutrada` ([plugin.md](plugin.md)). `tools/mcp-smoke.cs` звертається до запущеного сервера так, як це робив би Claude, і міряє кожну
 відповідь:
 
 ```bash

@@ -17,6 +17,7 @@
 | `src/Rada.Pipeline` | CLI з однією командою на етап; читачі ParlaMint TEI і відкритих даних Ради — в `Ingest/` |
 | `src/Rada.Api` | Minimal API лише для читання: збережені сторінки як є, пошук, голосування депутата, промови, meta |
 | `src/Rada.Mcp` | MCP-сервер для Claude лише для читання (Streamable HTTP без стану на `/mcp`): інструменти над збереженими сторінками, захист публічної точки; проєкції в `Rada.Core/Mcp`, читання в `Rada.Data/Mcp` ([docs/uk/mcp.md](mcp.md)) |
+| `plugins/askaboutrada` | Плагін для Claude: конфігурація MCP-сервера (`.mcp.json`), скіл `ask` (як відповідати на питання про Раду інструментами сервера; англійською, як і всі інструкції для агентів) і кейси для `claude plugin eval` (`evals/`). `.claude-plugin/marketplace.json` робить цей репозиторій його маркетплейсом ([docs/uk/plugin.md](plugin.md)) |
 | `src/Rada.Web` | Blazor Web App, лише статичний SSR (без інтерактивності, без скриптів): показує JSON з API |
 | `src/Rada.AppHost` | Aspire: PostgreSQL 18 + pgvector, `api`, `web`, `mcp` (http://localhost:5300/mcp); `pipeline` запускається на вимогу |
 | `src/Rada.ServiceDefaults` | OpenTelemetry, health checks, стійкість HTTP |
@@ -63,6 +64,10 @@ dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <тека> 
 
 # MCP-сервер: кожна відповідь на питання з плану, її час і розмір
 dotnet run tools/mcp-smoke.cs -- --url http://localhost:5300/mcp
+
+# Плагін: його маніфести і його кейси проти запущеного сервера (кожен прогін коштує грошей: близько $3,5 за всі)
+claude plugin validate plugins/askaboutrada && claude plugin validate .
+claude plugin eval plugins/askaboutrada --runs 1 --ablation none --mocks off --allow-tools "mcp__plugin_askaboutrada_rada__*" --no-publish --trust-plugin -j 3
 ```
 
 ## Скіли
@@ -98,6 +103,7 @@ dotnet run tools/mcp-smoke.cs -- --url http://localhost:5300/mcp
 - **Логування** — через згенеровані методи `[LoggerMessage]`.
 - **Тести** супроводжують кожну зміну в `Rada.Core`, `Rada.Data`, `Rada.Pipeline`, `Rada.Api`, `Rada.Web` і `Rada.Mcp`. Назви тестів читаються як речення (`Missing_patronymic_gives_a_single_initial`). `Rada.Pipeline` теж має публічний `Program`, тому тестові проєкти посилаються на API, сайт і MCP-сервер через `extern alias` (`api::Program`, `web::Program`, `mcp::Program`).
 - **Відповіді MCP — це контракт із Claude**: компактний JSON у snake_case, однаковий у текстовому блоці й у `structuredContent`, без схеми виводу (Claude Code відхиляє виклик, чий `structuredContent` їй не відповідає), не більше 24 КБ, із курсором для сторінок ([docs/uk/mcp.md](mcp.md) §4).
+- **Скіл плагіна — теж контракт із сервером**: він називає кожен інструмент сервера і написаний під `McpTerms.Contract`. Новий чи перейменований інструмент або новий номер контракту змінюють скіл і версію плагіна в тому самому коміті (інакше падає `PluginTests`; [docs/uk/plugin.md](plugin.md) §6).
 - **Зміни промпту** (M3+) йдуть з новим звітом оцінки в `eval/reports/`.
 - **Нейтральність за задумом:** жодних правил чи промптів під окремі фракції чи осіб.
 
@@ -120,5 +126,5 @@ dotnet run tools/mcp-smoke.cs -- --url http://localhost:5300/mcp
 - **Дані ніколи не перекладаються.** Цитати зі стенограм і промов, назви законопроєктів, назви фракцій, фрази головуючого, вихід моделі й промпти моделі (`src/Rada.Analysis/Prompts/`, чий хеш входить у кожен збережений прогін) лишаються точно такими, як є. Англійський документ може додати переклад у дужках. В англійському тексті імена людей транслітеруються за національним стандартом (КМУ 2010: Веніславський → Venislavskyi).
 - **Код, ідентифікатори, коментарі в коді, повідомлення логів і комітів — лише англійською.** Коментар може дослівно цитувати дані джерела (ім'я, номер законопроєкту на кшталт `5599-П3`, фразу, яку розпізнає код), але його власні слова — англійські. Українські примітки в застосованій міграції `0001_initial.sql` лишаються: застосовані міграції не редагуються.
 - **Текст сайту** (`Rada.Web`) — український: це продукт для його аудиторії.
-- **Інструкції лише для агентів** (`CLAUDE.md`, `.claude/skills/`) — тільки англійською. `AGENTS.md` читають і люди, тому він має українську версію, `docs/uk/agents.md`.
+- **Інструкції лише для агентів** (`CLAUDE.md`, `.claude/skills/`, скіли плагіна в `plugins/*/skills/`) — тільки англійською. `AGENTS.md` читають і люди, тому він має українську версію, `docs/uk/agents.md`.
 - **З власником проєкту спілкуйтеся українською.**

@@ -4,8 +4,8 @@
 
 > `src/Rada.Mcp` serves the facts of the site to Claude as a remote MCP server, read-only. The plan, the research behind
 > it and the steps are in [plans/mcp.md](plans/mcp.md); how Claude answered the questions of that plan is in
-> [reports/mcp-scenarios.md](reports/mcp-scenarios.md). State of 2026-11-28: it runs and is tested locally; it is not
-> deployed yet.
+> [reports/mcp-scenarios.md](reports/mcp-scenarios.md). The plugin that brings it to Claude with the rules of answering is
+> in [plugin.md](plugin.md). State of 2026-11-30: it runs and is tested locally; it is not deployed yet.
 
 ## 1. What it is
 
@@ -47,10 +47,12 @@ dotnet run --project src/Rada.Mcp                      # http://localhost:5300/m
 | `get_speech` | One speech in full, paragraph by paragraph | `speech_id`, `cursor` |
 | `get_coverage` | Sources, versions, period, counts, rules, licences, where to report an error | — |
 | `get_model_conclusions` | The model's reading of speeches, with the warning; offered only when switched on (§5) | `bill`, `stage`, `speaker_rada_id`, `stance`, `argument_polarity`, `cursor` |
+| `check_answer` | Whether the quotes and vote numbers of a draft answer are the data's: each quote verbatim in the paragraph it cites, each number (the totals, a faction's, a deputy's choice) as in the roll call; for every item that differs, the transcript's words and the data's numbers ([plans/plugin.md](plans/plugin.md) §5) | `quotes` (`segment_id`, `text`), `votes` (`vote_event_id`, `for` … `absent`, `faction`, `rada_id`, `choice`) |
 
 Every tool is annotated read-only, idempotent, not destructive and closed-world, with a title. The descriptions repeat
 the rules that concern each tool, because a client may not show the server's instructions to the model
-(`Rada.Mcp/ServerInstructions.cs`, 1,981 characters of the 4,096 Claude Code keeps).
+(`Rada.Mcp/ServerInstructions.cs`, 2,124 characters of the 4,096 Claude Code keeps; the last rule asks for `check_answer`
+before an answer is shown).
 
 ## 4. The answers
 
@@ -71,7 +73,8 @@ The rules, in order of how much they matter to a model reading them (plan §9.1)
   present; absent, non-affiliated, ties and factions under five present are not counted. The rule is in the answer.
 - **Sources and identifiers to cite:** `source` per block (`rada_data`, `parlamint`, `vote`, `speech_llm`),
   `vote_event_id`, `segment_id`, `speech_id`, `question_id`, the transcript and the bill card on rada.gov.ua, and
-  `data` with the pipeline version and the build time of the pages.
+  `data` with the pipeline version, the build time of the pages and `contract`, the version of the answers' contract
+  that the plugin's skill is written for (`McpTerms.Contract`, 1 since `check_answer`).
 - **The unknown is said:** "not a deputy on the date", `guest`, "votes only" after 2023-11-10, a family without a card
   in the register, `null` with a reason.
 - **24 KB at most.** Longer lists are paged: `next_cursor` comes back as it was given. Checked on the full database:
@@ -119,13 +122,15 @@ those ranges. The database session is read-only (`default_transaction_read_only`
 
 ## 7. How it is checked
 
-- **Unit tests** (`Rada.Core.Tests/Mcp`, 39): `for_means`, the faction majority, cursors, the budget on a synthetic
+- **Unit tests** (`Rada.Core.Tests/Mcp`, 56): `for_means`, the faction majority, cursors, the budget on a synthetic
   debate of 300 votes and 160 speeches and on a family too large for one answer, every row exactly once over the
-  pages, resolution titles, the roll call, the model's conclusions kept apart, the summary of a deputy's votes against the faction majority.
-- **End to end** (`Rada.Mcp.Tests`, 59): the SDK's own client against the server on the 5599 fixtures: the tool list
+  pages, resolution titles, the roll call, the model's conclusions kept apart, the summary of a deputy's votes against the faction majority,
+  `check_answer` (quotes with ellipses, another paragraph, the nearest words; totals, a faction, a deputy; the largest check within the budget).
+- **End to end** (`Rada.Mcp.Tests`, 70): the SDK's own client against the server on the 5599 fixtures: the tool list
   and annotations, every tool compared with the stored page and the tables, errors, paging, the guards (429, 403, 413,
   405, the probes in Production, the read-only session), the conclusions switch. The roll call by faction adds up to
-  the stored tallies for every fixture vote.
+  the stored tallies for every fixture vote. `check_answer` on real paragraphs and votes. `PluginTests` keep the plugin
+  consistent with the server: the skill names every tool and no other, for the contract the server states.
 - **The full database:** `tools/mcp-smoke.cs` (the calls behind the plan's questions, paging of the largest debate and
   roll call) and a scan of 9,503 calls (every family, deputy and debate, the most split votes, the 30 longest
   speeches): 0 errors, 0 answers over 24 KB.

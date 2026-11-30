@@ -17,6 +17,7 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | `src/Rada.Pipeline` | CLI with one command per stage; readers of ParlaMint TEI and Rada open data live in `Ingest/` |
 | `src/Rada.Api` | Read-only minimal API: stored pages as they are, search, a deputy's votes, speeches, meta |
 | `src/Rada.Mcp` | Read-only MCP server for Claude (stateless Streamable HTTP on `/mcp`): tools over the stored pages, guards for a public endpoint; projections in `Rada.Core/Mcp`, reads in `Rada.Data/Mcp` ([docs/en/mcp.md](docs/en/mcp.md)) |
+| `plugins/askaboutrada` | The plugin for Claude: the MCP server's configuration (`.mcp.json`), the skill `ask` (how to answer questions about the Rada with the server's tools, in English like all agent instructions), and eval cases for `claude plugin eval` (`evals/`). `.claude-plugin/marketplace.json` makes this repository its marketplace ([docs/en/plugin.md](docs/en/plugin.md)) |
 | `src/Rada.Web` | Blazor Web App, static SSR only (no interactivity, no script): renders the API's JSON |
 | `src/Rada.AppHost` | Aspire: PostgreSQL 18 + pgvector, `api`, `web`, `mcp` (http://localhost:5300/mcp); `pipeline` starts on demand |
 | `src/Rada.ServiceDefaults` | OpenTelemetry, health checks, HTTP resilience |
@@ -63,6 +64,10 @@ dotnet run tools/screenshots.cs -- --web http://localhost:5290 --out <dir> home=
 
 # The MCP server: every answer of the plan's questions, its time and size
 dotnet run tools/mcp-smoke.cs -- --url http://localhost:5300/mcp
+
+# The plugin: its manifests, and its eval cases against the running server (each run costs money: about $3.5 for all)
+claude plugin validate plugins/askaboutrada && claude plugin validate .
+claude plugin eval plugins/askaboutrada --runs 1 --ablation none --mocks off --allow-tools "mcp__plugin_askaboutrada_rada__*" --no-publish --trust-plugin -j 3
 ```
 
 ## Skills
@@ -103,6 +108,7 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
 - **Logging** uses `[LoggerMessage]` source-generated methods.
 - **Tests** accompany every change to `Rada.Core`, `Rada.Data`, `Rada.Pipeline`, `Rada.Api`, `Rada.Web` and `Rada.Mcp`. Test names read as sentences (`Missing_patronymic_gives_a_single_initial`). `Rada.Pipeline` has a public `Program` too, so test projects reference the API, the site and the MCP server under `extern alias` (`api::Program`, `web::Program`, `mcp::Program`).
 - **MCP answers are a contract with Claude**: compact snake_case JSON, the same in the text block and in `structuredContent`, no output schema (Claude Code rejects a call whose structured content does not match it), at most 24 KB, paged with a cursor ([docs/en/mcp.md](docs/en/mcp.md) §4).
+- **The plugin's skill is a contract with the server too**: it names every tool of the server and is written for `McpTerms.Contract`. A new or renamed tool, or a raised contract, changes the skill and the plugin's version in the same commit (`PluginTests` fail otherwise; [docs/en/plugin.md](docs/en/plugin.md) §6).
 - **Prompt changes** (M3+) ship with a new evaluation report in `eval/reports/`.
 - **Neutral by design:** no faction- or person-specific rules or prompts.
 
@@ -144,6 +150,6 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
   English. The Ukrainian glosses in the applied migration `0001_initial.sql` stay: applied migrations are never
   edited.
 - **The site's text** (`Rada.Web`) is Ukrainian: it is the product for its audience.
-- **Agent-only instructions** (`CLAUDE.md`, `.claude/skills/`) are in English only. `AGENTS.md` is read by people
+- **Agent-only instructions** (`CLAUDE.md`, `.claude/skills/`, the plugin's `plugins/*/skills/`) are in English only. `AGENTS.md` is read by people
   as well, so it has a Ukrainian version, `docs/uk/agents.md`.
 - **Talk to the project owner in Ukrainian.**
