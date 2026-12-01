@@ -96,11 +96,12 @@ internal static class Stages
 
     /// <summary><c>export-review</c> for the pages' configuration or the model and temperature given.</summary>
     public static async Task ExportReviewAsync(
-        IServiceProvider services, IReadOnlyCollection<string> families, string? model, double? temperature, DirectoryInfo output, CancellationToken cancellationToken)
+        IServiceProvider services, IReadOnlyCollection<string> families, string? model, double? temperature, DirectoryInfo output, bool blind,
+        CancellationToken cancellationToken)
     {
         using var activity = PipelineInfo.ActivitySource.StartActivity("export-review");
         var configuration = AnalysisConfigurations.Select(services.GetRequiredService<IConfiguration>(), model, temperature);
-        await services.GetRequiredService<AnalysisReviewStage>().RunAsync(configuration, families, output, cancellationToken);
+        await services.GetRequiredService<AnalysisReviewStage>().RunAsync(configuration, families, output, cancellationToken, blind);
     }
 
     public static async Task BillAsync(IServiceProvider services, string number, FileInfo? output, CancellationToken cancellationToken)

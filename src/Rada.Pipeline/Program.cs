@@ -137,13 +137,17 @@ var reviewOutput = new Option<DirectoryInfo>("--out")
     Description = "Directory for the review CSV",
     DefaultValueFactory = _ => new DirectoryInfo(Path.Combine("eval", "review")),
 };
+var reviewBlind = new Option<bool>("--blind")
+{
+    Description = "Leave out the model's conclusion, so a person labels stance and target without seeing it",
+};
 var exportReview = new Command("export-review", "Write a CSV for a person to judge the analysis of bill families (never overwrites)")
 {
-    reviewBills, reviewModel, reviewTemperature, reviewOutput,
+    reviewBills, reviewModel, reviewTemperature, reviewOutput, reviewBlind,
 };
 exportReview.SetAction((parse, ct) => PipelineHost.RunAsync("export-review", needsDatabase: true,
     (services, token) => Stages.ExportReviewAsync(services, parse.GetRequiredValue(reviewBills), parse.GetValue(reviewModel),
-        parse.GetValue(reviewTemperature), parse.GetRequiredValue(reviewOutput), token), ct));
+        parse.GetValue(reviewTemperature), parse.GetRequiredValue(reviewOutput), parse.GetValue(reviewBlind), token), ct));
 
 var billNumber = new Argument<string>("number") { Description = "Registration number of a bill, e.g. 5599" };
 var billOutput = new Option<FileInfo?>("--out") { Description = "Write the JSON to a file instead of the console" };

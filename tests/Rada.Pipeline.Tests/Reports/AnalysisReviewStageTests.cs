@@ -59,6 +59,23 @@ public sealed class AnalysisReviewStageTests(PostgresFixture postgres) : IAsyncL
     }
 
     [Fact]
+    public async Task Blind_file_has_the_same_speeches_and_none_of_the_models_conclusion()
+    {
+        var configuration = await AnalyseAsync(new EchoChatClient());
+
+        var full = await ExportAsync(configuration);
+        var blind = await ExportAsync(configuration, blind: true);
+
+        Assert.Equal("5599-speech-analysis-v2-qwen3-8b-t0-blind.csv", Path.GetFileName(blind));
+        var (header, rows) = ReadCsv(blind);
+        Assert.Equal(AnalysisReviewStage.BlindHeader, header);
+        Assert.DoesNotContain(header, c => c is "label" or "target" or "agreement" or "rationale" or "site_path" || c.StartsWith("arg", StringComparison.Ordinal));
+        var (_, fullRows) = ReadCsv(full);
+        Assert.Equal(fullRows.Select(r => (r["speech_id"], r["text"])), rows.Select(r => (r["speech_id"], r["text"])));
+        Assert.All(rows, r => Assert.All(AnalysisReviewStage.BlindVerdictColumns, c => Assert.Empty(r[c])));
+    }
+
+    [Fact]
     public async Task Existing_file_is_kept_as_it_may_hold_verdicts()
     {
         var configuration = await AnalyseAsync(new EchoChatClient());
@@ -82,9 +99,9 @@ public sealed class AnalysisReviewStageTests(PostgresFixture postgres) : IAsyncL
         return AnalysisConfigurations.Ollama("qwen3:8b", settings, PromptCatalog.Current);
     }
 
-    private Task<string> ExportAsync(AnalysisConfiguration configuration) =>
+    private Task<string> ExportAsync(AnalysisConfiguration configuration, bool blind = false) =>
         new AnalysisReviewStage(new AnalysisReviewStore(_database), NullLogger<AnalysisReviewStage>.Instance)
-            .RunAsync(configuration, ["5599"], _out, CancellationToken.None);
+            .RunAsync(configuration, ["5599"], _out, CancellationToken.None, blind);
 
     /// <summary>RFC 4180 as <c>ReviewCsv</c> writes it: quoted fields may hold commas, quotes and line breaks.</summary>
     private static (List<string> Header, List<Dictionary<string, string>> Rows) ReadCsv(string path)

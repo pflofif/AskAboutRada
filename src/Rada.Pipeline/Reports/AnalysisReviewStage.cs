@@ -29,11 +29,28 @@ public sealed partial class AnalysisReviewStage(AnalysisReviewStore store, ILogg
         .. VerdictColumns,
     ];
 
+    /// <summary>
+    /// The verdict columns of a blind review: a person labels stance and target first, without the model's conclusion
+    /// in sight (manual review, "Dev set and the number for the report").
+    /// </summary>
+    public static IReadOnlyList<string> BlindVerdictColumns { get; } = ["correct_label", "correct_target", "note"];
+
+    /// <summary>
+    /// The same speeches with none of the model's columns. <c>site_path</c> is left out too: the demo profile shows the
+    /// model's conclusions on the speech page.
+    /// </summary>
+    public static IReadOnlyList<string> BlindHeader { get; } =
+    [
+        "speech_id", "date", "speaker", "number", "stage", "speech_type", "amendment_no", "words", "text", "source_url",
+        .. BlindVerdictColumns,
+    ];
+
     /// <returns>The path of the file, written now or kept from before.</returns>
     public async Task<string> RunAsync(
-        AnalysisConfiguration configuration, IReadOnlyCollection<string> families, DirectoryInfo directory, CancellationToken cancellationToken)
+        AnalysisConfiguration configuration, IReadOnlyCollection<string> families, DirectoryInfo directory, CancellationToken cancellationToken,
+        bool blind = false)
     {
-        var fileName = $"{string.Join('-', families)}-{AnalysisConfigurations.FileStem(configuration)}.csv";
+        var fileName = $"{string.Join('-', families)}-{AnalysisConfigurations.FileStem(configuration)}{(blind ? "-blind" : "")}.csv";
         var path = Path.Combine(directory.FullName, fileName);
         if (File.Exists(path))
         {
@@ -42,10 +59,18 @@ public sealed partial class AnalysisReviewStage(AnalysisReviewStore store, ILogg
         }
 
         var speeches = await store.ReadAsync(configuration, families, cancellationToken);
-        await ReviewCsv.WriteAsync(directory, fileName, Header, speeches.Select(Row), cancellationToken);
+        Func<ReviewSpeech, IReadOnlyList<object?>> row = blind ? BlindRow : Row;
+        await ReviewCsv.WriteAsync(directory, fileName, blind ? BlindHeader : Header, speeches.Select(row), cancellationToken);
         LogWritten(logger, path, speeches.Count);
         return path;
     }
+
+    private static IReadOnlyList<object?> BlindRow(ReviewSpeech s) =>
+    [
+        s.SpeechId, s.Date, s.Speaker, s.Number ?? s.FamilyKey, s.Stage, s.SpeechType, s.AmendmentNo > 0 ? s.AmendmentNo : null, s.Words,
+        string.Join("\n\n", s.Paragraphs), s.SourceUrl,
+        .. BlindVerdictColumns.Select(_ => (object?)null),
+    ];
 
     private static IReadOnlyList<object?> Row(ReviewSpeech s) =>
     [

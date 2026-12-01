@@ -9,6 +9,7 @@ The file is written by the command:
 ```bash
 dotnet run --project src/Rada.Pipeline -- export-review                 # 5599, the pages' configuration (Analysis:Pages)
 dotnet run --project src/Rada.Pipeline -- export-review --bills 5599 2178 --temperature 0
+dotnet run --project src/Rada.Pipeline -- export-review --bills 3450 --blind  # without the model's conclusion
 ```
 
 The file name is made of the families, the prompt, the model and the temperature: `5599-speech-analysis-v2-qwen3-8b-t0.7.csv`. The command does not overwrite an existing file, because it may already contain judgements. To get a fresh one, rename the old one.
@@ -72,6 +73,12 @@ Argument polarity is not shown on the site, so:
 The 54 speeches of 5599 are a dev set. The rules of this review were worked out on them, and prompts v1 and v2 were tuned on them too: the quick test of the drafts is 30 of these 54 speeches, and the sample that measured v1 → v2 held every substantive speech of 5599 ([M3 design](plans/m3-speech-analysis.md), §1). So the number from this review is optimistic already for v2, and even more so for v3, which will fix the defects found here.
 
 The number for the README and for comparing prompt versions is measured on speeches seen neither while tuning the prompt nor while working out the rules: another bill outside the measurement samples, or G2. During such a review the rules of this document are frozen, and stance and `target` are labelled first, without the model's conclusion in sight.
+
+So a held-out review has two passes:
+1. `export-review --blind` writes the same speeches without the model's columns and without `site_path` (the demo profile shows the model's conclusion on the speech page), to `<families>-<configuration>-blind.csv`. A person fills in `correct_label`, `correct_target` and `note`.
+2. Then the ordinary file is exported, the blind labels are copied into it unchanged, and the person judges the arguments (`argN_faithful`) and `gross_error` with the model's conclusion in sight.
+
+The held-out sample of prompt v2 is family 3450 (49 speeches; MVP plan, S3b): it has no speeches from the quick test or the measurement samples.
 
 ## Tags in `note`
 
