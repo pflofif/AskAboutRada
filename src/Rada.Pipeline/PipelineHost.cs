@@ -1,12 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Rada.Data;
 using Rada.Data.Alignment;
 using Rada.Data.Analysis;
 using Rada.Data.Debates;
 using Rada.Data.Ingest;
 using Rada.Data.Linking;
-using Rada.Data.Migrations.Legacy;
+using Rada.Data.Migrations;
 using Rada.Data.Pages;
 using Rada.Data.Provenance;
 using Rada.Data.Reports;
@@ -70,7 +71,8 @@ internal static partial class PipelineHost
         if (needsDatabase)
         {
             builder.AddNpgsqlDataSource(DatabaseConnectionName);
-            builder.Services.AddSingleton<LegacyMigrator>();
+            builder.Services.AddRadaDbContext();
+            builder.Services.AddSingleton<DatabaseMigrator>();
             builder.Services.AddSingleton<ProvenanceStore>();
             builder.Services.AddSingleton<IngestedFiles>();
             builder.Services.AddSingleton<ParlaMintStore>();

@@ -1401,7 +1401,7 @@ namespace Rada.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasColumnName("time_exact")
-                        .HasDefaultValueSql("false");
+                        .HasDefaultValue(false);
 
                     b.HasKey("UtteranceId")
                         .HasName("utterances_pkey");

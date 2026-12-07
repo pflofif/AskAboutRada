@@ -19,6 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The SQL of every EF Core migration as released (MigrationScriptTests). -->
+    <None Include="Data\Migrations\*.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="Rada.Testing" />
   </ItemGroup>

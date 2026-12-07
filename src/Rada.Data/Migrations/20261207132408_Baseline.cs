@@ -600,7 +600,7 @@ namespace Rada.Data.Migrations
                     person_id = table.Column<string>(type: "text", nullable: true),
                     role = table.Column<string>(type: "text", nullable: false),
                     started_at = table.Column<DateTime>(type: "timestamp without time zone", nullable: true),
-                    time_exact = table.Column<bool>(type: "boolean", nullable: false, defaultValueSql: "false"),
+                    time_exact = table.Column<bool>(type: "boolean", nullable: false, defaultValue: false),
                     question_id = table.Column<long>(type: "bigint", nullable: true),
                     align_method = table.Column<string>(type: "text", nullable: true)
                 },

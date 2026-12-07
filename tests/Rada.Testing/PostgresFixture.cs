@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
+using Rada.Data;
+using Rada.Data.Migrations;
 using Rada.Data.Migrations.Legacy;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -34,6 +36,14 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     /// <summary>A fresh database with every migration applied.</summary>
     public async Task<NpgsqlDataSource> CreateMigratedDatabaseAsync()
+    {
+        var database = await CreateDatabaseAsync();
+        await new DatabaseMigrator(RadaDatabase.CreateContextFactory(database), NullLogger<DatabaseMigrator>.Instance).ApplyAsync(CancellationToken.None);
+        return database;
+    }
+
+    /// <summary>A fresh database built by the SQL migrations that came before EF Core.</summary>
+    public async Task<NpgsqlDataSource> CreateLegacyDatabaseAsync()
     {
         var database = await CreateDatabaseAsync();
         await new LegacyMigrator(database, NullLogger<LegacyMigrator>.Instance).ApplyAsync(LegacyMigrationCatalog.Load(), CancellationToken.None);

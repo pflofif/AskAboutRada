@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Rada.Data;
-using Rada.Data.Migrations.Legacy;
 
 namespace Rada.Pipeline.Tests.Data;
 
@@ -25,8 +23,7 @@ public sealed class SchemaTests(PostgresFixture postgres)
     [Fact]
     public async Task Ef_migrations_build_the_schema_the_sql_migrations_built()
     {
-        await using var legacy = await postgres.CreateDatabaseAsync();
-        await new LegacyMigrator(legacy, NullLogger<LegacyMigrator>.Instance).ApplyAsync(LegacyMigrationCatalog.Load(), CancellationToken.None);
+        await using var legacy = await postgres.CreateLegacyDatabaseAsync();
         await using var ef = await postgres.CreateDatabaseAsync();
         await using (var context = new RadaDbContext(new DbContextOptionsBuilder<RadaDbContext>().UseNpgsql(ef).Options))
         {

@@ -255,7 +255,7 @@ public sealed class UtteranceConfiguration : IEntityTypeConfiguration<Utterance>
         });
         builder.HasKey(e => e.UtteranceId);
         builder.HasAlternateKey(e => new { e.SittingId, e.Ord });
-        builder.Property(e => e.TimeExact).HasDefaultValueSql("false");
+        builder.Property(e => e.TimeExact).HasDefaultValue(false);
         builder.HasOne<Sitting>().WithMany().HasForeignKey(e => e.SittingId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<Person>().WithMany().HasForeignKey(e => e.PersonId).OnDelete(DeleteBehavior.NoAction);
         builder.HasOne<AgendaQuestion>().WithMany().HasForeignKey(e => e.QuestionId).OnDelete(DeleteBehavior.NoAction);
