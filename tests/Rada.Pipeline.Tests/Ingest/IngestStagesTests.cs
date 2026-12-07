@@ -102,7 +102,7 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task Links_speakers_to_roll_call_ids()
     {
-        var stats = await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance)
+        var stats = await new LinkPersonsStage(new LinkStore(_database.Contexts()), NullLogger<LinkPersonsStage>.Instance)
             .RunAsync(_review, CancellationToken.None);
 
         Assert.True((int)stats["conflicts"] == 0, await File.ReadAllTextAsync(Path.Combine(_review.FullName, "person_link_conflicts.csv")));
@@ -119,7 +119,7 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task Aligns_utterances_to_questions_and_anchors_votes()
     {
-        await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new LinkPersonsStage(new LinkStore(_database.Contexts()), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
         var stats = await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
 
         var regular = (int)stats["regular_direct"] + (int)stats.GetValueOrDefault("regular_fill", 0);
@@ -140,7 +140,7 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task Builds_debates_of_both_readings_of_5599()
     {
-        await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new LinkPersonsStage(new LinkStore(_database.Contexts()), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
         await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
         await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
 
@@ -164,7 +164,7 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task Reporter_speeches_in_the_second_reading_of_5599_are_tied_to_the_amendments_presented()
     {
-        await new LinkPersonsStage(new LinkStore(_database), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new LinkPersonsStage(new LinkStore(_database.Contexts()), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
         await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
         var stats = await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
 

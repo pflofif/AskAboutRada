@@ -40,7 +40,7 @@ public static class FixturePipeline
             .RunAsync(Fixtures.Root, force: false, CancellationToken.None);
         await new IngestRadaStage(new OpenDataStore(database), files, provenance, NullLogger<IngestRadaStage>.Instance)
             .RunAsync(Fixtures.Root, review, force: false, CancellationToken.None);
-        await new LinkPersonsStage(new LinkStore(database), NullLogger<LinkPersonsStage>.Instance).RunAsync(review, CancellationToken.None);
+        await new LinkPersonsStage(new LinkStore(database.Contexts()), NullLogger<LinkPersonsStage>.Instance).RunAsync(review, CancellationToken.None);
         await new AlignStage(new AlignStore(database), NullLogger<AlignStage>.Instance).RunAsync(review, CancellationToken.None);
         await new DebatesStage(new DebatesStore(database), NullLogger<DebatesStage>.Instance).RunAsync(review, CancellationToken.None);
         if (analyse)
