@@ -34,8 +34,8 @@ public static class FixturePipeline
     /// <returns>The statistics of <c>materialize</c>.</returns>
     public static async Task<IReadOnlyDictionary<string, object>> RunAsync(NpgsqlDataSource database, DirectoryInfo review, bool analyse = false)
     {
-        var files = new IngestedFiles(database);
-        var provenance = new ProvenanceStore(database);
+        var files = new IngestedFiles(database.Contexts());
+        var provenance = new ProvenanceStore(database.Contexts());
         await new IngestParlaMintStage(new ParlaMintStore(database), files, provenance, NullLogger<IngestParlaMintStage>.Instance)
             .RunAsync(Fixtures.Root, force: false, CancellationToken.None);
         await new IngestRadaStage(new OpenDataStore(database), files, provenance, NullLogger<IngestRadaStage>.Instance)

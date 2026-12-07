@@ -210,8 +210,8 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
 
     private async Task<(IReadOnlyDictionary<string, object> ParlaMint, IReadOnlyDictionary<string, object> Rada)> IngestAsync(bool force)
     {
-        var files = new IngestedFiles(_database);
-        var provenance = new ProvenanceStore(_database);
+        var files = new IngestedFiles(_database.Contexts());
+        var provenance = new ProvenanceStore(_database.Contexts());
         var parlaMint = await new IngestParlaMintStage(new ParlaMintStore(_database), files, provenance, NullLogger<IngestParlaMintStage>.Instance)
             .RunAsync(Fixtures.Root, force, CancellationToken.None);
         var rada = await new IngestRadaStage(new OpenDataStore(_database), files, provenance, NullLogger<IngestRadaStage>.Instance)

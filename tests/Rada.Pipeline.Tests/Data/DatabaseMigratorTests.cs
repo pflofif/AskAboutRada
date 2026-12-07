@@ -98,11 +98,11 @@ public sealed class DatabaseMigratorTests(PostgresFixture postgres)
     }
 
     private static DatabaseMigrator Migrator(NpgsqlDataSource database) =>
-        new(RadaDatabase.CreateContextFactory(database), NullLogger<DatabaseMigrator>.Instance);
+        new(database.Contexts(), NullLogger<DatabaseMigrator>.Instance);
 
     private static List<string> KnownMigrations(NpgsqlDataSource database)
     {
-        using var context = RadaDatabase.CreateContextFactory(database).CreateDbContext();
+        using var context = database.Contexts().CreateDbContext();
         return [.. context.Database.GetMigrations()];
     }
 

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace Rada.Data.Ingest;
@@ -6,20 +7,14 @@ namespace Rada.Data.Ingest;
 public sealed record SourceFile(string Source, string Path, string Sha256);
 
 /// <summary>Which source files are already in the database, so unchanged ones are skipped.</summary>
-public sealed class IngestedFiles(NpgsqlDataSource dataSource)
+public sealed class IngestedFiles(IDbContextFactory<RadaDbContext> contexts)
 {
     public async Task<IReadOnlyDictionary<string, string>> GetAsync(string source, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, "SELECT path, sha256 FROM ingested_files WHERE source = $1", source);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var files = new Dictionary<string, string>(StringComparer.Ordinal);
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            files[reader.GetString(0)] = reader.GetString(1);
-        }
-
-        return files;
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await db.IngestedFiles
+            .Where(f => f.Source == source)
+            .ToDictionaryAsync(f => f.Path, f => f.Sha256, StringComparer.Ordinal, cancellationToken);
     }
 
     /// <summary>Records files inside the transaction that wrote their content, so both commit or neither does.</summary>

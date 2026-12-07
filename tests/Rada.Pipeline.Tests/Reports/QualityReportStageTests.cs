@@ -22,7 +22,7 @@ public sealed class QualityReportStageTests(PostgresFixture postgres) : IAsyncLi
         var stats = await FixturePipeline.RunAsync(_database, _review, analyse: true);
 
         // The report reads stage statistics from pipeline_runs, as `materialize` records them through Stages.
-        var provenance = new ProvenanceStore(_database);
+        var provenance = new ProvenanceStore(_database.Contexts());
         var run = await provenance.StartRunAsync("materialize", PipelineInfo.Version, CancellationToken.None);
         await provenance.FinishRunAsync(run, succeeded: true, JsonSerializer.Serialize(stats), CancellationToken.None);
     }

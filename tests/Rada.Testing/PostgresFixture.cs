@@ -38,7 +38,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     public async Task<NpgsqlDataSource> CreateMigratedDatabaseAsync()
     {
         var database = await CreateDatabaseAsync();
-        await new DatabaseMigrator(RadaDatabase.CreateContextFactory(database), NullLogger<DatabaseMigrator>.Instance).ApplyAsync(CancellationToken.None);
+        await new DatabaseMigrator(database.Contexts(), NullLogger<DatabaseMigrator>.Instance).ApplyAsync(CancellationToken.None);
         return database;
     }
 
