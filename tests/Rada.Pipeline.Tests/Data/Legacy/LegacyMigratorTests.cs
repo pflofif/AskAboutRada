@@ -1,18 +1,18 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
-using Rada.Data.Migrations;
+using Rada.Data.Migrations.Legacy;
 
-namespace Rada.Pipeline.Tests.Data;
+namespace Rada.Pipeline.Tests.Data.Legacy;
 
 [Collection(SharedPostgres.Name)]
 [Trait("Category", "Integration")]
-public sealed class MigratorTests(PostgresFixture postgres)
+public sealed class LegacyMigratorTests(PostgresFixture postgres)
 {
     [Fact]
     public async Task Applies_every_migration_to_an_empty_database()
     {
         await using var database = await postgres.CreateDatabaseAsync();
-        var migrations = MigrationCatalog.Load();
+        var migrations = LegacyMigrationCatalog.Load();
 
         var applied = await Migrator(database).ApplyAsync(migrations, CancellationToken.None);
 
@@ -28,7 +28,7 @@ public sealed class MigratorTests(PostgresFixture postgres)
     public async Task Second_run_applies_nothing()
     {
         await using var database = await postgres.CreateDatabaseAsync();
-        var migrations = MigrationCatalog.Load();
+        var migrations = LegacyMigrationCatalog.Load();
         await Migrator(database).ApplyAsync(migrations, CancellationToken.None);
 
         var applied = await Migrator(database).ApplyAsync(migrations, CancellationToken.None);
@@ -70,9 +70,9 @@ public sealed class MigratorTests(PostgresFixture postgres)
         Assert.False(await ExistsAsync(database, "SELECT 1 FROM schema_migrations"));
     }
 
-    private static Migrator Migrator(NpgsqlDataSource database) => new(database, NullLogger<Migrator>.Instance);
+    private static LegacyMigrator Migrator(NpgsqlDataSource database) => new(database, NullLogger<LegacyMigrator>.Instance);
 
-    private static Migration Create(string version, string sql) => new(version, "test", sql, Migration.ComputeChecksum(sql));
+    private static LegacyMigration Create(string version, string sql) => new(version, "test", sql, LegacyMigration.ComputeChecksum(sql));
 
     private static async Task<bool> ExistsAsync(NpgsqlDataSource database, string sql)
     {

@@ -6,10 +6,14 @@
 
   <ItemGroup>
     <PackageReference Include="Npgsql" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <!-- dotnet ef (migrations) only; nothing of it reaches the projects that reference Rada.Data. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Migrations\*.sql" />
+    <!-- The SQL migrations applied before EF Core: a database built by them is adopted, not rebuilt (docs/en/plans/ef-core.md). -->
+    <EmbeddedResource Include="Migrations\Legacy\*.sql" />
   </ItemGroup>
 
 </Project>

@@ -3,10 +3,13 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Rada.Data.Migrations;
+namespace Rada.Data.Migrations.Legacy;
 
-/// <summary>A SQL migration embedded in Rada.Data, named <c>NNNN_name.sql</c>.</summary>
-public sealed record Migration(string Version, string Name, string Sql, string Checksum)
+/// <summary>
+/// A SQL migration embedded in Rada.Data, named <c>NNNN_name.sql</c>: the schema before EF Core. A database built by them
+/// is adopted by EF Core's baseline (docs/en/plans/ef-core.md).
+/// </summary>
+public sealed record LegacyMigration(string Version, string Name, string Sql, string Checksum)
 {
     /// <summary>
     /// SHA-256 of the script with line endings normalised to LF, so a checkout with
@@ -19,14 +22,14 @@ public sealed record Migration(string Version, string Name, string Sql, string C
     }
 }
 
-public static partial class MigrationCatalog
+public static partial class LegacyMigrationCatalog
 {
     /// <summary>All embedded migrations, ordered by version.</summary>
-    public static IReadOnlyList<Migration> Load() => Load(typeof(MigrationCatalog).Assembly);
+    public static IReadOnlyList<LegacyMigration> Load() => Load(typeof(LegacyMigrationCatalog).Assembly);
 
-    public static IReadOnlyList<Migration> Load(Assembly assembly)
+    public static IReadOnlyList<LegacyMigration> Load(Assembly assembly)
     {
-        var migrations = new List<Migration>();
+        var migrations = new List<LegacyMigration>();
         foreach (var resource in assembly.GetManifestResourceNames())
         {
             var match = ResourceName().Match(resource);
@@ -38,7 +41,7 @@ public static partial class MigrationCatalog
             using var stream = assembly.GetManifestResourceStream(resource)!;
             using var reader = new StreamReader(stream, Encoding.UTF8);
             var sql = reader.ReadToEnd();
-            migrations.Add(new Migration(match.Groups["version"].Value, match.Groups["name"].Value, sql, Migration.ComputeChecksum(sql)));
+            migrations.Add(new LegacyMigration(match.Groups["version"].Value, match.Groups["name"].Value, sql, LegacyMigration.ComputeChecksum(sql)));
         }
 
         var duplicate = migrations.GroupBy(m => m.Version).FirstOrDefault(g => g.Count() > 1);
@@ -50,6 +53,6 @@ public static partial class MigrationCatalog
         return [.. migrations.OrderBy(m => m.Version, StringComparer.Ordinal)];
     }
 
-    [GeneratedRegex(@"\.Migrations\.(?<version>\d{4})_(?<name>[a-z0-9_]+)\.sql$")]
+    [GeneratedRegex(@"\.Migrations\.Legacy\.(?<version>\d{4})_(?<name>[a-z0-9_]+)\.sql$")]
     private static partial Regex ResourceName();
 }

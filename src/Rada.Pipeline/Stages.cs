@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using Rada.Analysis;
 using Rada.Core.Pages;
 using Rada.Data.Analysis;
-using Rada.Data.Migrations;
+using Rada.Data.Migrations.Legacy;
 using Rada.Data.Provenance;
 using Rada.Pipeline.Alignment;
 using Rada.Pipeline.Analysis;
@@ -34,7 +34,7 @@ internal static class Stages
     public static async Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
         using var activity = PipelineInfo.ActivitySource.StartActivity("migrate");
-        await services.GetRequiredService<Migrator>().ApplyAsync(MigrationCatalog.Load(), cancellationToken);
+        await services.GetRequiredService<LegacyMigrator>().ApplyAsync(LegacyMigrationCatalog.Load(), cancellationToken);
     }
 
     public static Task IngestParlaMintAsync(IServiceProvider services, DirectoryInfo dataDirectory, bool force, CancellationToken cancellationToken) =>

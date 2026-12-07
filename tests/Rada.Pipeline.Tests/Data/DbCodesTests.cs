@@ -17,6 +17,14 @@ public class DbCodesTests
     }
 
     [Fact]
+    public void Column_names_are_snake_case_property_names()
+    {
+        Assert.Equal("vote_event_id", DbCodes.SnakeCase("VoteEventId"));
+        Assert.Equal("sha256", DbCodes.SnakeCase("Sha256"));
+        Assert.Equal("at", DbCodes.SnakeCase("At"));
+    }
+
+    [Fact]
     public void Stored_labels_targets_and_polarities_are_the_names_in_the_model_output()
     {
         Assert.All(Enum.GetValues<StanceLabel>(), v => Assert.Equal(JsonName(v), DbCodes.Of(v)));

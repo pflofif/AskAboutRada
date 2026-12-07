@@ -26,7 +26,10 @@
     <PackageVersion Include="ModelContextProtocol.Core" Version="2.4.0" />
   </ItemGroup>
   <ItemGroup Label="Data and CLI">
-    <PackageVersion Include="Npgsql" Version="10.0.3" />
+    <!-- EF Core 10 (LTS): the Npgsql provider 11 needs Npgsql 11, while Aspire.Npgsql 13.6.5 is built on Npgsql 10. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="Npgsql" Version="10.0.4" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageVersion Include="System.CommandLine" Version="2.0.13" />
   </ItemGroup>
   <ItemGroup Label="Web">

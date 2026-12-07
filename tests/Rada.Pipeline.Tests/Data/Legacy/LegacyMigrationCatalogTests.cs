@@ -1,13 +1,13 @@
-using Rada.Data.Migrations;
+using Rada.Data.Migrations.Legacy;
 
-namespace Rada.Pipeline.Tests.Data;
+namespace Rada.Pipeline.Tests.Data.Legacy;
 
-public class MigrationCatalogTests
+public class LegacyMigrationCatalogTests
 {
     [Fact]
     public void Embedded_migrations_are_loaded_in_version_order()
     {
-        var migrations = MigrationCatalog.Load();
+        var migrations = LegacyMigrationCatalog.Load();
 
         Assert.NotEmpty(migrations);
         Assert.Equal("0001", migrations[0].Version);
@@ -19,7 +19,7 @@ public class MigrationCatalogTests
     public void Checksum_ignores_line_ending_style()
     {
         Assert.Equal(
-            Migration.ComputeChecksum("CREATE TABLE a (id int);\nCREATE TABLE b (id int);\n"),
-            Migration.ComputeChecksum("CREATE TABLE a (id int);\r\nCREATE TABLE b (id int);\r\n"));
+            LegacyMigration.ComputeChecksum("CREATE TABLE a (id int);\nCREATE TABLE b (id int);\n"),
+            LegacyMigration.ComputeChecksum("CREATE TABLE a (id int);\r\nCREATE TABLE b (id int);\r\n"));
     }
 }

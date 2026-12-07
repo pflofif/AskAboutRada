@@ -1,19 +1,19 @@
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace Rada.Data.Migrations;
+namespace Rada.Data.Migrations.Legacy;
 
 /// <summary>
-/// Applies embedded SQL migrations in order, one transaction each, under an advisory lock.
+/// Applies the embedded SQL migrations that came before EF Core, in order, one transaction each, under an advisory lock.
 /// A migration that changed after it was applied is an error, not something to re-run.
 /// </summary>
-public sealed partial class Migrator(NpgsqlDataSource dataSource, ILogger<Migrator> logger)
+public sealed partial class LegacyMigrator(NpgsqlDataSource dataSource, ILogger<LegacyMigrator> logger)
 {
     // Arbitrary constant shared by every process that migrates this database.
     private const long AdvisoryLockKey = 0x5241_4441_4D49_47; // "RADAMIG"
 
     /// <summary>Applies pending migrations and returns them; already applied ones are verified.</summary>
-    public async Task<IReadOnlyList<Migration>> ApplyAsync(IReadOnlyList<Migration> migrations, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<LegacyMigration>> ApplyAsync(IReadOnlyList<LegacyMigration> migrations, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await ExecuteAsync(connection, null, $"SELECT pg_advisory_lock({AdvisoryLockKey})", cancellationToken);
@@ -61,7 +61,7 @@ public sealed partial class Migrator(NpgsqlDataSource dataSource, ILogger<Migrat
         }
     }
 
-    private static void Verify(IReadOnlyList<Migration> migrations, IReadOnlyDictionary<string, string> applied)
+    private static void Verify(IReadOnlyList<LegacyMigration> migrations, IReadOnlyDictionary<string, string> applied)
     {
         var known = migrations.ToDictionary(m => m.Version);
         foreach (var (version, checksum) in applied)
