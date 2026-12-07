@@ -58,7 +58,7 @@ About three and a half minutes of speech; the rest is clicking, expanding and sc
 - **Neutral by design.** The speaker's name and faction are hidden from the model; no rule or prompt is specific to a faction or a person.
 - **The faction at the moment of a vote** comes from the transition statements, bounded by the mandate, not from the portal's codes.
 - **Precomputed and read-only.** `materialize` writes every page as JSON; the API serves it as it is with an ETag; the site is static SSR without scripts.
-- **Idempotent stages.** Upserts by the sources' natural keys; migrations are append-only and checked by checksum; source errors go to review CSVs instead of being hidden.
+- **Idempotent stages.** Upserts by the sources' natural keys; migrations are append-only, each checked against its SQL as released; source errors go to review CSVs instead of being hidden.
 - **Prompt changes are measured one edit at a time.** Removing one instruction (prompt v1 → v2) cut rejected quotes from 5.0 % to 2.1 % on 94 speeches with the same labels; an edit aimed at quotes made things worse and was not accepted.
 - **Local model, $0, by decision.** The client sits behind `IChatClient`, so a cloud provider is a configuration change; reading the 21 bills with a small cloud model was estimated at about $0.60.
 - **Types that make wrong states impossible.** A quote check and a model call are C# 15 closed hierarchies, so every case must be handled.

@@ -132,7 +132,7 @@ The sources' natural keys are stored as they are: `xml:id` from ParlaMint, `rada
 | Language and platform | C# 15, .NET 11 |
 | Local orchestration | Aspire 13: AppHost, dashboard, OpenTelemetry |
 | Database | PostgreSQL 18 + pgvector + pg_trgm (image `pgvector/pgvector:pg18`) |
-| Database access | Npgsql (+ Pgvector), Dapper for reads, binary `COPY` for bulk loading; SQL migrations |
+| Database access | EF Core 10 with the Npgsql provider: the model, migrations (`DatabaseMigrator`), LINQ for plain reads and `ExecuteUpdate`/`ExecuteDelete`; SQL through `SqlQuery` where a query needs PostgreSQL (GIN and trigram indexes, `WITH ORDINALITY`, `FILTER`, `LATERAL`, jsonb) or a tuned plan; binary `COPY` on the context's connection for bulk loading ([plans/ef-core.md](plans/ef-core.md)) |
 | TEI parsing | `System.Xml.XmlReader` (streaming) |
 | CLI | System.CommandLine |
 | LLM calls | Microsoft.Extensions.AI (`IChatClient`, structured output through C# types, `UseOpenTelemetry()`); a cloud provider, and OllamaSharp for local models |

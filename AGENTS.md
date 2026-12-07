@@ -13,7 +13,7 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | Path | What |
 |---|---|
 | `src/Rada.Core` | Domain types and **pure** deterministic logic (no IO): name keys, bill numbers and search queries, deputy roster, faction history, person linking, transcript alignment, vote anchors and semantics, faction majority, debates and speech types; the page contract and builder (`Pages/`) |
-| `src/Rada.Data` | The EF Core model (`RadaDbContext`, `Model/`: one configuration per table) and its migrations (`Migrations/`, applied by `DatabaseMigrator`; the SQL migrations before EF Core are in `Migrations/Legacy/`), one store per stage (binary COPY, upserts); `Pages/PagesStore` is the API's read side ([plans/ef-core.md](docs/en/plans/ef-core.md)) |
+| `src/Rada.Data` | The EF Core model (`RadaDbContext`, `Model/`: one configuration per table) and its migrations (`Migrations/`, applied by `DatabaseMigrator`), one store per stage (binary COPY, upserts); `Pages/PagesStore` is the API's read side ([plans/ef-core.md](docs/en/plans/ef-core.md)) |
 | `src/Rada.Pipeline` | CLI with one command per stage; readers of ParlaMint TEI and Rada open data live in `Ingest/` |
 | `src/Rada.Api` | Read-only minimal API: stored pages as they are, search, a deputy's votes, speeches, meta |
 | `src/Rada.Mcp` | Read-only MCP server for Claude (stateless Streamable HTTP on `/mcp`): tools over the stored pages, guards for a public endpoint; projections in `Rada.Core/Mcp`, reads in `Rada.Data/Mcp` ([docs/en/mcp.md](docs/en/mcp.md)) |
@@ -108,7 +108,11 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
 - **A faction at a moment comes from `faction_memberships`** (the deputies' transition statements), bounded by the mandate (`FactionTimeline`). Never from `vote_records.faction_code`: the portal regenerated the chronology with later membership, and the code is wrong for 13 % of votes before 2023-11.
 - **Pages are a contract.** Their records live in `Rada.Core/Pages` and are shared by the pipeline, the API and the site; `materialize` stores them as `json`, the API serves them as they are. A change to a page record is a change to all three.
 - **Index every column that references another table.** Replacing a sitting deletes rows; without an index on the referencing column each deleted row scans the whole referencing table.
-- **`Sql.Command` parameters:** a lone `string[]` argument is spread into separate parameters; pass it as `(object)array`.
+- **Data access** (`Rada.Data`, [plans/ef-core.md](docs/en/plans/ef-core.md)): LINQ for plain reads, `ExecuteUpdate`/`ExecuteDelete`
+  for set updates; SQL through `SqlQuery` with every column aliased to the property it fills (`AS "RadaId"`) where a query
+  needs PostgreSQL or a tuned plan; binary `COPY` (`Sql.CopyAsync`, `Sql.UpsertAsync`) on the context's connection for bulk
+  loading. Check the SQL of a new LINQ query (`ToQueryString()`, `EXPLAIN`) against the index it should use; the
+  provider writes an array column's `Contains` as `@>` and an overlap as `&&`, which the GIN indexes serve. `ReportStore.QueryAsync` takes positional parameters: pass a lone `string[]` as `(object)array`.
 - **Package versions are central** in `Directory.Packages.props`; warnings are errors (`Directory.Build.props`), including NuGet vulnerability warnings.
 - **Logging** uses `[LoggerMessage]` source-generated methods.
 - **Tests** accompany every change to `Rada.Core`, `Rada.Data`, `Rada.Pipeline`, `Rada.Api`, `Rada.Web` and `Rada.Mcp`. Test names read as sentences (`Missing_patronymic_gives_a_single_initial`). `Rada.Pipeline` has a public `Program` too, so test projects reference the API, the site and the MCP server under `extern alias` (`api::Program`, `web::Program`, `mcp::Program`).
@@ -152,8 +156,7 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
   people's names are transliterated by the national standard (KMU 2010: Веніславський → Venislavskyi).
 - **Code, identifiers, code comments, log messages and commit messages are in English only.** A comment may quote
   source data verbatim (a name, a bill number such as `5599-П3`, a phrase the code matches), but its own words are
-  English. The Ukrainian glosses in the applied migration `Migrations/Legacy/0001_initial.sql` stay: applied migrations
-  are never edited.
+  English.
 - **The site's text** (`Rada.Web`) is Ukrainian: it is the product for its audience.
 - **Agent-only instructions** (`CLAUDE.md`, `.claude/skills/`, the plugin's `plugins/*/skills/`) are in English only. `AGENTS.md` is read by people
   as well, so it has a Ukrainian version, `docs/uk/agents.md`.

@@ -132,7 +132,7 @@ flowchart TB
 | Мова і платформа | C# 15, .NET 11 |
 | Локальна оркестрація | Aspire 13: AppHost, дашборд, OpenTelemetry |
 | База даних | PostgreSQL 18 + pgvector + pg_trgm (образ `pgvector/pgvector:pg18`) |
-| Доступ до бази | Npgsql (+ Pgvector), Dapper для читання, бінарний `COPY` для масового завантаження; SQL-міграції |
+| Доступ до бази | EF Core 10 із провайдером Npgsql: модель, міграції (`DatabaseMigrator`), LINQ для простих читань і `ExecuteUpdate`/`ExecuteDelete`; SQL через `SqlQuery`, де запиту потрібен PostgreSQL (GIN- і триграмні індекси, `WITH ORDINALITY`, `FILTER`, `LATERAL`, jsonb) або налаштований план; бінарний `COPY` на з'єднанні контексту для масового завантаження ([plans/ef-core.md](plans/ef-core.md)) |
 | Парсинг TEI | `System.Xml.XmlReader` (потоково) |
 | CLI | System.CommandLine |
 | Виклики LLM | Microsoft.Extensions.AI (`IChatClient`, структурований вихід через типи C#, `UseOpenTelemetry()`); хмарний провайдер і OllamaSharp для локальних моделей |

@@ -10,6 +10,27 @@
 > apart from build times and the identity numbers of `affiliations` and `org_relations`, which are refilled on every
 > run; 549 tests; `bench-pages` (API p50: bill page 2 ms, a deputy's votes 20 ms). The model and `Baseline` build the
 > schema of 0001–0010 (`SchemaTests`); `DatabaseMigrator` adopted the full database, data unchanged. 561 tests.
+>
+> **Steps 3–6, 2026-12-07: done.** Every store works through the context; `ReportStore` runs report SQL of any shape on
+> the context's connection. Two findings: `SqlQuery<T>` maps columns by property name, and the naming convention does not
+> reach its types, so every column of that SQL is aliased (`AS "RadaId"`); the provider writes an array's `Contains` as
+> `@>` and an overlap as `&&`, so lookups by a page's numbers are LINQ and keep the GIN index. The gates of §5:
+> 1. 561 tests before the SQL migrations went, 551 after (their own tests went with them).
+> 2. `SchemaTests` (now deleted with the SQL migrations) compared the two schemas through `pg_dump`.
+> 3. The full database adopted: all 33 tables unchanged.
+> 4. Every database stage rerun on two copies of the full database, one with the old code and one with the new: the
+>    same 31 tables, pages, review CSVs, gold templates, `export-review` and reports, apart from build times.
+> 5. The API's 35 reference answers and the MCP server's 37 the same, byte for byte.
+> 6. `bench-pages`: p50 the same or lower everywhere (a deputy's votes in the API 19 ms against 20, a speech 10 ms
+>    against 11); p95 2–6 ms higher (a speech 20 ms against 17, a deputy's votes 41 ms against 38): EF Core costs a
+>    little per query, and the pages make as many queries as before. No page is near the 300 ms target. Stages, old and
+>    new in turn on a quiet machine: `materialize` 17.3 s against 16.2 s inside the stage (+7 %; the process 2 s more,
+>    EF Core builds its model at start), `ingest-parlamint` 81 and 92 s against 76 and 83 s (+9 %, the plans of its
+>    deletes are the same), `ingest-rada` 291 s against 326 s.
+> 7. The MCP server's session still refuses writes.
+>
+> The SQL migrations were deleted after the gates. `schema_migrations` stays in the full database as its history; a
+> database those migrations built and no build adopted is refused, with the commit that adopts it (129c6f6).
 
 ## 1. Goal
 
