@@ -11,9 +11,4 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- The SQL migrations applied before EF Core: a database built by them is adopted, not rebuilt (docs/en/plans/ef-core.md). -->
-    <EmbeddedResource Include="Migrations\Legacy\*.sql" />
-  </ItemGroup>
-
 </Project>

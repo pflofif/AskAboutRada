@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Npgsql;
 using Rada.Data;
 using Rada.Data.Migrations;
-using Rada.Data.Migrations.Legacy;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -40,30 +39,5 @@ public sealed class PostgresFixture : IAsyncLifetime
         var database = await CreateDatabaseAsync();
         await new DatabaseMigrator(database.Contexts(), NullLogger<DatabaseMigrator>.Instance).ApplyAsync(CancellationToken.None);
         return database;
-    }
-
-    /// <summary>A fresh database built by the SQL migrations that came before EF Core.</summary>
-    public async Task<NpgsqlDataSource> CreateLegacyDatabaseAsync()
-    {
-        var database = await CreateDatabaseAsync();
-        await new LegacyMigrator(database, NullLogger<LegacyMigrator>.Instance).ApplyAsync(LegacyMigrationCatalog.Load(), CancellationToken.None);
-        return database;
-    }
-
-    /// <summary>
-    /// <c>pg_dump --schema-only</c> of a database in the container, without the lines pg_dump 18 adds with a random
-    /// token (<c>\restrict</c>, <c>\unrestrict</c>), so two dumps of the same schema are equal.
-    /// </summary>
-    public async Task<string> DumpSchemaAsync(NpgsqlDataSource database)
-    {
-        var connection = new NpgsqlConnectionStringBuilder(database.ConnectionString);
-        var uri = $"postgresql://{connection.Username}:{connection.Password}@localhost/{connection.Database}";
-        var result = await Container.ExecAsync(["pg_dump", "--schema-only", "--no-owner", "--dbname", uri]);
-        if (result.ExitCode != 0)
-        {
-            throw new InvalidOperationException($"pg_dump failed: {result.Stderr}");
-        }
-
-        return string.Join('\n', result.Stdout.Split('\n').Where(line => !line.StartsWith('\\')));
     }
 }
