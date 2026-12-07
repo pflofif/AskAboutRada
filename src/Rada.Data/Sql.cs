@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace Rada.Data;
@@ -5,6 +6,12 @@ namespace Rada.Data;
 /// <summary>Small helpers over Npgsql: commands with positional parameters and binary COPY.</summary>
 internal static class Sql
 {
+    /// <summary>
+    /// The context's connection, for binary COPY: commands on it run in the context's transaction. Open it first
+    /// (<c>Database.BeginTransactionAsync</c> does).
+    /// </summary>
+    public static NpgsqlConnection Connection(this RadaDbContext db) => (NpgsqlConnection)db.Database.GetDbConnection();
+
     // A lone string[] argument is spread into separate parameters (array covariance, and in C# 14 also
     // span conversions), so "= ANY($1)" would get one string: pass such an array as (object)array.
     public static Task<int> ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken cancellationToken, params object?[] parameters) =>

@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace Rada.Data.Ingest;
 
@@ -18,14 +17,14 @@ public sealed class IngestedFiles(IDbContextFactory<RadaDbContext> contexts)
     }
 
     /// <summary>Records files inside the transaction that wrote their content, so both commit or neither does.</summary>
-    internal static async Task MarkAsync(NpgsqlConnection connection, IEnumerable<SourceFile> files, CancellationToken cancellationToken)
+    internal static async Task MarkAsync(RadaDbContext db, IEnumerable<SourceFile> files, CancellationToken cancellationToken)
     {
         foreach (var file in files)
         {
-            await Sql.ExecuteAsync(connection, """
-                INSERT INTO ingested_files (source, path, sha256) VALUES ($1, $2, $3)
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO ingested_files (source, path, sha256) VALUES ({file.Source}, {file.Path}, {file.Sha256})
                 ON CONFLICT (source, path) DO UPDATE SET sha256 = EXCLUDED.sha256, ingested_at = now()
-                """, cancellationToken, file.Source, file.Path, file.Sha256);
+                """, cancellationToken);
         }
     }
 }

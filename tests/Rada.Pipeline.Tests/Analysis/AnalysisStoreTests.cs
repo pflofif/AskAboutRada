@@ -30,7 +30,7 @@ public sealed class AnalysisStoreTests(PostgresFixture postgres) : IAsyncLifetim
     {
         _database = await postgres.CreateMigratedDatabaseAsync();
         await FixturePipeline.RunAsync(_database, _review);
-        _store = new AnalysisStore(_database);
+        _store = new AnalysisStore(_database.Contexts());
     }
 
     public async Task DisposeAsync()
@@ -169,7 +169,7 @@ public sealed class AnalysisStoreTests(PostgresFixture postgres) : IAsyncLifetim
 
         await _store.ReplaceVerdictsAsync(Sampled, stances, [], CancellationToken.None);
 
-        await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new DebatesStage(new DebatesStore(_database.Contexts()), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
 
         Assert.Equal((long)before.Count, await ScalarAsync("SELECT count(*) FROM analysis_runs"));
         Assert.Equal((long)before.Count, await ScalarAsync("SELECT count(*) FROM stances"));

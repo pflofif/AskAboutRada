@@ -1,4 +1,5 @@
-using Npgsql;
+using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using Rada.Core.Alignment;
 
 namespace Rada.Data.Alignment;
@@ -10,121 +11,102 @@ public sealed record ChronologyRow(int Ord, DateTime At, string Kind, string? Sh
 public sealed record TallyRow(string SegmentId, string Text, DateTime? StartedAt);
 
 /// <summary>Reads one sitting day for <see cref="TranscriptAligner"/> and <see cref="VoteAnchors"/>, writes their results.</summary>
-public sealed class AlignStore(NpgsqlDataSource dataSource)
+public sealed class AlignStore(IDbContextFactory<RadaDbContext> contexts)
 {
+    /// <summary>A paragraph that starts like a vote result ("За-275"); PostgreSQL's <c>~</c>.</summary>
+    private const string TallyPattern = @"^\s*За\s*[-–—]\s*[0-9]+";
+
     public async Task<IReadOnlyList<DateOnly>> ReadSittingDatesAsync(CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var dates = await Sql.ReadSetAsync<DateOnly>(connection, "SELECT DISTINCT sitting_date FROM sittings", cancellationToken);
-        return [.. dates.Order()];
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await db.Sittings.Select(s => s.SittingDate).Distinct().OrderBy(d => d).ToListAsync(cancellationToken);
     }
 
     /// <summary>The day's utterances in transcript order, each with the speaker's name keys valid on that day.</summary>
     public async Task<IReadOnlyList<DayUtterance>> ReadUtterancesAsync(DateOnly date, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT u.utterance_id, u.person_id, u.role, u.started_at,
-                   coalesce(array_agg(n.short_key) FILTER (WHERE n.short_key IS NOT NULL), '{}')
-            FROM utterances u
-            JOIN sittings s USING (sitting_id)
-            LEFT JOIN person_names n ON n.person_id = u.person_id
-                 AND (n.from_date IS NULL OR n.from_date <= s.sitting_date)
-                 AND (n.to_date IS NULL OR n.to_date >= s.sitting_date)
-            WHERE s.sitting_date = $1
-            GROUP BY u.utterance_id, u.person_id, u.role, u.started_at, s.meeting_no, u.ord
-            ORDER BY s.meeting_no, u.ord
-            """, date);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var utterances = new List<DayUtterance>();
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            var startedAt = reader.IsDBNull(3) ? (DateTime?)null : reader.GetDateTime(3);
-            var keys = reader.GetFieldValue<string[]>(4).ToHashSet(StringComparer.Ordinal);
-            utterances.Add(new DayUtterance(
-                new AlignUtterance(reader.GetString(0), startedAt, keys),
-                reader.IsDBNull(1) ? null : reader.GetString(1),
-                reader.GetString(2)));
-        }
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var utterances = await (
+            from u in db.Utterances
+            join s in db.Sittings on u.SittingId equals s.SittingId
+            where s.SittingDate == date
+            orderby s.MeetingNo, u.Ord
+            select new
+            {
+                u.UtteranceId,
+                u.PersonId,
+                u.Role,
+                u.StartedAt,
+                Keys = db.PersonNames
+                    .Where(n => n.PersonId == u.PersonId
+                        && (n.FromDate == null || n.FromDate <= s.SittingDate)
+                        && (n.ToDate == null || n.ToDate >= s.SittingDate))
+                    .Select(n => n.ShortKey)
+                    .ToList(),
+            }).ToListAsync(cancellationToken);
 
-        return utterances;
+        return [.. utterances.Select(u => new DayUtterance(
+            new AlignUtterance(u.UtteranceId, u.StartedAt, u.Keys.ToHashSet(StringComparer.Ordinal)), u.PersonId, u.Role))];
     }
 
     public async Task<IReadOnlyList<ChronologyRow>> ReadChronologyAsync(DateOnly date, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT c.ord, c.at, c.kind, c.short_key, c.question_id, c.vote_event_id, v.votes_for
-            FROM chron_events c LEFT JOIN vote_events v USING (vote_event_id)
-            WHERE c.event_date = $1
-            ORDER BY c.ord
-            """, date);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var rows = new List<ChronologyRow>();
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            rows.Add(new ChronologyRow(
-                reader.GetInt32(0),
-                reader.GetDateTime(1),
-                reader.GetString(2),
-                reader.IsDBNull(3) ? null : reader.GetString(3),
-                reader.GetInt64(4),
-                reader.IsDBNull(5) ? null : reader.GetInt32(5),
-                reader.IsDBNull(6) ? null : reader.GetInt32(6)));
-        }
-
-        return rows;
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await (
+            from c in db.ChronEvents
+            where c.EventDate == date
+            join v in db.VoteEvents on c.VoteEventId equals (int?)v.VoteEventId into votes
+            from v in votes.DefaultIfEmpty()
+            orderby c.Ord
+            select new ChronologyRow(c.Ord, c.At, c.Kind, c.ShortKey, c.QuestionId, c.VoteEventId, v == null ? null : v.VotesFor))
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>Paragraphs that start like a vote result ("За-275"), in transcript order.</summary>
     public async Task<IReadOnlyList<TallyRow>> ReadTallyCandidatesAsync(DateOnly date, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT g.segment_id, g.text, g.started_at
-            FROM segments g
-            JOIN utterances u USING (utterance_id)
-            JOIN sittings s USING (sitting_id)
-            WHERE s.sitting_date = $1 AND g.text ~ '^\s*За\s*[-–—]\s*[0-9]+'
-            ORDER BY s.meeting_no, u.ord, g.ord
-            """, date);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var rows = new List<TallyRow>();
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            rows.Add(new TallyRow(reader.GetString(0), reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetDateTime(2)));
-        }
-
-        return rows;
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await (
+            from g in db.Segments
+            join u in db.Utterances on g.UtteranceId equals u.UtteranceId
+            join s in db.Sittings on u.SittingId equals s.SittingId
+            where s.SittingDate == date && Regex.IsMatch(g.Text, TallyPattern)
+            orderby s.MeetingNo, u.Ord, g.Ord
+            select new TallyRow(g.SegmentId, g.Text, g.StartedAt))
+            .ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// The day's question of every utterance and the paragraph of every vote, through staging tables: one statement for
+    /// the day instead of one per row.
+    /// </summary>
     public async Task WriteDayAsync(
         DateOnly date,
         IReadOnlyList<UtteranceAssignment> assignments,
         IReadOnlyList<VoteAnchor> anchors,
         CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Connection();
 
-        await Sql.ExecuteAsync(connection,
+        await db.Database.ExecuteSqlRawAsync(
             "CREATE TEMP TABLE staging_assignments (utterance_id text, question_id bigint, align_method text) ON COMMIT DROP", cancellationToken);
         await Sql.CopyAsync(connection, "staging_assignments", ["utterance_id", "question_id", "align_method"],
             assignments, a => [a.UtteranceId, a.QuestionId, a.Method.ToString().ToLowerInvariant()], cancellationToken);
-        await Sql.ExecuteAsync(connection, """
+        await db.Database.ExecuteSqlRawAsync("""
             UPDATE utterances u SET question_id = a.question_id, align_method = a.align_method
             FROM staging_assignments a WHERE u.utterance_id = a.utterance_id
             """, cancellationToken);
 
-        await Sql.ExecuteAsync(connection, """
-            UPDATE vote_events SET anchor_segment_id = NULL
-            WHERE vote_event_id IN (SELECT vote_event_id FROM chron_events WHERE event_date = $1 AND vote_event_id IS NOT NULL)
-            """, cancellationToken, date);
-        await Sql.ExecuteAsync(connection,
+        await db.VoteEvents
+            .Where(v => db.ChronEvents.Any(c => c.EventDate == date && c.VoteEventId == v.VoteEventId))
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.AnchorSegmentId, (string?)null), cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(
             "CREATE TEMP TABLE staging_anchors (vote_event_id integer, segment_id text) ON COMMIT DROP", cancellationToken);
         await Sql.CopyAsync(connection, "staging_anchors", ["vote_event_id", "segment_id"],
             anchors, a => [a.VoteEventId, a.SegmentId], cancellationToken);
-        await Sql.ExecuteAsync(connection, """
+        await db.Database.ExecuteSqlRawAsync("""
             UPDATE vote_events v SET anchor_segment_id = a.segment_id
             FROM staging_anchors a WHERE v.vote_event_id = a.vote_event_id
             """, cancellationToken);

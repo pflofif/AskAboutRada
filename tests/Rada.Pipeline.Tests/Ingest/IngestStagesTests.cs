@@ -120,7 +120,7 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task Aligns_utterances_to_questions_and_anchors_votes()
     {
         await new LinkPersonsStage(new LinkStore(_database.Contexts()), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
-        var stats = await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
+        var stats = await new AlignStage(new AlignStore(_database.Contexts()), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
 
         var regular = (int)stats["regular_direct"] + (int)stats.GetValueOrDefault("regular_fill", 0);
         Assert.True((int)stats["regular_direct"] >= 0.95 * regular, $"direct {stats["regular_direct"]} of {regular}");
@@ -141,8 +141,8 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task Builds_debates_of_both_readings_of_5599()
     {
         await new LinkPersonsStage(new LinkStore(_database.Contexts()), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
-        await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
-        await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new AlignStage(new AlignStore(_database.Contexts()), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new DebatesStage(new DebatesStore(_database.Contexts()), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
 
         Assert.Equal("R1", await ScalarAsync("SELECT stage FROM debates WHERE question_id = 20210701183 AND debate_date = '2021-07-01'"));
         Assert.Equal("R2", await ScalarAsync("SELECT stage FROM debates WHERE question_id = 202109232 AND debate_date = '2021-09-23'"));
@@ -165,8 +165,8 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task Reporter_speeches_in_the_second_reading_of_5599_are_tied_to_the_amendments_presented()
     {
         await new LinkPersonsStage(new LinkStore(_database.Contexts()), NullLogger<LinkPersonsStage>.Instance).RunAsync(_review, CancellationToken.None);
-        await new AlignStage(new AlignStore(_database), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
-        var stats = await new DebatesStage(new DebatesStore(_database), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
+        await new AlignStage(new AlignStore(_database.Contexts()), NullLogger<AlignStage>.Instance).RunAsync(_review, CancellationToken.None);
+        var stats = await new DebatesStage(new DebatesStore(_database.Contexts()), NullLogger<DebatesStage>.Instance).RunAsync(_review, CancellationToken.None);
 
         // The committee reporter presents each decisive amendment right after the vote on the previous one,
         // before the chair names it: "Друга поправка … – це правка номер 38".
@@ -212,9 +212,9 @@ public sealed class IngestStagesTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var files = new IngestedFiles(_database.Contexts());
         var provenance = new ProvenanceStore(_database.Contexts());
-        var parlaMint = await new IngestParlaMintStage(new ParlaMintStore(_database), files, provenance, NullLogger<IngestParlaMintStage>.Instance)
+        var parlaMint = await new IngestParlaMintStage(new ParlaMintStore(_database.Contexts()), files, provenance, NullLogger<IngestParlaMintStage>.Instance)
             .RunAsync(Fixtures.Root, force, CancellationToken.None);
-        var rada = await new IngestRadaStage(new OpenDataStore(_database), files, provenance, NullLogger<IngestRadaStage>.Instance)
+        var rada = await new IngestRadaStage(new OpenDataStore(_database.Contexts()), files, provenance, NullLogger<IngestRadaStage>.Instance)
             .RunAsync(Fixtures.Root, _review, force, CancellationToken.None);
         return (parlaMint, rada);
     }

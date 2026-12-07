@@ -1,4 +1,4 @@
-using Npgsql;
+using Microsoft.EntityFrameworkCore;
 using Rada.Core.Bills;
 using Rada.Core.Factions;
 using Rada.Core.Names;
@@ -10,7 +10,7 @@ namespace Rada.Data.Ingest;
 public sealed record FactionCodeMismatch(int RadaId, string FullName, int RollCallCode, int? OfficialCode, DateOnly First, DateOnly Last, long Records);
 
 /// <summary>Writes Rada open data: deputies, factions, the agenda, bills and chronology days.</summary>
-public sealed class OpenDataStore(NpgsqlDataSource dataSource)
+public sealed class OpenDataStore(IDbContextFactory<RadaDbContext> contexts)
 {
     private const short Convocation = 9;
 
@@ -23,10 +23,10 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
     /// </summary>
     public async Task WriteDeputiesAsync(IReadOnlyList<DeputyRow> roster, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-        await Sql.UpsertAsync(connection, "deputies",
+        await Sql.UpsertAsync(db.Connection(), "deputies",
             ["rada_id", "portal_id", "full_name", "short_key", "birth_date", "photo_id", "convocation", "date_begin", "date_end", "profile_url"],
             ["rada_id"],
             roster,
@@ -34,29 +34,29 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
                   Convocation, d.Profile?.DateBegin, d.Profile?.DateEnd, d.Profile?.ProfileUrl],
             cancellationToken);
 
-        await IngestedFiles.MarkAsync(connection, files, cancellationToken);
+        await IngestedFiles.MarkAsync(db, files, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
     public async Task WriteFactionsAsync(IReadOnlyList<Faction> factions, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await Sql.UpsertAsync(connection, "rada_factions", ["code", "name", "kind"], ["code"],
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await Sql.UpsertAsync(db.Connection(), "rada_factions", ["code", "name", "kind"], ["code"],
             factions, f => [(short)f.Code, f.Name, f.Kind.ToString().ToLowerInvariant()], cancellationToken);
-        await IngestedFiles.MarkAsync(connection, files, cancellationToken);
+        await IngestedFiles.MarkAsync(db, files, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
     /// <summary>Replaces every membership: the source file is the complete history of the convocation.</summary>
     public async Task WriteFactionMembershipsAsync(IReadOnlyList<FactionMembership> memberships, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await Sql.ExecuteAsync(connection, "DELETE FROM faction_memberships", cancellationToken);
-        await Sql.CopyAsync(connection, "faction_memberships", ["rada_id", "from_at", "to_at", "faction_code"],
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.FactionMemberships.ExecuteDeleteAsync(cancellationToken);
+        await Sql.CopyAsync(db.Connection(), "faction_memberships", ["rada_id", "from_at", "to_at", "faction_code"],
             memberships, m => [m.RadaId, m.From, m.To, (short)m.FactionCode], cancellationToken);
-        await IngestedFiles.MarkAsync(connection, files, cancellationToken);
+        await IngestedFiles.MarkAsync(db, files, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -67,9 +67,10 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
     /// </summary>
     public async Task<IReadOnlyList<FactionCodeMismatch>> ReadFactionCodeMismatchesAsync(CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT r.rada_id, d.full_name, r.faction_code, m.faction_code, min(v.at)::date, max(v.at)::date, count(*)
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await db.Database.SqlQuery<FactionCodeMismatch>($"""
+            SELECT r.rada_id AS "RadaId", d.full_name AS "FullName", r.faction_code AS "RollCallCode", m.faction_code AS "OfficialCode",
+                   min(v.at)::date AS "First", max(v.at)::date AS "Last", count(*) AS "Records"
             FROM vote_records r
             JOIN vote_events v USING (vote_event_id)
             JOIN deputies d USING (rada_id)
@@ -77,24 +78,15 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
             WHERE m.faction_code IS DISTINCT FROM r.faction_code
             GROUP BY 1, 2, 3, 4
             ORDER BY 2, 5
-            """);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var mismatches = new List<FactionCodeMismatch>();
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            mismatches.Add(new FactionCodeMismatch(
-                reader.GetInt32(0), reader.GetString(1), reader.GetInt16(2), reader.IsDBNull(3) ? null : reader.GetInt16(3),
-                reader.GetFieldValue<DateOnly>(4), reader.GetFieldValue<DateOnly>(5), reader.GetInt64(6)));
-        }
-
-        return mismatches;
+            """).ToListAsync(cancellationToken);
     }
 
     /// <summary>Questions are upserted (utterances point at them); reporters are replaced.</summary>
     public async Task WriteAgendaAsync(IReadOnlyList<AgendaQuestion> questions, IReadOnlyList<SourceFile> files, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Connection();
 
         await Sql.UpsertAsync(connection, "agenda_questions",
             ["question_id", "agenda_date", "number", "init_kind", "title", "family_key"],
@@ -103,14 +95,14 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
             q => [q.QuestionId, q.AgendaDate, q.Number, q.InitKind, q.Title, BillNumber.Parse(q.Number)?.FamilyKey],
             cancellationToken);
 
-        await Sql.ExecuteAsync(connection, "DELETE FROM question_reporters", cancellationToken);
+        await db.QuestionReporters.ExecuteDeleteAsync(cancellationToken);
         await Sql.CopyAsync(connection, "question_reporters",
             ["question_id", "ord", "kind", "position", "name"],
             questions.SelectMany(q => q.Reporters.Select((r, i) => (q.QuestionId, Ord: (short)(i + 1), Reporter: r))),
             x => [x.QuestionId, x.Ord, x.Reporter.Kind.ToString(), x.Reporter.Position, x.Reporter.Name],
             cancellationToken);
 
-        await IngestedFiles.MarkAsync(connection, files, cancellationToken);
+        await IngestedFiles.MarkAsync(db, files, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -121,8 +113,9 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
         IReadOnlyList<SourceFile> files,
         CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Connection();
 
         await Sql.UpsertAsync(connection, "bills",
             ["bill_id", "number", "family_key", "role", "type", "title", "registered_at", "initiator", "rubric", "current_phase", "current_phase_date", "source_url"],
@@ -138,22 +131,22 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
 
         var billIds = bills.Select(b => b.BillId).ToHashSet();
         var known = passings.Where(p => billIds.Contains(p.BillId)).ToList();
-        await Sql.ExecuteAsync(connection, "DELETE FROM bill_passings", cancellationToken);
+        await db.BillPassings.ExecuteDeleteAsync(cancellationToken);
         await Sql.CopyAsync(connection, "bill_passings",
             ["bill_id", "ord", "passed_on", "title"],
             known.GroupBy(p => p.BillId).SelectMany(g => g.OrderBy(p => p.PassedOn).Select((p, i) => (Passing: p, Ord: (short)(i + 1)))),
             x => [x.Passing.BillId, x.Ord, x.Passing.PassedOn, x.Passing.Title],
             cancellationToken);
 
-        await IngestedFiles.MarkAsync(connection, files, cancellationToken);
+        await IngestedFiles.MarkAsync(db, files, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return passings.Count - known.Count;
     }
 
     public async Task<HashSet<int>> ReadRadaIdsAsync(CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        return await Sql.ReadSetAsync<int>(connection, "SELECT rada_id FROM deputies", cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await db.Deputies.Select(d => d.RadaId).ToHashSetAsync(cancellationToken);
     }
 
     /// <summary>
@@ -168,14 +161,14 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
             .DistinctBy(x => x.Event.Result!.VoteEventId)
             .ToList();
 
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Connection();
 
-        await Sql.ExecuteAsync(connection, """
-            DELETE FROM vote_records WHERE vote_event_id IN
-                (SELECT vote_event_id FROM chron_events WHERE event_date = $1 AND vote_event_id IS NOT NULL)
-            """, cancellationToken, day.Date);
-        await Sql.ExecuteAsync(connection, "DELETE FROM chron_events WHERE event_date = $1", cancellationToken, day.Date);
+        await db.VoteRecords
+            .Where(r => db.ChronEvents.Any(c => c.EventDate == day.Date && c.VoteEventId == r.VoteEventId))
+            .ExecuteDeleteAsync(cancellationToken);
+        await db.ChronEvents.Where(c => c.EventDate == day.Date).ExecuteDeleteAsync(cancellationToken);
 
         await Sql.UpsertAsync(connection, "vote_events",
             ["vote_event_id", "question_id", "at", "title", "votes_for", "votes_against", "abstain", "not_voting", "absent", "presence", "total", "adopted"],
@@ -189,17 +182,18 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
             cancellationToken);
 
         // Registrations are attendance checks, not votes; they are known to be so from the source.
-        await Sql.ExecuteAsync(connection, """
-            UPDATE vote_events SET kind = 'registration', polarity = 0 WHERE vote_event_id = ANY($1)
-            """, cancellationToken,
-            votes.Where(x => x.Event.Kind == ChronEventKind.Registration).Select(x => x.Event.Result!.VoteEventId).ToArray());
+        var registrations = votes.Where(x => x.Event.Kind == ChronEventKind.Registration).Select(x => x.Event.Result!.VoteEventId).ToArray();
+        await db.VoteEvents
+            .Where(v => registrations.Contains(v.VoteEventId))
+            .ExecuteUpdateAsync(s => s.SetProperty(v => v.Kind, "registration").SetProperty(v => v.Polarity, (short)0), cancellationToken);
 
         // 16 chronology questions are missing from the agenda dictionary; placeholders keep utterances' foreign key.
-        await Sql.ExecuteAsync(connection, """
+        var questionIds = day.Questions.Select(q => q.QuestionId).Distinct().ToArray();
+        await db.Database.ExecuteSqlAsync($"""
             INSERT INTO agenda_questions (question_id, agenda_date, title)
-            SELECT DISTINCT unnest($2::bigint[]), $1, $3
+            SELECT DISTINCT unnest({questionIds}::bigint[]), {day.Date}, {MissingQuestionTitle}
             ON CONFLICT (question_id) DO NOTHING
-            """, cancellationToken, day.Date, day.Questions.Select(q => q.QuestionId).Distinct().ToArray(), MissingQuestionTitle);
+            """, cancellationToken);
 
         await Sql.CopyAsync(connection, "chron_events",
             ["event_date", "ord", "question_id", "at", "kind", "name", "short_key", "vote_event_id"],
@@ -214,7 +208,7 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
             x => [x.VoteEventId, x.Record.RadaId, (short)x.Record.FactionCode, (short)x.Record.Choice],
             cancellationToken);
 
-        await IngestedFiles.MarkAsync(connection, [file], cancellationToken);
+        await IngestedFiles.MarkAsync(db, [file], cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -229,9 +223,9 @@ public sealed class OpenDataStore(NpgsqlDataSource dataSource)
             return 0;
         }
 
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        await Sql.UpsertAsync(connection, "deputies", ["rada_id", "full_name", "short_key", "convocation"], ["rada_id"],
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await Sql.UpsertAsync(db.Connection(), "deputies", ["rada_id", "full_name", "short_key", "convocation"], ["rada_id"],
             radaIds, id => [id, $"id_mp {id}", "", Convocation], cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return radaIds.Count;

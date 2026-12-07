@@ -21,7 +21,7 @@ public sealed class AnalyzeStageTests(PostgresFixture postgres) : IAsyncLifetime
     {
         _database = await postgres.CreateMigratedDatabaseAsync();
         await FixturePipeline.RunAsync(_database, _review);
-        _store = new AnalysisStore(_database);
+        _store = new AnalysisStore(_database.Contexts());
     }
 
     public async Task DisposeAsync()

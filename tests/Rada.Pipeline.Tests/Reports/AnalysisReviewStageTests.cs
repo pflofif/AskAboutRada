@@ -91,7 +91,7 @@ public sealed class AnalysisReviewStageTests(PostgresFixture postgres) : IAsyncL
 
     private async Task<AnalysisConfiguration> AnalyseAsync(EchoChatClient model)
     {
-        var store = new AnalysisStore(_database);
+        var store = new AnalysisStore(_database.Contexts());
         var settings = new AnalysisSettings(0);
         await new AnalyzeStage(store, model, TimeProvider.System, NullLogger<AnalyzeStage>.Instance)
             .RunAsync(new AnalyzeRequest(["5599"], "qwen3:8b", settings, Runs: 1), CancellationToken.None);
@@ -100,7 +100,7 @@ public sealed class AnalysisReviewStageTests(PostgresFixture postgres) : IAsyncL
     }
 
     private Task<string> ExportAsync(AnalysisConfiguration configuration, bool blind = false) =>
-        new AnalysisReviewStage(new AnalysisReviewStore(_database), NullLogger<AnalysisReviewStage>.Instance)
+        new AnalysisReviewStage(new AnalysisReviewStore(_database.Contexts()), NullLogger<AnalysisReviewStage>.Instance)
             .RunAsync(configuration, ["5599"], _out, CancellationToken.None, blind);
 
     /// <summary>RFC 4180 as <c>ReviewCsv</c> writes it: quoted fields may hold commas, quotes and line breaks.</summary>

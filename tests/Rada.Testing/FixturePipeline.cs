@@ -36,16 +36,16 @@ public static class FixturePipeline
     {
         var files = new IngestedFiles(database.Contexts());
         var provenance = new ProvenanceStore(database.Contexts());
-        await new IngestParlaMintStage(new ParlaMintStore(database), files, provenance, NullLogger<IngestParlaMintStage>.Instance)
+        await new IngestParlaMintStage(new ParlaMintStore(database.Contexts()), files, provenance, NullLogger<IngestParlaMintStage>.Instance)
             .RunAsync(Fixtures.Root, force: false, CancellationToken.None);
-        await new IngestRadaStage(new OpenDataStore(database), files, provenance, NullLogger<IngestRadaStage>.Instance)
+        await new IngestRadaStage(new OpenDataStore(database.Contexts()), files, provenance, NullLogger<IngestRadaStage>.Instance)
             .RunAsync(Fixtures.Root, review, force: false, CancellationToken.None);
         await new LinkPersonsStage(new LinkStore(database.Contexts()), NullLogger<LinkPersonsStage>.Instance).RunAsync(review, CancellationToken.None);
-        await new AlignStage(new AlignStore(database), NullLogger<AlignStage>.Instance).RunAsync(review, CancellationToken.None);
-        await new DebatesStage(new DebatesStore(database), NullLogger<DebatesStage>.Instance).RunAsync(review, CancellationToken.None);
+        await new AlignStage(new AlignStore(database.Contexts()), NullLogger<AlignStage>.Instance).RunAsync(review, CancellationToken.None);
+        await new DebatesStage(new DebatesStore(database.Contexts()), NullLogger<DebatesStage>.Instance).RunAsync(review, CancellationToken.None);
         if (analyse)
         {
-            var store = new AnalysisStore(database);
+            var store = new AnalysisStore(database.Contexts());
             using var model = new EchoChatClient();
             await new AnalyzeStage(store, model, TimeProvider.System, NullLogger<AnalyzeStage>.Instance)
                 .RunAsync(new AnalyzeRequest(["5599"], EchoModel, EchoSettings, Runs: 1), CancellationToken.None);
@@ -57,5 +57,5 @@ public static class FixturePipeline
 
     /// <param name="analysis">The configuration whose analyses the pages show; none when <c>null</c>.</param>
     public static MaterializeStage Materialize(NpgsqlDataSource database, AnalysisConfiguration? analysis = null) =>
-        new(new MaterializeStore(database), TimeProvider.System, NullLogger<MaterializeStage>.Instance, analysis);
+        new(new MaterializeStore(database.Contexts()), TimeProvider.System, NullLogger<MaterializeStage>.Instance, analysis);
 }

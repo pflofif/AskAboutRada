@@ -1,10 +1,10 @@
-using Npgsql;
+using Microsoft.EntityFrameworkCore;
 using Rada.Core.ParlaMint;
 
 namespace Rada.Data.Ingest;
 
 /// <summary>Writes the ParlaMint registry (persons, organisations) and sitting transcripts.</summary>
-public sealed class ParlaMintStore(NpgsqlDataSource dataSource)
+public sealed class ParlaMintStore(IDbContextFactory<RadaDbContext> contexts)
 {
     /// <summary>
     /// Persons and organisations are upserted (utterances point at them); their names,
@@ -18,14 +18,15 @@ public sealed class ParlaMintStore(NpgsqlDataSource dataSource)
         IReadOnlyList<SourceFile> files,
         CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Connection();
 
         await Sql.UpsertAsync(connection, "orgs",
             ["org_id", "kind", "name", "acronym", "from_date", "to_date"], ["org_id"],
             orgs, o => [o.OrgId, o.Kind, o.Name, o.Acronym, o.From, o.To], cancellationToken);
 
-        await Sql.ExecuteAsync(connection, "DELETE FROM org_relations", cancellationToken);
+        await db.OrgRelations.ExecuteDeleteAsync(cancellationToken);
         await Sql.CopyAsync(connection, "org_relations",
             ["relation", "mutual", "active", "passive", "from_date", "to_date", "term"],
             relations, r => [r.Relation, r.Mutual.ToArray(), r.Active, r.Passive, r.From, r.To, r.Term], cancellationToken);
@@ -38,7 +39,7 @@ public sealed class ParlaMintStore(NpgsqlDataSource dataSource)
                   p.CurrentName.ShortKey, p.BirthDate, (short?)p.BirthYear, p.Sex, p.PhotoUrls.ToArray()],
             cancellationToken);
 
-        await Sql.ExecuteAsync(connection, "DELETE FROM person_names", cancellationToken);
+        await db.PersonNames.ExecuteDeleteAsync(cancellationToken);
         await Sql.CopyAsync(connection, "person_names",
             ["person_id", "ord", "surname", "forename", "patronymic", "short_key", "from_date", "to_date"],
             persons.SelectMany(p => p.Names.Select((n, i) => (p.PersonId, Ord: (short)(i + 1), Name: n))),
@@ -52,21 +53,21 @@ public sealed class ParlaMintStore(NpgsqlDataSource dataSource)
             .ToList();
         var known = affiliations.Where(x => orgIds.Contains(x.Affiliation.OrgId)).ToList();
 
-        await Sql.ExecuteAsync(connection, "DELETE FROM affiliations", cancellationToken);
+        await db.Affiliations.ExecuteDeleteAsync(cancellationToken);
         await Sql.CopyAsync(connection, "affiliations",
             ["person_id", "org_id", "role", "from_date", "to_date", "term"],
             known, x => [x.PersonId, x.Affiliation.OrgId, x.Affiliation.Role, x.Affiliation.From, x.Affiliation.To, x.Affiliation.Term],
             cancellationToken);
 
-        await IngestedFiles.MarkAsync(connection, files, cancellationToken);
+        await IngestedFiles.MarkAsync(db, files, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return affiliations.Count - known.Count;
     }
 
     public async Task<HashSet<string>> ReadPersonIdsAsync(CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        return await Sql.ReadSetAsync<string>(connection, "SELECT person_id FROM persons", cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await db.Persons.Select(p => p.PersonId).ToHashSetAsync(cancellationToken);
     }
 
     /// <summary>
@@ -76,24 +77,24 @@ public sealed class ParlaMintStore(NpgsqlDataSource dataSource)
     public async Task WriteSittingAsync(SittingTranscript transcript, long snapshotId, SourceFile file, CancellationToken cancellationToken)
     {
         var sitting = transcript.Sitting;
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var connection = db.Connection();
 
-        await Sql.ExecuteAsync(connection, "DELETE FROM stage_notes WHERE sitting_id = $1", cancellationToken, sitting.SittingId);
-        await Sql.ExecuteAsync(connection, """
-            DELETE FROM segments s USING utterances u
-            WHERE s.utterance_id = u.utterance_id AND u.sitting_id = $1
-            """, cancellationToken, sitting.SittingId);
-        await Sql.ExecuteAsync(connection, "DELETE FROM utterances WHERE sitting_id = $1", cancellationToken, sitting.SittingId);
+        await db.StageNotes.Where(n => n.SittingId == sitting.SittingId).ExecuteDeleteAsync(cancellationToken);
+        await db.Segments
+            .Where(s => db.Utterances.Any(u => u.UtteranceId == s.UtteranceId && u.SittingId == sitting.SittingId))
+            .ExecuteDeleteAsync(cancellationToken);
+        await db.Utterances.Where(u => u.SittingId == sitting.SittingId).ExecuteDeleteAsync(cancellationToken);
 
-        await Sql.ExecuteAsync(connection, """
+        await db.Database.ExecuteSqlAsync($"""
             INSERT INTO sittings (sitting_id, sitting_date, meeting_no, term, session, source_url, snapshot_id)
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            VALUES ({sitting.SittingId}, {sitting.Date}, {(short)sitting.MeetingNo}, {(short?)sitting.Term}, {(short?)sitting.Session},
+                    {sitting.SourceUrl}, {snapshotId})
             ON CONFLICT (sitting_id) DO UPDATE SET
                 sitting_date = EXCLUDED.sitting_date, meeting_no = EXCLUDED.meeting_no, term = EXCLUDED.term,
                 session = EXCLUDED.session, source_url = EXCLUDED.source_url, snapshot_id = EXCLUDED.snapshot_id
-            """, cancellationToken,
-            sitting.SittingId, sitting.Date, (short)sitting.MeetingNo, (short?)sitting.Term, (short?)sitting.Session, sitting.SourceUrl, snapshotId);
+            """, cancellationToken);
 
         await Sql.CopyAsync(connection, "utterances",
             ["utterance_id", "sitting_id", "ord", "person_id", "role", "started_at", "time_exact"],
@@ -113,7 +114,7 @@ public sealed class ParlaMintStore(NpgsqlDataSource dataSource)
             n => [sitting.SittingId, n.Ord, n.UtteranceId, n.SegmentId, n.Kind, n.Text],
             cancellationToken);
 
-        await IngestedFiles.MarkAsync(connection, [file], cancellationToken);
+        await IngestedFiles.MarkAsync(db, [file], cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 }
