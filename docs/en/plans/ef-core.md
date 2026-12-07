@@ -4,11 +4,17 @@
 
 > The plan of 2026-12-07, accepted the same day. It comes before S8 of the MVP ([mvp.md](mvp.md)), which adds
 > data-layer code. State and pitfalls are in [../progress.md](../progress.md).
+>
+> **Steps 0–2, 2026-12-07.** References in `data/ef-baseline/` (outside git): the dump restores into a copy equal to the
+> full database in all 33 tables; a rerun of every database stage with the old code reproduces the full database
+> apart from build times and the identity numbers of `affiliations` and `org_relations`, which are refilled on every
+> run; 549 tests; `bench-pages` (API p50: bill page 2 ms, a deputy's votes 20 ms). The model and `Baseline` build the
+> schema of 0001–0010 (`SchemaTests`); `DatabaseMigrator` adopted the full database, data unchanged. 561 tests.
 
 ## 1. Goal
 
-Move the schema, the migrations and the simple queries of `Rada.Data` to EF Core 11 with the Npgsql provider, and
-lose nothing: no row of the full database, no index, no speed on the pages that matter.
+Move the schema, the migrations and the simple queries of `Rada.Data` to EF Core 10 (LTS) with the Npgsql provider,
+and lose nothing: no row of the full database, no index, no speed on the pages that matter.
 
 Today the schema exists only in ten hand-written SQL migrations, and the code reads results by column number (370
 calls such as `reader.GetString(3)` in `src/`): the compiler does not know the schema, and a reordered `SELECT` can
@@ -25,6 +31,9 @@ mix up values of the same type. EF Core gives a typed model of the schema, gener
     cannot express (`WITH ORDINALITY`, `DISTINCT ON`, `LATERAL`, `FILTER`, functions over `json`, the trigram
     operator `<%`, joins on a membership's time range) stay SQL, run through `Database.SqlQuery<T>` / `FromSql`, so
     EF maps their rows.
+- **EF Core 10 (LTS), not 11.** The Npgsql provider 11 needs Npgsql 11, while Aspire.Npgsql 13.6.5, the latest, is
+  built on Npgsql 10; EF Core 10 keeps the driver on 10.0.x (10.0.3 → 10.0.4). Moving to 11 is a version bump once
+  Aspire moves.
 - **Entities are a persistence model in `Rada.Data`.** The domain types of `Rada.Core` stay free of IO; the stores
   map entities to them.
 - **Stores take a pooled `IDbContextFactory<RadaDbContext>`** and create a context per call, as they open a
@@ -45,7 +54,7 @@ analysis tables); the page contract; the answers of the API and the MCP server; 
 | # | Step | Done when |
 |---|---|---|
 | 0 | **Safety net.** A `pg_dump -Fc` of the full database into `data/backups/` (outside git). References taken with the current code: the schema of a fresh database after 0001–0010; the row count and a content hash of every table of the full database; the API's answers for a fixed set of URLs; `mcp-smoke`; `bench-pages`; on a copy of the full database, `debates`, `materialize` and `report` rerun, with their times and the hashes of what they wrote | the dump restores; the references are in `data/ef-baseline/` |
-| 1 | **Model and baseline migration.** Packages, `RadaDbContext`, one `IEntityTypeConfiguration<T>` per table (scaffolded from a database after 0001–0010, then cleaned up; the comments of the SQL files move into them), an EF migration `Baseline` | a database built by `Baseline` has the schema of one built by 0001–0010 (`pg_dump --schema-only`, no difference apart from the history tables); no pending model changes |
+| 1 | **Model and baseline migration.** Packages, `RadaDbContext`, one `IEntityTypeConfiguration<T>` per table (scaffolded from a database after 0001–0010, then cleaned up; the comments of the SQL files move into them), an EF migration `Baseline`. Three of its parts are written by hand, because EF Core cannot express them: the two `UNIQUE NULLS NOT DISTINCT` constraints over a nullable column (a key in EF Core cannot hold one) and the unused `vector(1024)` column | a database built by `Baseline` has the schema of one built by 0001–0010 (`pg_dump --schema-only`, no difference apart from the history tables); no pending model changes |
 | 2 | **Adopting a legacy database.** A migrator under the same advisory lock: if `schema_migrations` exists, it must hold exactly 0001–0010 with their checksums, otherwise it refuses; `Baseline` is then recorded as applied without running; then `MigrateAsync`. A database with migrations the build does not know is refused. A snapshot test of every migration's SQL replaces the checksum check that EF lacks | tests: a fresh database; a legacy database with the fixtures adopted with its data unchanged, a second run doing nothing; a changed checksum refused; a newer database refused |
 | 3 | **Stores on the context**, one per commit with the tests green: Provenance and IngestedFiles, Link, OpenData and ParlaMint, Align, Debates, Analysis, AnalysisReview, Materialize, Pages, Mcp, Report. The SQL of every new LINQ query is checked with `ToQueryString()` and `EXPLAIN` on the full database. `Sql.Command` goes at the end | no `NpgsqlCommand` left outside `COPY` and the migrator |
 | 4 | **Gates** (§5): the full database adopted, the rest on copies of it | all pass |

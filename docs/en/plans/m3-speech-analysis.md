@@ -358,7 +358,7 @@ public enum ArgumentPolarity { Pro, Con, Neutral }
 
 ## 9. Migration `0009_analysis.sql`
 
-Implemented 2026-11-01: [`src/Rada.Data/Migrations/0009_analysis.sql`](../../../src/Rada.Data/Migrations/0009_analysis.sql), applied to the full database. Three tables, as in the original sketch, with these differences:
+Implemented 2026-11-01 as the SQL migration 0009, applied to the full database; the tables are now part of the EF Core model, [`src/Rada.Data/Model/Analysis.cs`](../../../src/Rada.Data/Model/Analysis.cs). Three tables, as in the original sketch, with these differences:
 
 - **`analysis_runs`**: no `cost_usd` and `tokens_cached`, because the models are local only (section 15), and a new migration will add a column for the cloud if the cloud ever appears; there is no `skipped` status, because a speech over 1,500 words is visible from `speeches.words` and needs no empty run row; `created_at` is `timestamptz`, like the other technical times (`pipeline_runs`, `built_at`), not the Kyiv `timestamp` of the sources; an index by configuration (`model`, `prompt_hash`, `settings_hash`).
 - **`stances`**: `target` is restricted to three values.

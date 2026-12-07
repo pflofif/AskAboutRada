@@ -13,7 +13,7 @@ A build pipeline that stitches Verkhovna Rada transcripts (ParlaMint-UA, TEI XML
 | Path | What |
 |---|---|
 | `src/Rada.Core` | Domain types and **pure** deterministic logic (no IO): name keys, bill numbers and search queries, deputy roster, faction history, person linking, transcript alignment, vote anchors and semantics, faction majority, debates and speech types; the page contract and builder (`Pages/`) |
-| `src/Rada.Data` | SQL migrations (`Migrations/NNNN_name.sql`, embedded), the migrator, one store per stage (binary COPY, upserts); `Pages/PagesStore` is the API's read side |
+| `src/Rada.Data` | The EF Core model (`RadaDbContext`, `Model/`: one configuration per table) and its migrations (`Migrations/`, applied by `DatabaseMigrator`; the SQL migrations before EF Core are in `Migrations/Legacy/`), one store per stage (binary COPY, upserts); `Pages/PagesStore` is the API's read side ([plans/ef-core.md](docs/en/plans/ef-core.md)) |
 | `src/Rada.Pipeline` | CLI with one command per stage; readers of ParlaMint TEI and Rada open data live in `Ingest/` |
 | `src/Rada.Api` | Read-only minimal API: stored pages as they are, search, a deputy's votes, speeches, meta |
 | `src/Rada.Mcp` | Read-only MCP server for Claude (stateless Streamable HTTP on `/mcp`): tools over the stored pages, guards for a public endpoint; projections in `Rada.Core/Mcp`, reads in `Rada.Data/Mcp` ([docs/en/mcp.md](docs/en/mcp.md)) |
@@ -99,7 +99,11 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
 - **Stages are idempotent.** Upsert by the sources' natural keys (`xml:id`, `rada_id`, `id_question`, `id_event`, `bill_id`); a rerun must not duplicate rows.
 - **Never rewrite source text.** `segments.text` is what was said: the ParlaMint paragraph with inline stage directions ("(Шум у залі)") moved to `stage_notes` and whitespace collapsed, nothing else. Normalised forms go in separate columns.
 - **Source data has errors; report, don't hide them.** Repairs and rejections go to CSVs in `data/review/` (e.g. `deputy_id_issues.csv`, `agenda_conflicts.csv`), counts go to the stage statistics in `pipeline_runs`.
-- **Migrations are append-only.** Never edit an applied `NNNN_*.sql`; the migrator rejects changed checksums. Add a new file.
+- **Migrations are append-only.** A schema change is a change to the model plus an EF Core migration:
+  `dotnet ef migrations add <Name> --project src/Rada.Data`, then its SQL as released,
+  `dotnet ef migrations script <previous> <id> --project src/Rada.Data -o tests/Rada.Pipeline.Tests/Data/Migrations/<id>.sql`.
+  Never edit a released migration: `MigrationScriptTests` compares each with its SQL as released, and `ModelTests`
+  fails on a model change no migration has. Constraint and index names follow PostgreSQL's defaults (`PostgresNamesConvention`).
 - **Times are Kyiv local time** in both sources; store them as `timestamp` (without time zone).
 - **A faction at a moment comes from `faction_memberships`** (the deputies' transition statements), bounded by the mandate (`FactionTimeline`). Never from `vote_records.faction_code`: the portal regenerated the chronology with later membership, and the code is wrong for 13 % of votes before 2023-11.
 - **Pages are a contract.** Their records live in `Rada.Core/Pages` and are shared by the pipeline, the API and the site; `materialize` stores them as `json`, the API serves them as they are. A change to a page record is a change to all three.
@@ -148,8 +152,8 @@ changes (a command, a path, a gate), update its skill in the same commit; a new 
   people's names are transliterated by the national standard (KMU 2010: Веніславський → Venislavskyi).
 - **Code, identifiers, code comments, log messages and commit messages are in English only.** A comment may quote
   source data verbatim (a name, a bill number such as `5599-П3`, a phrase the code matches), but its own words are
-  English. The Ukrainian glosses in the applied migration `0001_initial.sql` stay: applied migrations are never
-  edited.
+  English. The Ukrainian glosses in the applied migration `Migrations/Legacy/0001_initial.sql` stay: applied migrations
+  are never edited.
 - **The site's text** (`Rada.Web`) is Ukrainian: it is the product for its audience.
 - **Agent-only instructions** (`CLAUDE.md`, `.claude/skills/`, the plugin's `plugins/*/skills/`) are in English only. `AGENTS.md` is read by people
   as well, so it has a Ukrainian version, `docs/uk/agents.md`.

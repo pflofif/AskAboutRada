@@ -328,7 +328,7 @@ public enum ArgumentPolarity { Pro, Con, Neutral }
 
 ## 9. Міграція `0009_analysis.sql`
 
-Реалізовано 2026-11-01: [`src/Rada.Data/Migrations/0009_analysis.sql`](../../../src/Rada.Data/Migrations/0009_analysis.sql), застосовано до повної бази. Три таблиці, як у первісному ескізі, з такими відмінностями:
+Реалізовано 2026-11-01 як SQL-міграцію 0009, застосовано до повної бази; тепер таблиці входять до моделі EF Core, [`src/Rada.Data/Model/Analysis.cs`](../../../src/Rada.Data/Model/Analysis.cs). Три таблиці, як у первісному ескізі, з такими відмінностями:
 
 - **`analysis_runs`**: без `cost_usd` і `tokens_cached` — моделі лише локальні (розділ 15), а колонку для хмари додасть нова міграція, якщо хмара колись з'явиться; статусу `skipped` немає — промову понад 1 500 слів видно з `speeches.words`, і порожній рядок прогону для неї не потрібен; `created_at` — `timestamptz`, як інші технічні часи (`pipeline_runs`, `built_at`), а не київський `timestamp` джерел; індекс за конфігурацією (`model`, `prompt_hash`, `settings_hash`).
 - **`stances`**: `target` обмежено трьома значеннями.
