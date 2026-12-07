@@ -1,6 +1,7 @@
-using System.Globalization;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using NpgsqlTypes;
 using Rada.Core.Bills;
 using Rada.Core.Factions;
 using Rada.Core.Mcp;
@@ -13,51 +14,110 @@ namespace Rada.Data.Mcp;
 public sealed record BillPageKey(string FamilyKey, DateTimeOffset BuiltAt);
 
 /// <summary>
-/// The reads of the MCP server that the site's <see cref="PagesStore"/> does not have (docs/en/plans/mcp.md §4): the roll
+/// The reads of the MCP server that the site's <see cref="Pages.PagesStore"/> does not have (docs/en/plans/mcp.md §4): the roll
 /// call of one vote, a deputy's votes on one bill, the paragraphs of speeches, a registered bill without a page, and
 /// what the data covers. Read-only. A faction at a moment comes from faction_memberships, never from the portal's
-/// code in vote_records.
+/// code in vote_records. Lookups by a page's numbers or ids are LINQ (the provider writes <c>@&gt;</c>, which the GIN
+/// index serves); the searches and the joins on a membership's time range are SQL, mapped by EF Core by column name.
 /// </summary>
-public sealed class McpStore(NpgsqlDataSource dataSource)
+public sealed class McpStore(IDbContextFactory<RadaDbContext> contexts)
 {
+    // A deputy's votes: registrations excluded, filtered by bill family, dates and deciding votes.
+    private const string DeputyVotesFilter = """
+        WHERE r.rada_id = ANY(@rada_ids) AND v.kind IS DISTINCT FROM 'registration'
+          AND (@family IS NULL OR q.family_key = @family) AND (@from IS NULL OR v.at >= @from) AND (@to IS NULL OR v.at < @to + 1)
+          AND (@deciding = false OR v.polarity <> 0)
+        """;
+
+    private const string DeputyVotesSelect = $"""
+        SELECT r.vote_event_id AS "VoteEventId", v.at AS "At", q.number AS "Number", q.family_key AS "FamilyKey", v.kind AS "Kind",
+               v.polarity AS "Polarity", r.choice AS "Choice", m.faction_code AS "FactionCode",
+               t.votes_for AS "VotesFor", t.votes_against AS "VotesAgainst", t.abstain AS "Abstain", t.not_voting AS "NotVoting", t.absent AS "Absent"
+        FROM vote_records r
+        JOIN vote_events v USING (vote_event_id)
+        LEFT JOIN agenda_questions q ON q.question_id = v.question_id
+        LEFT JOIN faction_memberships m ON m.rada_id = r.rada_id AND v.at >= m.from_at AND (m.to_at IS NULL OR v.at < m.to_at)
+        LEFT JOIN vote_faction_tallies t ON t.vote_event_id = r.vote_event_id AND t.faction_code = m.faction_code
+        {DeputyVotesFilter}
+        """;
+
+    private const string DeputyVotesAscending = $"{DeputyVotesSelect} ORDER BY r.vote_event_id ASC LIMIT @limit OFFSET @offset";
+
+    private const string DeputyVotesDescending = $"{DeputyVotesSelect} ORDER BY r.vote_event_id DESC LIMIT @limit OFFSET @offset";
+
+    private const string DeputyVotesCount = $"""
+        SELECT count(*)::int AS "Value" FROM vote_records r JOIN vote_events v USING (vote_event_id)
+        LEFT JOIN agenda_questions q ON q.question_id = v.question_id
+        {DeputyVotesFilter}
+        """;
+
+    private sealed record VoteFlat(
+        int VoteEventId, DateTime At, string Title, string? Kind, short? Polarity, int? AmendmentNo, int? VotesFor, int? VotesAgainst, int? Abstain,
+        int? NotVoting, int? Absent, bool? Adopted, string? AnchorSegmentId, string? Number, string? FamilyKey, string? Stage, string? TranscriptUrl);
+
+    private sealed record RollFlat(int RadaId, string FullName, short? FactionCode, short PortalFactionCode, short Choice);
+
+    private sealed record OwnerFlat(int RadaId, int[] RadaIds, string FullName);
+
+    private sealed record DeputyVoteFlat(
+        int VoteEventId, DateTime At, string? Number, string? FamilyKey, string? Kind, short? Polarity, short Choice, short? FactionCode,
+        int? VotesFor, int? VotesAgainst, int? Abstain, int? NotVoting, int? Absent);
+
+    private sealed record DeputyHitFlat(
+        int RadaId, string FullName, string[] OtherNames, DateOnly? DateBegin, DateOnly? DateEnd, int? FactionCode, int Speeches);
+
+    private sealed record ParagraphFlat(string SegmentId, string Text, string[] Notes);
+
+    private sealed record SnapshotFlat(string Source, string Version, DateTimeOffset FetchedAt, string? Edition);
+
+    private sealed record MetaFlat(
+        string? PipelineVersion, DateTimeOffset? BuiltAt, DateOnly? FirstSpeech, DateOnly? LastSpeech, DateOnly? FirstVote, DateOnly? LastVote);
+
+    private sealed record CountsFlat(int BillFamilies, int WithTranscripts, int Deputies, int Speeches, int RollCallVotes);
+
+    private sealed record AnalysisCountsFlat(string[] Models, int Speeches, int Bills);
+
     /// <summary>The page of the family a number belongs to (any member's number, however typed), without its payload.</summary>
     public async Task<BillPageKey?> FindBillPageAsync(string number, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, "SELECT family_key, built_at FROM bill_pages WHERE numbers @> ARRAY[$1] LIMIT 1", Normalize(number));
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        return await reader.ReadAsync(cancellationToken) ? new BillPageKey(reader.GetString(0), reader.GetFieldValue<DateTimeOffset>(1)) : null;
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var normalized = Normalize(number);
+        return await db.BillPages
+            .Where(b => b.Numbers.Contains(normalized))
+            .Select(b => new BillPageKey(b.FamilyKey, b.BuiltAt))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>The stored JSON of a family's page.</summary>
     public async Task<string?> GetBillPayloadAsync(string familyKey, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, "SELECT payload::text FROM bill_pages WHERE family_key = $1", familyKey);
-        return await command.ExecuteScalarAsync(cancellationToken) as string;
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await db.BillPages.Where(b => b.FamilyKey == familyKey).Select(b => b.Payload).FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>The family whose page holds a debate of this agenda question.</summary>
     public async Task<string?> FamilyOfQuestionAsync(long questionId, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT d.family_key FROM debates d JOIN bill_pages b USING (family_key) WHERE d.question_id = $1 ORDER BY d.debate_date LIMIT 1
-            """, questionId);
-        return await command.ExecuteScalarAsync(cancellationToken) as string;
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        return await (
+            from d in db.Debates
+            join b in db.BillPages on d.FamilyKey equals b.FamilyKey
+            where d.QuestionId == questionId
+            orderby d.DebateDate
+            select d.FamilyKey)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>A bill as the register has it, for a "not found" that says what is known.</summary>
     public async Task<RegisteredBill?> GetRegisteredBillAsync(string number, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT number, registered_at, initiator, title, source_url FROM bills WHERE number = $1 ORDER BY bill_id LIMIT 1
-            """, Normalize(number));
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        return await reader.ReadAsync(cancellationToken)
-            ? new RegisteredBill(reader.GetString(0), Date(reader, 1), Text(reader, 2), reader.GetString(3), Text(reader, 4))
-            : null;
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var normalized = Normalize(number);
+        return await db.Bills
+            .Where(b => b.Number == normalized)
+            .OrderBy(b => b.BillId)
+            .Select(b => new RegisteredBill(b.Number, b.RegisteredAt, b.Initiator, b.Title, b.SourceUrl))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>
@@ -66,59 +126,44 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
     /// </summary>
     public async Task<VoteFacts?> GetVoteAsync(int voteEventId, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        VoteFacts? vote;
-        await using (var command = Sql.Command(connection, """
-            SELECT v.vote_event_id, v.at, v.title, v.kind, v.polarity, v.amendment_no, v.votes_for, v.votes_against, v.abstain, v.not_voting, v.absent,
-                   v.adopted, v.anchor_segment_id, q.number, q.family_key,
-                   (SELECT d.stage FROM debates d WHERE d.question_id = v.question_id AND d.debate_date = v.at::date),
-                   (SELECT s.source_url FROM segments g JOIN utterances u USING (utterance_id) JOIN sittings s USING (sitting_id) WHERE g.segment_id = v.anchor_segment_id)
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var v = (await db.Database.SqlQuery<VoteFlat>($"""
+            SELECT v.vote_event_id AS "VoteEventId", v.at AS "At", v.title AS "Title", v.kind AS "Kind", v.polarity AS "Polarity",
+                   v.amendment_no AS "AmendmentNo", v.votes_for AS "VotesFor", v.votes_against AS "VotesAgainst", v.abstain AS "Abstain",
+                   v.not_voting AS "NotVoting", v.absent AS "Absent", v.adopted AS "Adopted", v.anchor_segment_id AS "AnchorSegmentId",
+                   q.number AS "Number", q.family_key AS "FamilyKey",
+                   (SELECT d.stage FROM debates d WHERE d.question_id = v.question_id AND d.debate_date = v.at::date) AS "Stage",
+                   (SELECT s.source_url FROM segments g JOIN utterances u USING (utterance_id) JOIN sittings s USING (sitting_id)
+                    WHERE g.segment_id = v.anchor_segment_id) AS "TranscriptUrl"
             FROM vote_events v LEFT JOIN agenda_questions q USING (question_id)
-            WHERE v.vote_event_id = $1
-            """, voteEventId))
-        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+            WHERE v.vote_event_id = {voteEventId}
+            """).ToListAsync(cancellationToken)).FirstOrDefault();
+        if (v is null)
         {
-            if (!await reader.ReadAsync(cancellationToken))
-            {
-                return null;
-            }
-
-            vote = new VoteFacts(reader.GetInt32(0), reader.GetDateTime(1), reader.GetString(2), Text(reader, 3), Int(reader, 4), Int(reader, 5),
-                [Int(reader, 6), Int(reader, 7), Int(reader, 8), Int(reader, 9), Int(reader, 10)], reader.IsDBNull(11) ? null : reader.GetBoolean(11),
-                Text(reader, 12), Text(reader, 13), Text(reader, 14), Text(reader, 15), Text(reader, 16), [], [], new Dictionary<int, string>());
+            return null;
         }
 
-        var tallies = new List<FactionTally>();
-        await using (var command = Sql.Command(connection, """
-            SELECT faction_code, votes_for, votes_against, abstain, not_voting, absent FROM vote_faction_tallies WHERE vote_event_id = $1
-            ORDER BY votes_for + votes_against + abstain + not_voting + absent DESC, faction_code NULLS LAST
-            """, voteEventId))
-        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
-        {
-            while (await reader.ReadAsync(cancellationToken))
-            {
-                tallies.Add(new FactionTally(Int(reader, 0), reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3), reader.GetInt32(4), reader.GetInt32(5)));
-            }
-        }
+        var tallies = await db.VoteFactionTallies
+            .Where(t => t.VoteEventId == voteEventId)
+            .OrderByDescending(t => t.VotesFor + t.VotesAgainst + t.Abstain + t.NotVoting + t.Absent)
+            .ThenBy(t => t.FactionCode == null).ThenBy(t => t.FactionCode)
+            .Select(t => new FactionTally(t.FactionCode, t.VotesFor, t.VotesAgainst, t.Abstain, t.NotVoting, t.Absent))
+            .ToListAsync(cancellationToken);
 
-        var roll = new List<RollCallEntry>();
-        await using (var command = Sql.Command(connection, """
-            SELECT r.rada_id, d.full_name, m.faction_code, r.faction_code, r.choice
+        var roll = await db.Database.SqlQuery<RollFlat>($"""
+            SELECT r.rada_id AS "RadaId", d.full_name AS "FullName", m.faction_code AS "FactionCode", r.faction_code AS "PortalFactionCode",
+                   r.choice AS "Choice"
             FROM vote_records r
             JOIN vote_events v USING (vote_event_id)
             JOIN deputies d ON d.rada_id = r.rada_id
             LEFT JOIN faction_memberships m ON m.rada_id = r.rada_id AND v.at >= m.from_at AND (m.to_at IS NULL OR v.at < m.to_at)
-            WHERE r.vote_event_id = $1
-            """, voteEventId))
-        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
-        {
-            while (await reader.ReadAsync(cancellationToken))
-            {
-                roll.Add(new RollCallEntry(reader.GetInt32(0), reader.GetString(1), Int(reader, 2), reader.GetInt16(3), reader.GetInt16(4)));
-            }
-        }
+            WHERE r.vote_event_id = {voteEventId}
+            """).ToListAsync(cancellationToken);
 
-        return vote with { Tallies = tallies, RollCall = roll, FactionNames = await FactionNamesAsync(connection, cancellationToken) };
+        return new VoteFacts(v.VoteEventId, v.At, v.Title, v.Kind, v.Polarity, v.AmendmentNo, [v.VotesFor, v.VotesAgainst, v.Abstain, v.NotVoting, v.Absent],
+            v.Adopted, v.AnchorSegmentId, v.Number, v.FamilyKey, v.Stage, v.TranscriptUrl, tallies,
+            [.. roll.Select(r => new RollCallEntry(r.RadaId, r.FullName, r.FactionCode, r.PortalFactionCode, r.Choice))],
+            await FactionNamesAsync(db, cancellationToken));
     }
 
     /// <summary>
@@ -139,28 +184,25 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
         int limit,
         CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        int pageId;
-        int[] radaIds;
-        string name;
-        await using (var owner = Sql.Command(connection, "SELECT rada_id, rada_ids, full_name FROM deputy_pages WHERE rada_ids @> ARRAY[$1]", radaId))
-        await using (var reader = await owner.ExecuteReaderAsync(cancellationToken))
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var owner = await db.DeputyPages
+            .Where(d => d.RadaIds.Contains(radaId))
+            .Select(d => new OwnerFlat(d.RadaId, d.RadaIds, d.FullName))
+            .FirstOrDefaultAsync(cancellationToken);
+        if (owner is null)
         {
-            if (!await reader.ReadAsync(cancellationToken))
-            {
-                return null;
-            }
-
-            (pageId, radaIds, name) = (reader.GetInt32(0), reader.GetFieldValue<int[]>(1), reader.GetString(2));
+            return null;
         }
 
-        const string Filter = """
-            WHERE r.rada_id = ANY($1) AND v.kind IS DISTINCT FROM 'registration'
-              AND ($2::text IS NULL OR q.family_key = $2) AND ($3::date IS NULL OR v.at >= $3) AND ($4::date IS NULL OR v.at < $4::date + 1)
-              AND ($5 = false OR v.polarity <> 0)
-            """;
-        object?[] parameters = [radaIds, familyKey, from, to, decidingOnly];
-        var order = ascending ? "ASC" : "DESC";
+        NpgsqlParameter[] Filter() =>
+        [
+            new("rada_ids", NpgsqlDbType.Array | NpgsqlDbType.Integer) { Value = owner.RadaIds },
+            new("family", NpgsqlDbType.Text) { Value = (object?)familyKey ?? DBNull.Value },
+            new("from", NpgsqlDbType.Date) { Value = from is { } f ? f : DBNull.Value },
+            new("to", NpgsqlDbType.Date) { Value = to is { } t ? t : DBNull.Value },
+            new("deciding", NpgsqlDbType.Boolean) { Value = decidingOnly },
+        ];
+        var sql = ascending ? DeputyVotesAscending : DeputyVotesDescending;
 
         // Whether a vote deviates is FactionMajority's rule, applied here and not repeated in SQL, so the deviations
         // need every vote of the filter; without them, the database counts and pages.
@@ -169,62 +211,43 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
         List<DeputyVoteFacts>? matching = null;
         if (againstMajorityOnly)
         {
-            var all = await ReadVotesAsync(connection, Filter, order, parameters, limit: null, offset: 0, cancellationToken);
+            var all = await ReadVotesAsync(db, sql, Filter(), limit: null, offset: 0, cancellationToken);
             matching = [.. all.Where(v => DeputyProjection.Verdict(v) == "against")];
             total = matching.Count;
             votes = [.. matching.Skip(offset).Take(limit)];
         }
         else
         {
-            await using (var count = Sql.Command(connection, $"""
-                SELECT count(*)::int FROM vote_records r JOIN vote_events v USING (vote_event_id) LEFT JOIN agenda_questions q ON q.question_id = v.question_id
-                {Filter}
-                """, parameters))
-            {
-                total = (int)(await count.ExecuteScalarAsync(cancellationToken))!;
-            }
-
-            votes = await ReadVotesAsync(connection, Filter, order, parameters, limit, offset, cancellationToken);
+            total = (await db.Database.SqlQueryRaw<int>(DeputyVotesCount, Filter()).ToListAsync(cancellationToken))[0];
+            votes = await ReadVotesAsync(db, sql, Filter(), limit, offset, cancellationToken);
         }
 
-        var titles = new Dictionary<string, string>(StringComparer.Ordinal);
-        await using (var command = Sql.Command(connection, "SELECT family_key, title FROM bill_pages WHERE family_key = ANY($1) ORDER BY family_key",
-            (object)votes.Select(v => v.FamilyKey).OfType<string>().Distinct().ToArray()))
-        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
-        {
-            while (await reader.ReadAsync(cancellationToken))
-            {
-                titles[reader.GetString(0)] = reader.GetString(1);
-            }
-        }
+        var families = votes.Select(v => v.FamilyKey).OfType<string>().Distinct().ToArray();
+        var titles = await db.BillPages
+            .Where(b => families.Contains(b.FamilyKey))
+            .Select(b => new { b.FamilyKey, b.Title })
+            .ToDictionaryAsync(b => b.FamilyKey, b => b.Title, StringComparer.Ordinal, cancellationToken);
 
-        return new DeputyVotesFacts(pageId, name, total, votes, titles, await FactionNamesAsync(connection, cancellationToken), matching);
+        return new DeputyVotesFacts(owner.RadaId, owner.FullName, total, votes, titles, await FactionNamesAsync(db, cancellationToken), matching);
     }
 
     /// <summary>Deputies by any name they carried, the closest first.</summary>
     public async Task<IReadOnlyList<DeputyFacts>> SearchDeputiesAsync(string text, int limit, CancellationToken cancellationToken)
     {
         var query = text.Trim();
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var factions = await FactionNamesAsync(connection, cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT p.rada_id, p.full_name, ARRAY(SELECT json_array_elements_text(p.payload->'other_names')), d.date_begin, d.date_end,
-                   (p.payload->'faction_history'->-1->>'faction_code')::int, p.speeches
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var factions = await FactionNamesAsync(db, cancellationToken);
+        var hits = await db.Database.SqlQuery<DeputyHitFlat>($"""
+            SELECT p.rada_id AS "RadaId", p.full_name AS "FullName", ARRAY(SELECT json_array_elements_text(p.payload->'other_names')) AS "OtherNames",
+                   d.date_begin AS "DateBegin", d.date_end AS "DateEnd", (p.payload->'faction_history'->-1->>'faction_code')::int AS "FactionCode",
+                   p.speeches AS "Speeches"
             FROM deputy_pages p JOIN deputies d USING (rada_id)
-            WHERE $1 <% p.names OR p.names ILIKE '%' || $1 || '%'
-            ORDER BY word_similarity($1, p.names) DESC, p.full_name, p.rada_id
-            LIMIT $2
-            """, query, limit);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var hits = new List<DeputyFacts>();
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            var code = Int(reader, 5);
-            hits.Add(new DeputyFacts(reader.GetInt32(0), reader.GetString(1), reader.GetFieldValue<string[]>(2), Date(reader, 3), Date(reader, 4),
-                McpTerms.FactionName(factions, code), reader.GetInt32(6)));
-        }
-
-        return hits;
+            WHERE {query} <% p.names OR p.names ILIKE '%' || {query} || '%'
+            ORDER BY word_similarity({query}, p.names) DESC, p.full_name, p.rada_id
+            LIMIT {limit}
+            """).ToListAsync(cancellationToken);
+        return [.. hits.Select(h => new DeputyFacts(h.RadaId, h.FullName, h.OtherNames, h.DateBegin, h.DateEnd,
+            McpTerms.FactionName(factions, h.FactionCode), h.Speeches))];
     }
 
     /// <summary>
@@ -233,21 +256,17 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
     /// </summary>
     public async Task<IReadOnlyDictionary<string, ParagraphText>> GetParagraphsAsync(IReadOnlyList<string> segmentIds, string? text, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT g.segment_id, g.text, coalesce(array_agg(n.text ORDER BY n.ord) FILTER (WHERE n.text IS NOT NULL), '{}')
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var ids = segmentIds.ToArray();
+        var pattern = string.IsNullOrWhiteSpace(text) ? null : "%" + LikePattern(text.Trim()) + "%";
+        var rows = await db.Database.SqlQuery<ParagraphFlat>($"""
+            SELECT g.segment_id AS "SegmentId", g.text AS "Text",
+                   coalesce(array_agg(n.text ORDER BY n.ord) FILTER (WHERE n.text IS NOT NULL), ARRAY[]::text[]) AS "Notes"
             FROM segments g LEFT JOIN stage_notes n ON n.segment_id = g.segment_id
-            WHERE g.segment_id = ANY($1) AND ($2::text IS NULL OR g.text ILIKE $2)
+            WHERE g.segment_id = ANY({ids}) AND ({pattern}::text IS NULL OR g.text ILIKE {pattern}::text)
             GROUP BY g.segment_id, g.text
-            """, (object)segmentIds.ToArray(), string.IsNullOrWhiteSpace(text) ? null : "%" + LikePattern(text.Trim()) + "%");
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var paragraphs = new Dictionary<string, ParagraphText>(StringComparer.Ordinal);
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            paragraphs[reader.GetString(0)] = new ParagraphText(reader.GetString(0), reader.GetString(1), reader.GetFieldValue<string[]>(2));
-        }
-
-        return paragraphs;
+            """).ToListAsync(cancellationToken);
+        return rows.ToDictionary(r => r.SegmentId, r => new ParagraphText(r.SegmentId, r.Text, r.Notes), StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -256,144 +275,96 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
     /// </summary>
     public async Task<IReadOnlyDictionary<string, IReadOnlyList<ParagraphText>>> GetSpeechParagraphsAsync(IReadOnlyList<string> segmentIds, CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = Sql.Command(connection, """
-            SELECT c.segment_id, g.segment_id, g.text
-            FROM segments c JOIN segments g ON g.utterance_id = c.utterance_id
-            WHERE c.segment_id = ANY($1)
-            ORDER BY c.segment_id, g.ord
-            """, (object)segmentIds.ToArray());
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        var speeches = new Dictionary<string, List<ParagraphText>>(StringComparer.Ordinal);
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            var cited = reader.GetString(0);
-            if (!speeches.TryGetValue(cited, out var paragraphs))
-            {
-                speeches[cited] = paragraphs = [];
-            }
-
-            paragraphs.Add(new ParagraphText(reader.GetString(1), reader.GetString(2), []));
-        }
-
-        return speeches.ToDictionary(s => s.Key, s => (IReadOnlyList<ParagraphText>)s.Value, StringComparer.Ordinal);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var ids = segmentIds.ToArray();
+        var rows = await (
+            from c in db.Segments
+            join g in db.Segments on c.UtteranceId equals g.UtteranceId
+            where ids.Contains(c.SegmentId)
+            orderby c.SegmentId, g.Ord
+            select new { Cited = c.SegmentId, g.SegmentId, g.Text })
+            .ToListAsync(cancellationToken);
+        return rows
+            .GroupBy(r => r.Cited, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<ParagraphText>)[.. g.Select(r => new ParagraphText(r.SegmentId, r.Text, []))], StringComparer.Ordinal);
     }
 
     /// <summary>What the pages were built from and the period they cover.</summary>
     public async Task<McpDataInfo> GetDataInfoAsync(CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
         var snapshots = new Dictionary<string, string>(StringComparer.Ordinal);
         string? edition = null;
-        await using (var command = Sql.Command(connection, """
-            SELECT DISTINCT ON (source) source, version, fetched_at, manifest->>'edition' FROM source_snapshots ORDER BY source, snapshot_id DESC
-            """))
-        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+        var rows = await db.Database.SqlQuery<SnapshotFlat>($"""
+            SELECT DISTINCT ON (source) source AS "Source", version AS "Version", fetched_at AS "FetchedAt", manifest->>'edition' AS "Edition"
+            FROM source_snapshots ORDER BY source, snapshot_id DESC
+            """).ToListAsync(cancellationToken);
+        foreach (var row in rows)
         {
-            while (await reader.ReadAsync(cancellationToken))
+            if (row.Source == "parlamint")
             {
-                var (source, version, fetched) = (reader.GetString(0), reader.GetString(1), reader.GetFieldValue<DateTimeOffset>(2));
-                if (source == "parlamint")
-                {
-                    edition = Text(reader, 3);
-                }
-
-                snapshots[source] = source == "parlamint"
-                    ? $"ParlaMint-UA {edition ?? "?"} ({version})"
-                    : $"Rada open data fetched {fetched.UtcDateTime:yyyy-MM-dd} ({version})";
+                edition = row.Edition;
             }
+
+            snapshots[row.Source] = row.Source == "parlamint"
+                ? $"ParlaMint-UA {edition ?? "?"} ({row.Version})"
+                : $"Rada open data fetched {row.FetchedAt.UtcDateTime:yyyy-MM-dd} ({row.Version})";
         }
 
-        await using var meta = Sql.Command(connection, """
-            SELECT (SELECT pipeline_version FROM bill_pages ORDER BY built_at DESC LIMIT 1), (SELECT max(built_at) FROM bill_pages),
-                   (SELECT min(debate_date) FROM speeches), (SELECT max(debate_date) FROM speeches),
-                   (SELECT min(at)::date FROM vote_events), (SELECT max(at)::date FROM vote_events)
-            """);
-        await using var row = await meta.ExecuteReaderAsync(cancellationToken);
-        await row.ReadAsync(cancellationToken);
-        return new McpDataInfo(Text(row, 0), row.IsDBNull(1) ? null : row.GetFieldValue<DateTimeOffset>(1), snapshots, edition,
-            Date(row, 2), Date(row, 3), Date(row, 4), Date(row, 5));
+        var meta = (await db.Database.SqlQuery<MetaFlat>($"""
+            SELECT (SELECT pipeline_version FROM bill_pages ORDER BY built_at DESC LIMIT 1) AS "PipelineVersion",
+                   (SELECT max(built_at) FROM bill_pages) AS "BuiltAt",
+                   (SELECT min(debate_date) FROM speeches) AS "FirstSpeech", (SELECT max(debate_date) FROM speeches) AS "LastSpeech",
+                   (SELECT min(at)::date FROM vote_events) AS "FirstVote", (SELECT max(at)::date FROM vote_events) AS "LastVote"
+            """).ToListAsync(cancellationToken))[0];
+        return new McpDataInfo(meta.PipelineVersion, meta.BuiltAt, snapshots, edition, meta.FirstSpeech, meta.LastSpeech, meta.FirstVote, meta.LastVote);
     }
 
     /// <summary>How much the data holds, for get_coverage.</summary>
     public async Task<(IReadOnlyDictionary<string, int> Counts, CoverageProjection.AnalysisCounts Analyses)> GetCountsAsync(CancellationToken cancellationToken)
     {
-        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        await using (var command = Sql.Command(connection, """
-            SELECT (SELECT count(*) FROM bill_pages)::int, (SELECT count(*) FROM bill_pages WHERE speeches > 0)::int, (SELECT count(*) FROM deputy_pages)::int,
-                   (SELECT count(*) FROM speeches)::int, (SELECT count(*) FROM vote_events WHERE kind IS DISTINCT FROM 'registration')::int
-            """))
-        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
+        await using var db = await contexts.CreateDbContextAsync(cancellationToken);
+        var c = (await db.Database.SqlQuery<CountsFlat>($"""
+            SELECT (SELECT count(*) FROM bill_pages)::int AS "BillFamilies", (SELECT count(*) FROM bill_pages WHERE speeches > 0)::int AS "WithTranscripts",
+                   (SELECT count(*) FROM deputy_pages)::int AS "Deputies", (SELECT count(*) FROM speeches)::int AS "Speeches",
+                   (SELECT count(*) FROM vote_events WHERE kind IS DISTINCT FROM 'registration')::int AS "RollCallVotes"
+            """).ToListAsync(cancellationToken))[0];
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal)
         {
-            await reader.ReadAsync(cancellationToken);
-            counts["bill_families"] = reader.GetInt32(0);
-            counts["with_transcripts"] = reader.GetInt32(1);
-            counts["votes_only"] = reader.GetInt32(0) - reader.GetInt32(1);
-            counts["deputies"] = reader.GetInt32(2);
-            counts["speeches"] = reader.GetInt32(3);
-            counts["roll_call_votes"] = reader.GetInt32(4);
-        }
+            ["bill_families"] = c.BillFamilies,
+            ["with_transcripts"] = c.WithTranscripts,
+            ["votes_only"] = c.BillFamilies - c.WithTranscripts,
+            ["deputies"] = c.Deputies,
+            ["speeches"] = c.Speeches,
+            ["roll_call_votes"] = c.RollCallVotes,
+        };
 
-        var models = new List<string>();
-        int speeches;
-        int bills;
-        await using (var command = Sql.Command(connection, """
-            SELECT coalesce(array_agg(DISTINCT a.payload->>'model'), '{}'), count(*)::int, count(DISTINCT d.family_key)::int
-            FROM speech_analysis_pages a JOIN speeches s USING (speech_id) JOIN debates d USING (question_id, debate_date)
-            WHERE a.payload->>'status' = 'ok'
-            """))
-        await using (var reader = await command.ExecuteReaderAsync(cancellationToken))
-        {
-            await reader.ReadAsync(cancellationToken);
-            models.AddRange(reader.GetFieldValue<string[]>(0).Order(StringComparer.Ordinal));
-            (speeches, bills) = (reader.GetInt32(1), reader.GetInt32(2));
-        }
-
-        return (counts, new CoverageProjection.AnalysisCounts(models, speeches, bills));
+        var a = (await db.Database.SqlQuery<AnalysisCountsFlat>($"""
+            SELECT coalesce(array_agg(DISTINCT p.payload->>'model'), ARRAY[]::text[]) AS "Models", count(*)::int AS "Speeches",
+                   count(DISTINCT d.family_key)::int AS "Bills"
+            FROM speech_analysis_pages p JOIN speeches s USING (speech_id) JOIN debates d USING (question_id, debate_date)
+            WHERE p.payload->>'status' = 'ok'
+            """).ToListAsync(cancellationToken))[0];
+        return (counts, new CoverageProjection.AnalysisCounts([.. a.Models.Order(StringComparer.Ordinal)], a.Speeches, a.Bills));
     }
 
     private static async Task<List<DeputyVoteFacts>> ReadVotesAsync(
-        NpgsqlConnection connection, string filter, string order, object?[] parameters, int? limit, int offset, CancellationToken cancellationToken)
+        RadaDbContext db, string sql, NpgsqlParameter[] filter, int? limit, int offset, CancellationToken cancellationToken)
     {
-        var votes = new List<DeputyVoteFacts>();
-        await using var command = Sql.Command(connection, $"""
-            SELECT r.vote_event_id, v.at, q.number, q.family_key, v.kind, v.polarity, r.choice, m.faction_code,
-                   t.votes_for, t.votes_against, t.abstain, t.not_voting, t.absent
-            FROM vote_records r
-            JOIN vote_events v USING (vote_event_id)
-            LEFT JOIN agenda_questions q ON q.question_id = v.question_id
-            LEFT JOIN faction_memberships m ON m.rada_id = r.rada_id AND v.at >= m.from_at AND (m.to_at IS NULL OR v.at < m.to_at)
-            LEFT JOIN vote_faction_tallies t ON t.vote_event_id = r.vote_event_id AND t.faction_code = m.faction_code
-            {filter}
-            ORDER BY r.vote_event_id {order}
-            LIMIT $6::int OFFSET $7
-            """, [.. parameters, limit, offset]);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            var faction = reader.IsDBNull(8)
-                ? null
-                : new FactionVoteCounts(reader.GetInt32(8), reader.GetInt32(9), reader.GetInt32(10), reader.GetInt32(11), reader.GetInt32(12));
-            votes.Add(new DeputyVoteFacts(reader.GetInt32(0), reader.GetDateTime(1), Text(reader, 2), Text(reader, 3), Text(reader, 4), Int(reader, 5),
-                reader.GetInt16(6), Int(reader, 7), faction));
-        }
-
-        return votes;
+        NpgsqlParameter[] parameters =
+        [
+            .. filter,
+            new("limit", NpgsqlDbType.Integer) { Value = (object?)limit ?? DBNull.Value },
+            new("offset", NpgsqlDbType.Integer) { Value = offset },
+        ];
+        var rows = await db.Database.SqlQueryRaw<DeputyVoteFlat>(sql, parameters).ToListAsync(cancellationToken);
+        return [.. rows.Select(r => new DeputyVoteFacts(r.VoteEventId, r.At, r.Number, r.FamilyKey, r.Kind, r.Polarity, r.Choice, r.FactionCode,
+            r.VotesFor is null ? null : new FactionVoteCounts(r.VotesFor.Value, r.VotesAgainst!.Value, r.Abstain!.Value, r.NotVoting!.Value, r.Absent!.Value)))];
     }
 
-    private static async Task<IReadOnlyDictionary<int, string>> FactionNamesAsync(NpgsqlConnection connection, CancellationToken cancellationToken)
-    {
-        var names = new Dictionary<int, string>();
-        await using var command = Sql.Command(connection, "SELECT code, name FROM rada_factions");
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            names[reader.GetInt16(0)] = FactionNames.ShortName(reader.GetString(1));
-        }
-
-        return names;
-    }
+    private static async Task<IReadOnlyDictionary<int, string>> FactionNamesAsync(RadaDbContext db, CancellationToken cancellationToken) =>
+        (await db.RadaFactions.Select(f => new { f.Code, f.Name }).ToListAsync(cancellationToken))
+            .ToDictionary(f => (int)f.Code, f => FactionNames.ShortName(f.Name));
 
     /// <summary>A number as the register writes it: «№ 5599», «5599-п3» → 5599, 5599-П3.</summary>
     private static string Normalize(string number) => BillQuery.Parse(number).Number ?? number.Trim();
@@ -414,11 +385,4 @@ public sealed class McpStore(NpgsqlDataSource dataSource)
 
         return builder.ToString();
     }
-
-    private static int? Int(NpgsqlDataReader reader, int ordinal) =>
-        reader.IsDBNull(ordinal) ? null : Convert.ToInt32(reader.GetValue(ordinal), CultureInfo.InvariantCulture);
-
-    private static string? Text(NpgsqlDataReader reader, int ordinal) => reader.IsDBNull(ordinal) ? null : reader.GetString(ordinal);
-
-    private static DateOnly? Date(NpgsqlDataReader reader, int ordinal) => reader.IsDBNull(ordinal) ? null : reader.GetFieldValue<DateOnly>(ordinal);
 }

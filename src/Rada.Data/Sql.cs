@@ -3,7 +3,10 @@ using Npgsql;
 
 namespace Rada.Data;
 
-/// <summary>Small helpers over Npgsql: commands with positional parameters and binary COPY.</summary>
+/// <summary>
+/// Bulk loading over the context's connection: binary COPY and upserts through a staging table, which EF Core does not
+/// have and which load millions of rows in seconds.
+/// </summary>
 internal static class Sql
 {
     /// <summary>
@@ -11,30 +14,6 @@ internal static class Sql
     /// (<c>Database.BeginTransactionAsync</c> does).
     /// </summary>
     public static NpgsqlConnection Connection(this RadaDbContext db) => (NpgsqlConnection)db.Database.GetDbConnection();
-
-    // A lone string[] argument is spread into separate parameters (array covariance, and in C# 14 also
-    // span conversions), so "= ANY($1)" would get one string: pass such an array as (object)array.
-    public static Task<int> ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken cancellationToken, params object?[] parameters) =>
-        ExecuteAsync(Command(connection, sql, parameters), cancellationToken);
-
-    public static NpgsqlCommand Command(NpgsqlConnection connection, string sql, params object?[] parameters)
-    {
-        var command = new NpgsqlCommand(sql, connection);
-        foreach (var parameter in parameters)
-        {
-            command.Parameters.Add(new NpgsqlParameter { Value = parameter ?? DBNull.Value });
-        }
-
-        return command;
-    }
-
-    private static async Task<int> ExecuteAsync(NpgsqlCommand command, CancellationToken cancellationToken)
-    {
-        await using (command)
-        {
-            return await command.ExecuteNonQueryAsync(cancellationToken);
-        }
-    }
 
     /// <summary>Binary COPY of <paramref name="rows"/>; value types are inferred from the CLR types.</summary>
     public static async Task<ulong> CopyAsync<T>(
@@ -83,16 +62,9 @@ internal static class Sql
         await ExecuteAsync(connection, $"DROP TABLE {staging}", cancellationToken);
     }
 
-    public static async Task<HashSet<T>> ReadSetAsync<T>(NpgsqlConnection connection, string sql, CancellationToken cancellationToken)
+    private static async Task ExecuteAsync(NpgsqlConnection connection, string sql, CancellationToken cancellationToken)
     {
-        var set = new HashSet<T>();
-        await using var command = Command(connection, sql);
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
-        {
-            set.Add(reader.GetFieldValue<T>(0));
-        }
-
-        return set;
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 }

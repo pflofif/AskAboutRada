@@ -84,7 +84,7 @@ public sealed class QualityReportStageTests(PostgresFixture postgres) : IAsyncLi
     private async Task<(string English, string Ukrainian)> ReportAsync()
     {
         var output = new FileInfo(Path.Combine(_review.FullName, "en", "data-quality.md"));
-        await new QualityReportStage(new ReportStore(_database), TimeProvider.System, NullLogger<QualityReportStage>.Instance)
+        await new QualityReportStage(new ReportStore(_database.Contexts()), TimeProvider.System, NullLogger<QualityReportStage>.Instance)
             .RunAsync(output, _review, CancellationToken.None);
         return (await File.ReadAllTextAsync(output.FullName), await File.ReadAllTextAsync(BilingualMarkdown.UkrainianPath(output.FullName)));
     }

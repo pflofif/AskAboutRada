@@ -1,4 +1,5 @@
 using Rada.Api;
+using Rada.Data;
 using Rada.Data.Pages;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,7 @@ builder.AddServiceDefaults();
 // Short read queries only: JIT compilation costs more than it saves, and a misestimated row count
 // (a deputy's votes) is enough to trigger it.
 builder.AddNpgsqlDataSource("rada", configureDataSourceBuilder: dataSource => dataSource.ConnectionStringBuilder.Options = "-c jit=off");
+builder.Services.AddRadaDbContext();
 builder.Services.AddSingleton<PagesStore>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();

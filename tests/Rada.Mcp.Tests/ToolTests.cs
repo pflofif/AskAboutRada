@@ -229,7 +229,7 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
     [InlineData(15540)]
     public async Task The_roll_call_by_faction_at_the_moment_adds_up_to_the_stored_tallies(int voteEventId)
     {
-        var vote = (await new McpStore(fixture.Database).GetVoteAsync(voteEventId, CancellationToken.None))!;
+        var vote = (await new McpStore(fixture.Database.Contexts()).GetVoteAsync(voteEventId, CancellationToken.None))!;
 
         foreach (var tally in vote.Tallies)
         {
@@ -263,7 +263,7 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
     [Fact]
     public async Task The_deputy_overview_has_the_numbers_of_the_stored_page()
     {
-        var stored = (await new PagesStore(fixture.Database).GetDeputyPageAsync(285, CancellationToken.None))!;
+        var stored = (await new PagesStore(fixture.Database.Contexts()).GetDeputyPageAsync(285, CancellationToken.None))!;
         var page = JsonSerializer.Deserialize(stored.Json, PagesJson.Compact.DeputyPage)!;
 
         var answer = await CallAsync("get_deputy", new() { ["rada_id"] = 285 });
@@ -504,10 +504,10 @@ public sealed class ToolTests(McpFixture fixture) : IAsyncLifetime
             : r.GetProperty(id).GetString());
 
     private async Task<BillPage> StoredBillAsync(string number) =>
-        JsonSerializer.Deserialize((await new PagesStore(fixture.Database).GetBillPageAsync(number, CancellationToken.None))!.Json, PagesJson.Compact.BillPage)!;
+        JsonSerializer.Deserialize((await new PagesStore(fixture.Database.Contexts()).GetBillPageAsync(number, CancellationToken.None))!.Json, PagesJson.Compact.BillPage)!;
 
     private async Task<IReadOnlyList<RollCallEntry>> RollCallAsync(int voteEventId) =>
-        (await new McpStore(fixture.Database).GetVoteAsync(voteEventId, CancellationToken.None))!.RollCall;
+        (await new McpStore(fixture.Database.Contexts()).GetVoteAsync(voteEventId, CancellationToken.None))!.RollCall;
 
     /// <summary>A paragraph of the second reading of 5599 long enough to quote from, in a speech of several paragraphs.</summary>
     private async Task<(string SegmentId, string Text)> LongSegmentAsync()

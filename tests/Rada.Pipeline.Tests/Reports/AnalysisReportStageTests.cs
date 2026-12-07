@@ -92,7 +92,7 @@ public sealed class AnalysisReportStageTests(PostgresFixture postgres) : IAsyncL
     }
 
     private Task<string> ReportAsync(AnalysisConfiguration configuration) =>
-        new AnalysisReportStage(new ReportStore(_database), new AnalysisReviewStore(_database.Contexts()),
+        new AnalysisReportStage(new ReportStore(_database.Contexts()), new AnalysisReviewStore(_database.Contexts()),
                 new FixedTime(new DateTimeOffset(2026, 11, 16, 18, 0, 0, TimeSpan.Zero)), NullLogger<AnalysisReportStage>.Instance)
             .RunAsync(configuration, _reports, CancellationToken.None);
 

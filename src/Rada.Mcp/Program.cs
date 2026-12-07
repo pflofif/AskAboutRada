@@ -1,5 +1,6 @@
 using System.Reflection;
 using ModelContextProtocol.AspNetCore;
+using Rada.Data;
 using Rada.Data.Mcp;
 using Rada.Data.Pages;
 using Rada.Mcp;
@@ -12,6 +13,7 @@ builder.AddServiceDefaults();
 // compilation costs more than it saves on such queries.
 builder.AddNpgsqlDataSource("rada", configureDataSourceBuilder: dataSource => dataSource.ConnectionStringBuilder.Options =
     "-c jit=off -c default_transaction_read_only=on -c statement_timeout=5000");
+builder.Services.AddRadaDbContext();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<PagesStore>();
 builder.Services.AddSingleton<McpStore>();
